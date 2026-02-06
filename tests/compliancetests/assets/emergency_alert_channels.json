@@ -5245,5 +5245,82 @@
       "default_value": "false",
       "toggle_avail": "true"
     }
+  },
+  "Sweden": {
+    "4370": {
+      "title": "Air Raid Alert",
+      "default_value": "true",
+      "toggle_avail": "false"
+    },
+    "4383": {
+      "title": "Air Raid Alert",
+      "default_value": "true",
+      "toggle_avail": "false"
+    },
+    "4371": {
+      "title": "Important Alert",
+      "default_value": "true",
+      "toggle_avail": "true"
+    },
+    "4384": {
+      "title": "Important Alert",
+      "default_value": "true",
+      "toggle_avail": "true"
+    },
+    "4373": {
+      "title": "Silent Important Alert",
+      "default_value": "true",
+      "toggle_avail": "true"
+    },
+    "4386": {
+      "title": "Silent Important Alert",
+      "default_value": "true",
+      "toggle_avail": "true"
+    },
+    "4375": {
+      "title": "All clear",
+      "default_value": "true",
+      "toggle_avail": "true"
+    },
+    "4388": {
+      "title": "All clear",
+      "default_value": "true",
+      "toggle_avail": "true"
+    },
+    "4376": {
+      "title": "Important message",
+      "default_value": "true",
+      "toggle_avail": "true"
+    },
+    "4389": {
+      "title": "Important message",
+      "default_value": "true",
+      "toggle_avail": "true"
+    },
+    "4380": {
+      "title": "Test",
+      "default_value": "false",
+      "toggle_avail": "true"
+    },
+    "4393": {
+      "title": "Test",
+      "default_value": "false",
+      "toggle_avail": "true"
+    },
+    "4381": {
+      "title": "Exercise",
+      "default_value": "false",
+      "toggle_avail": "true"
+    },
+    "4394": {
+      "title": "Exercise",
+      "default_value": "false",
+      "toggle_avail": "true"
+    },
+    "4400": {
+      "title": "",
+      "default_value": "true",
+      "toggle_avail": "false"
+    }
   }
 }
