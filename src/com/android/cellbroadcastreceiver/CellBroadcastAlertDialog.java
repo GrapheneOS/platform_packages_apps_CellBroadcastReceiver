@@ -1285,6 +1285,8 @@ public class CellBroadcastAlertDialog extends Activity implements
             textView.setText(text);
         } else if (linkMethod == LINK_METHOD_SMART_LINKIFY
                 || linkMethod == LINK_METHOD_SMART_LINKIFY_NO_COPY) {
+            Log.d(TAG, "smart linkify");
+            textView.setText(messageText);
             // Text classification cannot be run in the main thread.
             new Thread(() -> {
                 final TextClassifier classifier = textView.getTextClassifier();
@@ -1318,6 +1320,7 @@ public class CellBroadcastAlertDialog extends Activity implements
                 }
                 // UI can be only updated in the main thread.
                 runOnUiThread(() -> {
+                    Log.d(TAG, "smart linkify: update text");
                     textView.setMovementMethod(LinkMovementMethod.getInstance());
                     textView.setText(text);
                 });

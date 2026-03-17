@@ -61,11 +61,14 @@ import android.telephony.SubscriptionInfo;
 import android.telephony.SubscriptionManager;
 import android.text.Spannable;
 import android.text.TextUtils;
+import android.text.method.LinkMovementMethod;
 import android.text.style.URLSpan;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
+import android.view.textclassifier.TextClassifier;
+import android.view.textclassifier.TextLinks;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -102,6 +105,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
 public class CellBroadcastAlertDialogTest extends
@@ -260,7 +265,7 @@ public class CellBroadcastAlertDialogTest extends
                 r.run();
                 // if the assert succeeds, return
                 return;
-            } catch (Exception e) {
+            } catch (Throwable e) {
                 waitTime += 100;
                 waitForMs(100);
             }
@@ -2029,6 +2034,64 @@ public class CellBroadcastAlertDialogTest extends
         getInstrumentation().waitForIdleSync();
 
         verify(mMockCBButtonManager, atLeastOnce()).configureButtons(anyBoolean(), eq(false));
+    }
+
+    public void testSmartLinkifyDisplaysTextImmediately() throws Throwable {
+        if (mIsWatch) {
+            return;
+        }
+
+        // Mock smart linkify method
+        doReturn("smart_linkify").when(mContext.getResources()).getString(R.string.link_method);
+
+        // Start activity with a message
+        CellBroadcastAlertDialog activity = startActivity();
+        waitForMs(100);
+
+        TextView textView = activity.findViewById(R.id.message);
+
+        // Mock TextClassifier to delay its response
+        TextClassifier mockClassifier = mock(TextClassifier.class);
+        textView.setTextClassifier(mockClassifier);
+
+        // Create a new message to trigger onNewIntent and addLinks
+        SmsCbMessage newMessage = CellBroadcastAlertServiceTest.createMessage(12345);
+        String body = newMessage.getMessageBody();
+        Intent intent = createIntentWithMessage(newMessage);
+
+        // We use a latch to wait for the background thread to call generateLinks
+        CountDownLatch generateLinksCalledLatch = new CountDownLatch(1);
+        doAnswer(invocation -> {
+            generateLinksCalledLatch.countDown();
+            // Delay the response to simulate background processing
+            Thread.sleep(1000);
+            return new TextLinks.Builder(body).build();
+        }).when(mockClassifier).generateLinks(any(TextLinks.Request.class));
+
+        // Call onNewIntent on the UI thread
+        runTestOnUiThread(() -> activity.onNewIntent(intent));
+
+        // Immediately after onNewIntent returns, the text should be set to the raw body
+        // because addLinks calls textView.setText(messageText) before starting the thread.
+        assertEquals(body, textView.getText().toString());
+        assertNotSame(LinkMovementMethod.getInstance(), textView.getMovementMethod());
+
+        // Now wait for generateLinks to be called to be sure the thread started
+        assertTrue("generateLinks should be called",
+                generateLinksCalledLatch.await(2, TimeUnit.SECONDS));
+
+        // The text should STILL be the raw body because we are sleeping in the background thread
+        assertEquals(body, textView.getText().toString());
+
+        // Now wait for the UI update (runOnUiThread in addLinks)
+        waitUntilAssertPasses(() -> {
+            // After the background thread finishes and runOnUiThread is executed,
+            // the text is set again and movement method is set.
+            assertEquals(body, textView.getText().toString());
+            assertSame(LinkMovementMethod.getInstance(), textView.getMovementMethod());
+        }, 5000);
+
+        stopActivity();
     }
 
     public void testProceedWithTranslationLanguageTranslationEnabled() {
