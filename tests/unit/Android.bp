@@ -34,6 +34,7 @@ java_defaults {
         "truth",
         "cellbroadcastreceiver_flags_lib",
         "platform-test-annotations",
+        "flag-junit",
     ],
     // Include all test java files.
     srcs: [":cellbroadcastreceiver-shared-srcs-test"],

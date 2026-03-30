@@ -18,6 +18,7 @@ package com.android.cellbroadcastreceiver.unit;
 
 import static com.google.common.truth.Truth.assertThat;
 
+import static com.google.common.truth.TruthJUnit.assume;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -48,6 +49,7 @@ import android.media.AudioDeviceInfo;
 import android.os.RemoteException;
 import android.os.UserHandle;
 import android.os.UserManager;
+import android.platform.test.flag.junit.SetFlagsRule;
 import android.provider.Telephony;
 import android.telephony.CarrierConfigManager;
 import android.telephony.ServiceState;
@@ -61,24 +63,42 @@ import com.android.cellbroadcastreceiver.CellBroadcastListActivity;
 import com.android.cellbroadcastreceiver.CellBroadcastReceiver;
 import com.android.cellbroadcastreceiver.CellBroadcastSettings;
 import com.android.cellbroadcastreceiver.R;
+import com.android.cellbroadcastreceiver.flags.Flags;
 import com.android.modules.utils.build.SdkLevel;
 
 import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.junit.runners.Parameterized;
 import org.mockito.Mock;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
+@RunWith(Parameterized.class)
 public class CellBroadcastReceiverTest extends CellBroadcastTest {
     private static final long MAX_INIT_WAIT_MS = 5000;
 
     private static final String[] MCC_TABLE = {
         "gr:202", "nL:204", "Be:206", "US:310"
     };
+
+    @Rule
+    public final SetFlagsRule mSetFlagsRule = new SetFlagsRule();
+
+    @Parameterized.Parameters(name = "{0}")
+    public static List<Boolean> parameters() {
+        return Arrays.asList(true, false);
+    }
+
+    @Parameterized.Parameter
+    public boolean mEnableRoamingMismatch;
 
     CellBroadcastReceiver mCellBroadcastReceiver;
     String mPackageName = "testPackageName";
@@ -136,6 +156,13 @@ public class CellBroadcastReceiverTest extends CellBroadcastTest {
     @Before
     public void setUp() throws Exception {
         super.setUp(this.getClass().getSimpleName());
+
+        if (mEnableRoamingMismatch) {
+            mSetFlagsRule.enableFlags(Flags.FLAG_ENABLE_TRUE_ROAMING_CHECK);
+        } else {
+            mSetFlagsRule.disableFlags(Flags.FLAG_ENABLE_TRUE_ROAMING_CHECK);
+        }
+
         doReturn(mConfiguration).when(mResources).getConfiguration();
         doReturn(MCC_TABLE).when(mResources).getStringArray(R.array.iso_country_code_mcc_table);
         mCellBroadcastReceiver = spy(new CellBroadcastReceiver());
@@ -584,6 +611,7 @@ public class CellBroadcastReceiverTest extends CellBroadcastTest {
 
     @Test
     public void testOnNetworkRoamingChange() {
+        assume().that(mEnableRoamingMismatch).isFalse();
         doReturn("").when(mCellBroadcastReceiver).getSystemProperties(any());
 
         mFakeSharedPreferences.putInt("service_state", ServiceState.STATE_IN_SERVICE);
@@ -689,6 +717,117 @@ public class CellBroadcastReceiverTest extends CellBroadcastTest {
         verify(mCellBroadcastReceiver, times(6)).startConfigServiceToEnableChannels();
         assertThat(mFakeSharedPreferences.getString(
                 "roaming_operator_supported", "")).isEqualTo("");
+    }
+
+    @Test
+    public void testOnNetworkRoamingChange_enableRoamingMismatchFlagEnabled() {
+        assume().that(mEnableRoamingMismatch).isTrue();
+        doReturn(Arrays.asList("123456")).when(mMockTelephonyManager).getEquivalentHomePlmns();
+        doReturn("").when(mCellBroadcastReceiver).getSystemProperties(any());
+
+        mFakeSharedPreferences.putInt("service_state", ServiceState.STATE_IN_SERVICE);
+        mFakeSharedPreferences.putString("roaming_operator_supported", "");
+        mockTelephonyManager();
+        doReturn("android.intent.action.SERVICE_STATE").when(mIntent).getAction();
+        doReturn(ServiceState.STATE_IN_SERVICE).when(mIntent).getIntExtra(anyString(), anyInt());
+        doReturn("123456").when(mMockTelephonyManager).getNetworkOperator();
+
+        // not roaming, verify not to store the network operator, or call enable channel
+        doReturn(false).when(mMockTelephonyManager).isNetworkRoaming();
+
+        mCellBroadcastReceiver.onReceive(mContext, mIntent);
+
+        verify(mCellBroadcastReceiver, never()).startConfigServiceToEnableChannels();
+        assertThat(mFakeSharedPreferences.getString(
+            "roaming_operator_supported", "123456")).isEqualTo("");
+
+        // roaming and network operator changed with wild match, verify to
+        // update the network operator, and call enable channel
+        doReturn(true).when(mMockTelephonyManager).isNetworkRoaming();
+        doReturn(new String[] {"XXXXXX"}).when(mResources).getStringArray(anyInt());
+        doReturn("654321").when(mMockTelephonyManager).getSimOperator();
+
+        mCellBroadcastReceiver.onReceive(mContext, mIntent);
+
+        verify(mCellBroadcastReceiver, times(1)).startConfigServiceToEnableChannels();
+        assertThat(mFakeSharedPreferences.getString(
+            "roaming_operator_supported", "")).isEqualTo("123456");
+
+        // roaming to home case, verify to call enable channel
+        doReturn(false).when(mMockTelephonyManager).isNetworkRoaming();
+
+        mCellBroadcastReceiver.onReceive(mContext, mIntent);
+
+        verify(mCellBroadcastReceiver, times(2)).startConfigServiceToEnableChannels();
+        assertThat(mFakeSharedPreferences.getString(
+            "roaming_operator_supported", "123456")).isEqualTo("");
+
+        // roaming and network operator changed with exact mcc match, verify to
+        // update the network operator, and call enable channel
+        doReturn(true).when(mMockTelephonyManager).isNetworkRoaming();
+        doReturn(new String[] {"123"}).when(mResources).getStringArray(anyInt());
+        doReturn("654321").when(mMockTelephonyManager).getSimOperator();
+
+        mCellBroadcastReceiver.onReceive(mContext, mIntent);
+
+        verify(mCellBroadcastReceiver, times(3)).startConfigServiceToEnableChannels();
+        assertThat(mFakeSharedPreferences.getString(
+            "roaming_operator_supported", "")).isEqualTo("123");
+
+        // roaming to network operator with same mcc and configured as exact mcc match,
+        // verify to update the network operator, but not call enable channel
+        doReturn("123654").when(mMockTelephonyManager).getNetworkOperator();
+
+        mCellBroadcastReceiver.onReceive(mContext, mIntent);
+
+        verify(mCellBroadcastReceiver, times(3)).startConfigServiceToEnableChannels();
+        assertThat(mFakeSharedPreferences.getString(
+            "roaming_operator_supported", "")).isEqualTo("123");
+
+        // roaming and network operator changed with exact match, verify to
+        // update the network operator, and call enable channel
+        doReturn(new String[] {"123456"}).when(mResources).getStringArray(anyInt());
+        doReturn("123456").when(mMockTelephonyManager).getNetworkOperator();
+
+        mCellBroadcastReceiver.onReceive(mContext, mIntent);
+
+        verify(mCellBroadcastReceiver, times(4)).startConfigServiceToEnableChannels();
+        assertThat(mFakeSharedPreferences.getString(
+            "roaming_operator_supported", "")).isEqualTo("123456");
+
+        // roaming to network operator with different mcc and configured as any mcc match,
+        // verify to update the network operator, and call enable channel
+        doReturn("321456").when(mMockTelephonyManager).getNetworkOperator();
+        doReturn(new String[] {"XXX"}).when(mResources).getStringArray(anyInt());
+
+        mCellBroadcastReceiver.onReceive(mContext, mIntent);
+
+        verify(mCellBroadcastReceiver, times(5)).startConfigServiceToEnableChannels();
+        assertThat(mFakeSharedPreferences.getString(
+            "roaming_operator_supported", "")).isEqualTo("321");
+
+        // roaming to network operator which does not match the configuration,
+        // verify to update the network operator to empty, and call enable channel
+        doReturn("321456").when(mMockTelephonyManager).getNetworkOperator();
+        doReturn(new String[] {"123"}).when(mResources).getStringArray(anyInt());
+
+        mCellBroadcastReceiver.onReceive(mContext, mIntent);
+
+        verify(mCellBroadcastReceiver, times(6)).startConfigServiceToEnableChannels();
+        assertThat(mFakeSharedPreferences.getString(
+            "roaming_operator_supported", "321")).isEqualTo("");
+
+        // roaming to network operator with different mcc and configured as any mcc match,
+        // verify to update the network operator, and call enable channel
+        doReturn("310240").when(mMockTelephonyManager).getNetworkOperator();
+        doReturn("310260").when(mMockTelephonyManager).getSimOperator();
+        doReturn(new String[] {"XXX"}).when(mResources).getStringArray(anyInt());
+
+        mCellBroadcastReceiver.onReceive(mContext, mIntent);
+
+        verify(mCellBroadcastReceiver, times(6)).startConfigServiceToEnableChannels();
+        assertThat(mFakeSharedPreferences.getString(
+            "roaming_operator_supported", "")).isEqualTo("");
     }
 
     @Test
@@ -833,6 +972,107 @@ public class CellBroadcastReceiverTest extends CellBroadcastTest {
         verify(mCellBroadcastReceiver).initializeSharedPreference(any(), anyInt());
         verify(mCellBroadcastReceiver).startConfigServiceToEnableChannels();
         verify(mCellBroadcastReceiver).resetCellBroadcastChannelRanges();
+    }
+
+    @Test
+    public void testRoamingSupportNotTriggeredOnOperatorMismatch_GoogleFiCase_FlagDisabled() {
+        assume().that(mEnableRoamingMismatch).isFalse();
+        mockTelephonyManager();
+        mFakeSharedPreferences.putString("roaming_operator_supported", "");
+
+        // Setup: Modem reports 'Home', but Physical Tower (404) != SIM Home (232)
+        doReturn(false).when(mMockTelephonyManager).isNetworkRoaming();
+        doReturn("40486").when(mMockTelephonyManager).getNetworkOperator();
+        doReturn("23201").when(mMockTelephonyManager).getSimOperator();
+        doReturn(Arrays.asList("23201")).when(mMockTelephonyManager).getEquivalentHomePlmns();
+        doReturn(new String[] {"XXXXXX"}).when(mResources).getStringArray(anyInt());
+        doReturn(CellBroadcastReceiver.ACTION_SERVICE_STATE).when(mIntent).getAction();
+        doReturn(ServiceState.STATE_IN_SERVICE).when(mIntent).getIntExtra(anyString(), anyInt());
+
+        mCellBroadcastReceiver.onReceive(mContext, mIntent);
+
+        verify(mCellBroadcastReceiver, never()).startConfigServiceToEnableChannels();
+    }
+
+    @Test
+    public void testRoamingSupportTriggeredOnOperatorMismatch_GoogleFiCase_FlagEnabled() {
+        assume().that(mEnableRoamingMismatch).isTrue();
+        mockTelephonyManager();
+        mFakeSharedPreferences.putString("roaming_operator_supported", "");
+
+        // Setup: Modem reports 'Home', but Physical Tower (404) != SIM Home (232)
+        doReturn(false).when(mMockTelephonyManager).isNetworkRoaming();
+        doReturn("40486").when(mMockTelephonyManager).getNetworkOperator();
+        doReturn("23201").when(mMockTelephonyManager).getSimOperator();
+        doReturn(Arrays.asList("23201")).when(mMockTelephonyManager).getEquivalentHomePlmns();
+        doReturn(new String[] {"XXXXXX"}).when(mResources).getStringArray(anyInt());
+        doReturn(CellBroadcastReceiver.ACTION_SERVICE_STATE).when(mIntent).getAction();
+        doReturn(ServiceState.STATE_IN_SERVICE).when(mIntent).getIntExtra(anyString(), anyInt());
+
+        mCellBroadcastReceiver.onReceive(mContext, mIntent);
+
+        verify(mCellBroadcastReceiver, times(1)).startConfigServiceToEnableChannels();
+        assertThat(mFakeSharedPreferences.getString("roaming_operator_supported", ""))
+            .isEqualTo("40486");
+    }
+
+    @Test
+    public void testRoamingSupportNotTriggeredOnCountryIsoFallback_EmergencyMode_FlagDisabled() {
+        assume().that(mEnableRoamingMismatch).isFalse();
+        mockTelephonyManager();
+        mFakeSharedPreferences.putString("roaming_operator_supported", "");
+
+        doReturn("").when(mMockTelephonyManager).getNetworkOperator();
+        doReturn("40486").when(mMockTelephonyManager).getNetworkOperator();
+        doReturn("23201").when(mMockTelephonyManager).getSimOperator();
+        doReturn(false).when(mMockTelephonyManager).isNetworkRoaming();
+        doReturn(Arrays.asList("23201")).when(mMockTelephonyManager).getEquivalentHomePlmns();
+        doReturn(new String[] {"XXXXXX"}).when(mResources).getStringArray(anyInt());
+        doReturn(CellBroadcastReceiver.ACTION_SERVICE_STATE).when(mIntent).getAction();
+        doReturn(ServiceState.STATE_IN_SERVICE).when(mIntent).getIntExtra(anyString(), anyInt());
+
+        mCellBroadcastReceiver.onReceive(mContext, mIntent);
+
+        verify(mCellBroadcastReceiver, never()).startConfigServiceToEnableChannels();
+    }
+
+    @Test
+    public void testRoamingSupportTriggeredOnCountryIsoFallback_EmergencyMode_FlagEnabled() {
+        assume().that(mEnableRoamingMismatch).isTrue();
+        mockTelephonyManager();
+        mFakeSharedPreferences.putString("roaming_operator_supported", "");
+
+        doReturn("").when(mMockTelephonyManager).getNetworkOperator();
+        doReturn("40486").when(mMockTelephonyManager).getNetworkOperator();
+        doReturn("23201").when(mMockTelephonyManager).getSimOperator();
+        doReturn(false).when(mMockTelephonyManager).isNetworkRoaming();
+        doReturn(Arrays.asList("23201")).when(mMockTelephonyManager).getEquivalentHomePlmns();
+        doReturn(new String[] {"XXXXXX"}).when(mResources).getStringArray(anyInt());
+        doReturn(CellBroadcastReceiver.ACTION_SERVICE_STATE).when(mIntent).getAction();
+        doReturn(ServiceState.STATE_IN_SERVICE).when(mIntent).getIntExtra(anyString(), anyInt());
+
+        mCellBroadcastReceiver.onReceive(mContext, mIntent);
+
+        verify(mCellBroadcastReceiver, times(1)).startConfigServiceToEnableChannels();
+    }
+
+    @Test
+    public void testRoamingSupport_ExceptionGracefulFallback_FlagEnabled() {
+        assume().that(mEnableRoamingMismatch).isTrue();
+        mockTelephonyManager();
+        mFakeSharedPreferences.putString("roaming_operator_supported", "");
+
+        doReturn(CellBroadcastReceiver.ACTION_SERVICE_STATE).when(mIntent).getAction();
+        doReturn(ServiceState.STATE_IN_SERVICE).when(mIntent).getIntExtra(anyString(), anyInt());
+        doReturn(false).when(mMockTelephonyManager).isNetworkRoaming();
+        doReturn("40486").when(mMockTelephonyManager).getNetworkOperator();
+        doReturn("23201").when(mMockTelephonyManager).getSimOperator();
+        doThrow(new RuntimeException("Internal Telephony Error")).when(mMockTelephonyManager)
+                .getEquivalentHomePlmns();
+
+        mCellBroadcastReceiver.onReceive(mContext, mIntent);
+
+        verify(mCellBroadcastReceiver, never()).startConfigServiceToEnableChannels();
     }
 
     @After
