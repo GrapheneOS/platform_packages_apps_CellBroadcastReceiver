@@ -219,6 +219,7 @@ public class CellBroadcastAlertDialog extends Activity implements
     private boolean mTranslateDone = false;
     private Boolean mLastLoggedShowTranslate = null;
     private Boolean mLastLoggedShowMap = null;
+    @VisibleForTesting public static Boolean sIsLanguageTranslateFeatureEnabledForTest = null;
 
     /** BroadcastReceiver for screen off events. When screen was off, remove FLAG_TURN_SCREEN_ON to
      * start from a clean state. Otherwise, the window flags from the first alert will be
@@ -822,16 +823,32 @@ public class CellBroadcastAlertDialog extends Activity implements
             return;
         }
 
-        Log.d(TAG, "proceedWithTranslation");
-        if (getTranslateManager().isTranslatorReady() && getLatestMessage() != null
-                && getLatestMessage().getMessageBody() != null) {
-            getTranslateManager().startOnDeviceTranslation(getLatestMessage().getMessageBody(),
-                    mMessageView.getAutofillId());
+        if (getLatestMessage() != null && getLatestMessage().getMessageBody() != null) {
+            if (isLanguageTranslateFeatureEnabled()) {
+                Log.d(TAG, "proceedWithTranslation: Using Language translation via Intent");
+                String targetLang = Locale.getDefault().getLanguage();
+
+                getTranslateManager()
+                        .startIntentTranslation(
+                                this, getLatestMessage().getMessageBody(), targetLang);
+                return;
+            }
+            Log.d(TAG, "proceedWithTranslation: Using onDevice");
+            if (getTranslateManager().isTranslatorReady()) {
+                getTranslateManager()
+                        .startOnDeviceTranslation(
+                                getLatestMessage().getMessageBody(), mMessageView.getAutofillId());
+            } else {
+                if (getButtonManager() != null) {
+                    getButtonManager().showTranslationInProgress(false);
+                }
+                showDownloadLanguageDialog();
+            }
         } else {
+            Log.e(TAG, "proceedWithTranslation: message or body is null");
             if (getButtonManager() != null) {
                 getButtonManager().showTranslationInProgress(false);
             }
-            showDownloadLanguageDialog();
         }
     }
 
@@ -862,7 +879,7 @@ public class CellBroadcastAlertDialog extends Activity implements
             return;
         }
         final Locale defaultLocale = Locale.getDefault();
-        if (getTranslateManager() != null) {
+        if (getTranslateManager() != null && isOnDeviceTranslateFeatureEnabled()) {
             getTranslateManager().resolveTargetLanguage(defaultLocale, targetLocale -> {
                 if (isFinishing() || isDestroyed()) {
                     Log.w(TAG, "Activity destroyed before resolveTargetLanguage finished.");
@@ -883,17 +900,26 @@ public class CellBroadcastAlertDialog extends Activity implements
                 targetLocale.getLanguage());
 
         // Configure the visibility of the translation button.
-        if (getTranslateManager() != null && getTranslateManager().getSettingsIntent() == null) {
+        if (isOnDeviceTranslateFeatureEnabled()
+                && getTranslateManager() != null
+                && getTranslateManager().getSettingsIntent() == null) {
             shouldOffer = false;
         }
         mShouldOfferTranslation = shouldOffer;
 
         SmsCbMessage message = getLatestMessage();
         if (shouldOffer) {
-            Log.d(TAG, "Offering translation from '" + sourceLocale.toLanguageTag()
-                    + "' to '" + targetLocale.toLanguageTag() + "'");
-            // Request translator initialization.
-            getTranslateManager().initializeTranslator(sourceLocale, targetLocale);
+            Log.d(
+                    TAG,
+                    "Offering translation from '"
+                            + sourceLocale.toLanguageTag()
+                            + "' to '"
+                            + targetLocale.toLanguageTag()
+                            + "'");
+            if (isOnDeviceTranslateFeatureEnabled()) {
+                Log.d(TAG, "initTranslate: Initializing On-Device Translator");
+                getTranslateManager().initializeTranslator(sourceLocale, targetLocale);
+            }
         } else {
             Log.d(TAG, "No translation offered: source language is the same as target.");
         }
@@ -1049,24 +1075,26 @@ public class CellBroadcastAlertDialog extends Activity implements
         }
     }
 
-    private boolean isTranslateFeatureEnabled() {
-        return isTranslateFlagEnabled() && isTranslateConfigurationEnabled() && !isWatch();
+    private boolean isOnDeviceTranslateFeatureEnabled() {
+        return isOnDeviceTranslateFlagEnabled()
+                && isOnDeviceTranslateConfigurationEnabled()
+                && !isWatch();
     }
 
-    private boolean isTranslateFlagEnabled() {
+    private boolean isOnDeviceTranslateFlagEnabled() {
         // Allow tests to override the flag's value.
         if (sIsTranslateFeatureEnabledForTest != null) {
             return sIsTranslateFeatureEnabledForTest;
         }
-        Log.d(TAG, "isTranslateFlagEnabled:" + Flags.enableCellbroadcastTranslation());
+        Log.d(TAG, "isOnDeviceTranslateFlagEnabled:" + Flags.enableCellbroadcastTranslation());
         // In production, use the real flag.
         return Flags.enableCellbroadcastTranslation();
     }
 
-    private boolean isTranslateConfigurationEnabled() {
+    private boolean isOnDeviceTranslateConfigurationEnabled() {
         boolean isTranslateConfigEnabled = getResources().getBoolean(
                 R.bool.enable_alert_translation);
-        Log.d(TAG, "isTranslateConfigurationEnabled: " + isTranslateConfigEnabled);
+        Log.d(TAG, "isOnDeviceTranslateConfigurationEnabled: " + isTranslateConfigEnabled);
         return isTranslateConfigEnabled;
     }
 
@@ -1078,6 +1106,34 @@ public class CellBroadcastAlertDialog extends Activity implements
         boolean isWatch = getPackageManager().hasSystemFeature(PackageManager.FEATURE_WATCH);
         Log.d(TAG, "isWatch:" + isWatch);
         return isWatch;
+    }
+
+    /** Checks if the translation feature is enabled in any way. */
+    private boolean isTranslateFeatureEnabled() {
+        return isLanguageTranslateFeatureEnabled() || isOnDeviceTranslateFeatureEnabled();
+    }
+
+    private boolean isLanguageTranslateFeatureEnabled() {
+        return isLanguageTranslateFlagEnabled()
+                && isLanguageTranslateConfigurationEnabled()
+                && !isWatch();
+    }
+
+    private boolean isLanguageTranslateFlagEnabled() {
+        // Allow tests to override the flag's value.
+        if (sIsLanguageTranslateFeatureEnabledForTest != null) {
+            return sIsLanguageTranslateFeatureEnabledForTest;
+        }
+        Log.d(TAG, "isLanguageTranslateFlagEnabled:"
+                + Flags.enableCellbroadcastLanguageTranslation());
+        return Flags.enableCellbroadcastLanguageTranslation();
+    }
+
+    private boolean isLanguageTranslateConfigurationEnabled() {
+        boolean isLanguageTranslateConfigEnabled =
+                getResources().getBoolean(R.bool.enable_alert_language_translation);
+        Log.d(TAG, "isLanguageTranslateConfigEnabled: " + isLanguageTranslateConfigEnabled);
+        return isLanguageTranslateConfigEnabled;
     }
 
     /**
@@ -1405,16 +1461,31 @@ public class CellBroadcastAlertDialog extends Activity implements
             return;
         }
 
+        if (isLanguageTranslateFeatureEnabled()
+                && getTranslateManager().canHandleTranslationRequest(this)) {
+            Log.d(TAG, "initTranslate: language translation is available.");
+            continueInitTranslate(message);
+            return;
+        }
+
         boolean isTranslationManagerAvailable =
                 getTranslateManager().isTranslationManagerAvailable();
         boolean canGetSettingsIntent = getTranslateManager().getSettingsIntent() != null;
-        boolean canTranslate = isTranslateFeatureEnabled()
-                && !TextUtils.isEmpty(message.getMessageBody())
-                && isTranslationManagerAvailable
-                && canGetSettingsIntent;
-        Log.d(TAG, "initTranslate:canTranslate=" + canTranslate + " isTranslateFeatureEnabled="
-                + isTranslateFeatureEnabled() + ", isTranslationManagerAvailable="
-                + isTranslationManagerAvailable + ", canGetSettingsIntent=" + canGetSettingsIntent);
+        boolean canTranslate =
+                isOnDeviceTranslateFeatureEnabled()
+                        && !TextUtils.isEmpty(message.getMessageBody())
+                        && isTranslationManagerAvailable
+                        && canGetSettingsIntent;
+        Log.d(
+                TAG,
+                "initTranslate:canTranslate="
+                        + canTranslate
+                        + " isOnDeviceTranslateFeatureEnabled="
+                        + isOnDeviceTranslateFeatureEnabled()
+                        + ", isTranslationManagerAvailable="
+                        + isTranslationManagerAvailable
+                        + ", canGetSettingsIntent="
+                        + canGetSettingsIntent);
         if (!canTranslate) {
             mShouldOfferTranslation = false;
             Log.d(TAG, "initTranslate: Translation prerequisites not met. Hiding button.");
@@ -1585,7 +1656,7 @@ public class CellBroadcastAlertDialog extends Activity implements
                 startPulsatingAsNeeded(channelManager
                         .getCellBroadcastChannelRangeFromMessage(message));
                 if (getTranslateManager() != null) {
-                    getTranslateManager().destroyTranslator();
+                    getTranslateManager().destroy(this);
                 }
             }
 
@@ -1741,7 +1812,7 @@ public class CellBroadcastAlertDialog extends Activity implements
         }
         if (getTranslateManager() != null) {
             Log.d(TAG, "onDestroy: Destroying translator.");
-            getTranslateManager().destroyTranslator();
+            getTranslateManager().destroy(this);
         }
         super.onDestroy();
     }
