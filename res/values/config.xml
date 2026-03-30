@@ -255,8 +255,11 @@
     <!-- Whether the emergency alert notification is non-swipeable -->
     <bool name="non_swipeable_notification">false</bool>
 
-    <!-- Whether the Emergency Alert translation is enabled or not -->
+    <!-- Whether the Emergency Alert On-Device translation is enabled or not -->
     <bool name="enable_alert_translation">false</bool>
+
+    <!-- Whether the Emergency Alert language translation is enabled or not -->
+    <bool name="enable_alert_language_translation">true</bool>
 
     <!-- Text links generating method. Could be one of the followings.
          "none": Not adding any link to message texts.
