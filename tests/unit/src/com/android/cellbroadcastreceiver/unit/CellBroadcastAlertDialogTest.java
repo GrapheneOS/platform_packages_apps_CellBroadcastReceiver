@@ -2054,6 +2054,8 @@ public class CellBroadcastAlertDialogTest extends
         TextClassifier mockClassifier = mock(TextClassifier.class);
         textView.setTextClassifier(mockClassifier);
 
+        runTestOnUiThread(() -> textView.setMovementMethod(null));
+
         // Create a new message to trigger onNewIntent and addLinks
         SmsCbMessage newMessage = CellBroadcastAlertServiceTest.createMessage(12345);
         String body = newMessage.getMessageBody();
