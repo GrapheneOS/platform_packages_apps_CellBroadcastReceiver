@@ -1998,6 +1998,7 @@ public class CellBroadcastAlertDialogTest extends
         CellBroadcastMapLauncher.sIsMapActivityAvailableForTest = available;
     }
 
+    @InstrumentationTest
     public void testUpdateButtonsOnDismiss() throws Throwable {
         // On Wear OS, alerts are displayed as notifications rather than using the full-screen
         // alert dialog. Therefore, testing dialog-specific UI logic is not applicable.
