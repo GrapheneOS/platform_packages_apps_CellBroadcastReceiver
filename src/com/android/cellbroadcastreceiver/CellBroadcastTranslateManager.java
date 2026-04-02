@@ -93,12 +93,13 @@ public class CellBroadcastTranslateManager {
     /** Extra for the translated text result. */
     public static final String EXTRA_TRANSLATED_TEXT = "android.telephony.extra.TRANSLATED_TEXT";
 
-    /** Extra for the sender's package name to ensure accurate response delivery. */
-    public static final String EXTRA_SENDER_PACKAGE = "android.telephony.extra.SENDER_PACKAGE";
-
     /** Extra for the unique message ID to track requests and responses. */
     @VisibleForTesting
     public static final String EXTRA_MESSAGE_ID = "android.telephony.extra.MESSAGE_ID";
+
+    /** Extra for the authentication token used to verify the translation request. */
+    @VisibleForTesting
+    public static final String EXTRA_TRANSLATION_AUTH_TOKEN = "translation_auth_token";
 
     private final TranslationManagerWrapper mTranslationManagerWrapper;
     private final TextClassifierWrapper mTextClassifierWrapper;
@@ -840,6 +841,12 @@ public class CellBroadcastTranslateManager {
 
     private boolean isPermissionRequestedByPreload(
             Context context, String packageName, String permissionName) {
+        Log.d(
+                TAG,
+                "isPermissionRequestedByPreload: Checking pkg="
+                        + packageName
+                        + ", targetPermission="
+                        + permissionName);
         try {
             PackageManager pm = context.getPackageManager();
             PackageInfo systemPackageInfo =
@@ -849,13 +856,34 @@ public class CellBroadcastTranslateManager {
             if (systemPackageInfo != null && systemPackageInfo.requestedPermissions != null) {
                 for (String requested : systemPackageInfo.requestedPermissions) {
                     if (permissionName.equals(requested)) {
+                        Log.d(
+                                TAG,
+                                "isPermissionRequestedByPreload: Found match! "
+                                        + packageName
+                                        + " requests "
+                                        + permissionName);
                         return true;
                     }
                 }
+                Log.d(
+                        TAG,
+                        "isPermissionRequestedByPreload: target permission not found in"
+                                + " requested list for "
+                                + packageName
+                                + ". Requested list size: "
+                                + systemPackageInfo.requestedPermissions.length);
+            } else {
+                Log.d(
+                        TAG,
+                        "isPermissionRequestedByPreload: requestedPermissions is null for "
+                                + packageName);
             }
         } catch (PackageManager.NameNotFoundException e) {
-            Log.w(TAG, "Package not found for preload check: " + packageName);
+            Log.d(TAG, "Package not found for preload check: " + packageName);
+        } catch (Exception e) {
+            Log.e(TAG, "Unexpected error during preload check for " + packageName, e);
         }
+        Log.d(TAG, "isPermissionRequestedByPreload: Result=false for " + packageName);
         return false;
     }
 
@@ -879,36 +907,82 @@ public class CellBroadcastTranslateManager {
         mCurrentRequestId.set(messageId);
 
         Intent intent = new Intent(ACTION_CB_TRANSLATION_REQUEST);
+        intent.addFlags(Intent.FLAG_RECEIVER_FOREGROUND);
         intent.putExtra(EXTRA_SOURCE_TEXT, textToTranslate);
         intent.putExtra(EXTRA_TARGET_LANGUAGE, targetLanguage);
         intent.putExtra(EXTRA_MESSAGE_ID, messageId);
-
-        String myPackageName = context.getPackageName();
-        intent.putExtra(EXTRA_SENDER_PACKAGE, myPackageName);
-        Log.d(TAG, "Added sender package to request: " + myPackageName);
+        PendingIntent token =
+                PendingIntent.getBroadcast(context, 0, new Intent(), PendingIntent.FLAG_IMMUTABLE);
+        intent.putExtra(EXTRA_TRANSLATION_AUTH_TOKEN, token);
+        Log.d(TAG, "Added auth_token to request");
         String targetPkg = getTranslationTargetPackage(context, intent);
-
         if (targetPkg == null) {
             Log.e(TAG, "Readiness/Security check failed. Target not verified.");
             mMainExecutor.execute(() -> mCallback.onTranslationCompleted(null, false));
             return;
         }
-
         intent.setPackage(targetPkg);
 
-        final String finalTargetPkg = targetPkg;
         unregisterResultReceiver(context);
         mResultReceiver =
                 new BroadcastReceiver() {
                     @Override
                     public void onReceive(Context context, Intent resultIntent) {
                         if (ACTION_CB_TRANSLATION_RESULT.equals(resultIntent.getAction())) {
-                            if (!SdkLevel.isAtLeastC()) {
+                            boolean isAuthTokenCheckRequired = !SdkLevel.isAtLeastC();
+
+                            if (SdkLevel.isAtLeastC()) {
+                                try {
+                                    int permissionCheck =
+                                            context.getPackageManager()
+                                                    .checkPermission(
+                                                            PERMISSION_ACCESS_CELL_BROADCAST,
+                                                            targetPkg);
+
+                                    if (permissionCheck != PackageManager.PERMISSION_GRANTED) {
+                                        isAuthTokenCheckRequired = true;
+                                        Log.d(
+                                                TAG,
+                                                "C+ but permission not granted. Manual security"
+                                                    + " check required.");
+                                    }
+                                } catch (Exception e) {
+                                    Log.e(TAG, "Error during receiver permission check", e);
+                                    isAuthTokenCheckRequired = true;
+                                }
+                            }
+                            if (isAuthTokenCheckRequired) {
+                                Log.d(TAG, "isAuthTokenCheckRequired");
+                                PendingIntent token =
+                                        SdkLevel.isAtLeastT()
+                                                ? resultIntent.getParcelableExtra(
+                                                        EXTRA_TRANSLATION_AUTH_TOKEN,
+                                                        PendingIntent.class)
+                                                : (PendingIntent)
+                                                        resultIntent.getParcelableExtra(
+                                                                EXTRA_TRANSLATION_AUTH_TOKEN);
+                                if (token == null) {
+                                    Log.e(TAG, "Security Check Failed: No auth_token found.");
+                                    return;
+                                }
+
+                                String senderPkg = token.getCreatorPackage();
+                                if (senderPkg == null) {
+                                    Log.e(
+                                            TAG,
+                                            "Security Check Failed: Could not determine sender"
+                                                    + " package.");
+                                    return;
+                                }
                                 try {
                                     PackageManager pm = context.getPackageManager();
-                                    ApplicationInfo info = pm.getApplicationInfo(finalTargetPkg, 0);
+                                    ApplicationInfo info = pm.getApplicationInfo(senderPkg, 0);
                                     if ((info.flags & ApplicationInfo.FLAG_SYSTEM) == 0) {
-                                        Log.e(TAG, "Legacy Security Check Failed.");
+                                        Log.e(
+                                                TAG,
+                                                "Security Check Failed: Sender ("
+                                                        + senderPkg
+                                                        + ") is not a system app.");
                                         return;
                                     }
                                 } catch (Exception e) {
@@ -950,8 +1024,21 @@ public class CellBroadcastTranslateManager {
         IntentFilter filter = new IntentFilter(ACTION_CB_TRANSLATION_RESULT);
         Context appContext = context.getApplicationContext();
 
-        String receiverPermission = SdkLevel.isAtLeastC() ? PERMISSION_ACCESS_CELL_BROADCAST : null;
+        String receiverPermission = null;
+        if (SdkLevel.isAtLeastC()) {
+            try {
+                int permissionCheck =
+                        context.getPackageManager()
+                                .checkPermission(PERMISSION_ACCESS_CELL_BROADCAST, targetPkg);
 
+                if (permissionCheck == PackageManager.PERMISSION_GRANTED) {
+                    receiverPermission = PERMISSION_ACCESS_CELL_BROADCAST;
+                    Log.d(TAG, "Security: Registered receiver with permission enforced.");
+                }
+            } catch (Exception e) {
+                Log.e(TAG, "Error during receiver permission check", e);
+            }
+        }
         appContext.registerReceiver(
                 mResultReceiver, filter, receiverPermission, null, Context.RECEIVER_EXPORTED);
 
