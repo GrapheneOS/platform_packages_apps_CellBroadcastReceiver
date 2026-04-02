@@ -2101,6 +2101,9 @@ public class CellBroadcastAlertDialogTest extends
         if (mIsWatch) {
             return;
         }
+        doReturn(true)
+                .when(mContext.getResources())
+                .getBoolean(R.bool.enable_alert_language_translation);
         CellBroadcastAlertDialog.sIsLanguageTranslateFeatureEnabledForTest = true;
         doReturn(true).when(mMockCBTranslateManager).canHandleTranslationRequest(any());
 
@@ -2157,6 +2160,9 @@ public class CellBroadcastAlertDialogTest extends
             return;
         }
 
+        doReturn(true)
+                .when(mContext.getResources())
+                .getBoolean(R.bool.enable_alert_language_translation);
         CellBroadcastAlertDialog.sIsLanguageTranslateFeatureEnabledForTest = true;
         CellBroadcastAlertDialog.sIsTranslateFeatureEnabledForTest = true;
         doReturn(true).when(mMockCBTranslateManager).canHandleTranslationRequest(any());
@@ -2183,6 +2189,9 @@ public class CellBroadcastAlertDialogTest extends
             return;
         }
 
+        doReturn(true)
+                .when(mContext.getResources())
+                .getBoolean(R.bool.enable_alert_language_translation);
         CellBroadcastAlertDialog.sIsLanguageTranslateFeatureEnabledForTest = true;
         doReturn(true).when(mMockCBTranslateManager).canHandleTranslationRequest(any());
 
@@ -2297,6 +2306,9 @@ public class CellBroadcastAlertDialogTest extends
             return;
         }
 
+        doReturn(true)
+                .when(mContext.getResources())
+                .getBoolean(R.bool.enable_alert_language_translation);
         CellBroadcastAlertDialog.sIsLanguageTranslateFeatureEnabledForTest = true;
         CellBroadcastAlertDialog.sIsTranslateFeatureEnabledForTest = false;
         doReturn(true).when(mMockCBTranslateManager).canHandleTranslationRequest(any());
@@ -2346,6 +2358,9 @@ public class CellBroadcastAlertDialogTest extends
             return;
         }
 
+        doReturn(true)
+                .when(mContext.getResources())
+                .getBoolean(R.bool.enable_alert_language_translation);
         CellBroadcastAlertDialog.sIsTranslateFeatureEnabledForTest = false;
         CellBroadcastAlertDialog.sIsLanguageTranslateFeatureEnabledForTest = true;
         doReturn(true).when(mMockCBTranslateManager).canHandleTranslationRequest(any());
