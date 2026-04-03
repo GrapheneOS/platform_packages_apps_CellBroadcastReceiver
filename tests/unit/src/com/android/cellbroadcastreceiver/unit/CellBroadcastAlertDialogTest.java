@@ -88,6 +88,7 @@ import com.android.cellbroadcastreceiver.CellBroadcastSettings;
 import com.android.cellbroadcastreceiver.CellBroadcastTranslateManager;
 import com.android.cellbroadcastreceiver.R;
 import com.android.cellbroadcastreceiver.flags.Flags;
+import com.android.cellbroadcastservice.CellBroadcastMetrics;
 import com.android.internal.telephony.CellBroadcastUtils;
 import com.android.internal.telephony.gsm.SmsCbConstants;
 import com.android.modules.utils.build.SdkLevel;
@@ -1174,7 +1175,8 @@ public class CellBroadcastAlertDialogTest extends
         verify(mMockCBButtonManager, times(1)).showTranslationInProgress(eq(true));
 
         getInstrumentation().runOnMainSync(
-                () -> setup.dialog.onTranslationCompleted("Translated", true));
+                () -> setup.dialog.onTranslationCompleted("Translated",
+                        CellBroadcastMetrics.ERRTYPE_TRANSLATION_NONE));
         verify(mMockCBButtonManager, times(1)).showTranslationInProgress(eq(false));
     }
 
@@ -1202,7 +1204,8 @@ public class CellBroadcastAlertDialogTest extends
                 true, true, true);
 
         getInstrumentation().runOnMainSync(() -> {
-            result.dialog.onTranslationCompleted(translatedMessage, true);
+            result.dialog.onTranslationCompleted(translatedMessage,
+                    CellBroadcastMetrics.ERRTYPE_TRANSLATION_NONE);
         });
 
         TextView messageView = result.dialog.findViewById(R.id.message);
@@ -1690,7 +1693,8 @@ public class CellBroadcastAlertDialogTest extends
 
         // Simulate translation completion
         getInstrumentation().runOnMainSync(() -> {
-            setup.dialog.onTranslationCompleted("Translated Text", true);
+            setup.dialog.onTranslationCompleted("Translated Text",
+                    CellBroadcastMetrics.ERRTYPE_TRANSLATION_NONE);
         });
 
         // Verify mTranslateDone is true
@@ -1730,7 +1734,8 @@ public class CellBroadcastAlertDialogTest extends
                 true);
 
         getInstrumentation().runOnMainSync(() -> {
-            setup.dialog.onTranslationCompleted("Translated Text", true);
+            setup.dialog.onTranslationCompleted("Translated Text",
+                    CellBroadcastMetrics.ERRTYPE_TRANSLATION_NONE);
         });
 
         clearInvocations(mMockCBButtonManager);
@@ -1763,7 +1768,8 @@ public class CellBroadcastAlertDialogTest extends
 
         // 1. Complete translation for the first message
         getInstrumentation().runOnMainSync(() -> {
-            setup.dialog.onTranslationCompleted("Translated Text 1", true);
+            setup.dialog.onTranslationCompleted("Translated Text 1",
+                    CellBroadcastMetrics.ERRTYPE_TRANSLATION_NONE);
         });
 
         assertTrue(getTranslateDone(setup.dialog));
@@ -2234,7 +2240,8 @@ public class CellBroadcastAlertDialogTest extends
         getInstrumentation()
                 .runOnMainSync(
                         () -> {
-                            activity.onTranslationCompleted(translatedText, true);
+                            activity.onTranslationCompleted(translatedText,
+                                    CellBroadcastMetrics.ERRTYPE_TRANSLATION_NONE);
                         });
 
         String expectedText = message.getMessageBody() + "\n\n" + translatedText;
@@ -2341,7 +2348,8 @@ public class CellBroadcastAlertDialogTest extends
         getInstrumentation()
                 .runOnMainSync(
                         () -> {
-                            activity.onTranslationCompleted("Translated Text", true);
+                            activity.onTranslationCompleted("Translated Text",
+                                    CellBroadcastMetrics.ERRTYPE_TRANSLATION_NONE);
                         });
 
         getInstrumentation()
