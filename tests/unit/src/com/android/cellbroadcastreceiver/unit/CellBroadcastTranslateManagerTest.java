@@ -27,6 +27,7 @@ import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doReturn;
@@ -144,7 +145,6 @@ public class CellBroadcastTranslateManagerTest {
             pi.applicationInfo.flags |= ApplicationInfo.FLAG_SYSTEM;
         }
         List<PackageInfo> list = Collections.singletonList(pi);
-        // getInstalledPackages(PackageManager.GET_PERMISSIONS) 대응
         doReturn(list)
                 .when(mMockPackageManager)
                 .getInstalledPackages(eq(PackageManager.GET_PERMISSIONS));
@@ -901,9 +901,6 @@ public class CellBroadcastTranslateManagerTest {
         assertEquals(
                 TARGET_LANG_KO,
                 capturedIntent.getStringExtra(CellBroadcastTranslateManager.EXTRA_TARGET_LANGUAGE));
-        assertEquals(
-                mContext.getPackageName(),
-                capturedIntent.getStringExtra(CellBroadcastTranslateManager.EXTRA_SENDER_PACKAGE));
         assertNotNull(capturedIntent.getPackage());
     }
 
@@ -1149,5 +1146,275 @@ public class CellBroadcastTranslateManagerTest {
                 CellBroadcastTranslateManager.class.getDeclaredField("mResultReceiver");
         receiverField.setAccessible(true);
         assertNull("Receiver should be null after destroy", receiverField.get(mTranslateManager));
+    }
+
+    @Test
+    @RequiresFlagsEnabled(Flags.FLAG_ENABLE_CELLBROADCAST_LANGUAGE_TRANSLATION)
+    public void testStartIntentTranslationSendsCorrectIntentWithToken() {
+        String sourceText = "Help me!";
+        List<ResolveInfo> mockReceivers =
+                Collections.singletonList(createResolveInfo(TEST_PKG, true));
+        doReturn(mockReceivers)
+                .when(mMockPackageManager)
+                .queryBroadcastReceivers(any(Intent.class), anyInt());
+
+        mTranslateManager.startIntentTranslation(mContext, sourceText, TARGET_LANG_KO);
+
+        ArgumentCaptor<Intent> intentCaptor = ArgumentCaptor.forClass(Intent.class);
+        verify(mContext).sendBroadcast(intentCaptor.capture());
+
+        Intent capturedIntent = intentCaptor.getValue();
+        assertEquals(
+                CellBroadcastTranslateManager.ACTION_CB_TRANSLATION_REQUEST,
+                capturedIntent.getAction());
+        assertNotNull(
+                capturedIntent.getParcelableExtra(
+                        CellBroadcastTranslateManager.EXTRA_TRANSLATION_AUTH_TOKEN));
+        assertNull(capturedIntent.getStringExtra("android.telephony.extra.SENDER_PACKAGE"));
+    }
+
+    @Test
+    @RequiresFlagsEnabled(Flags.FLAG_ENABLE_CELLBROADCAST_LANGUAGE_TRANSLATION)
+    public void testOnReceiveTranslationResultSuccess() throws Exception {
+        String translatedText = "도와주세요!";
+
+        List<ResolveInfo> mockReceivers =
+                Collections.singletonList(createResolveInfo(TEST_PKG, true));
+        doReturn(mockReceivers)
+                .when(mMockPackageManager)
+                .queryBroadcastReceivers(any(Intent.class), anyInt());
+
+        ArgumentCaptor<BroadcastReceiver> receiverCaptor =
+                ArgumentCaptor.forClass(BroadcastReceiver.class);
+        mTranslateManager.startIntentTranslation(mContext, TEST_TEXT, TARGET_LANG_KO);
+
+        verify(mContext)
+                .registerReceiver(
+                        receiverCaptor.capture(), any(IntentFilter.class), any(), any(), anyInt());
+        BroadcastReceiver receiver = receiverCaptor.getValue();
+
+        Intent resultIntent =
+                new Intent(CellBroadcastTranslateManager.ACTION_CB_TRANSLATION_RESULT);
+        long messageId = getRequestId();
+        resultIntent.putExtra(CellBroadcastTranslateManager.EXTRA_MESSAGE_ID, messageId);
+        resultIntent.putExtra(CellBroadcastTranslateManager.EXTRA_TRANSLATED_TEXT, translatedText);
+
+        PendingIntent mockToken =
+                PendingIntent.getBroadcast(mContext, 0, new Intent(), PendingIntent.FLAG_IMMUTABLE);
+        resultIntent.putExtra(
+                CellBroadcastTranslateManager.EXTRA_TRANSLATION_AUTH_TOKEN, mockToken);
+
+        ApplicationInfo info = new ApplicationInfo();
+        info.flags = ApplicationInfo.FLAG_SYSTEM;
+        doReturn(info).when(mMockPackageManager).getApplicationInfo(anyString(), anyInt());
+
+        receiver.onReceive(mContext, resultIntent);
+
+        verify(mMockCallback).onTranslationCompleted(eq(translatedText), eq(true));
+    }
+
+    @Test
+    @RequiresFlagsEnabled(Flags.FLAG_ENABLE_CELLBROADCAST_LANGUAGE_TRANSLATION)
+    public void testOnReceiveTranslationResultNoTokenFailure() throws Exception {
+        assumeTrue(Build.VERSION.SDK_INT <= Build.VERSION_CODES.BAKLAVA);
+
+        ResolveInfo ri = createResolveInfo(TEST_PKG, true);
+        doReturn(Collections.singletonList(ri))
+                .when(mMockPackageManager)
+                .queryBroadcastReceivers(any(Intent.class), eq(PackageManager.MATCH_SYSTEM_ONLY));
+
+        doReturn(PackageManager.PERMISSION_GRANTED)
+                .when(mMockPackageManager)
+                .checkPermission(anyString(), anyString());
+
+        mTranslateManager.startIntentTranslation(mContext, TEST_TEXT, TARGET_LANG_KO);
+
+        ArgumentCaptor<BroadcastReceiver> receiverCaptor =
+                ArgumentCaptor.forClass(BroadcastReceiver.class);
+        verify(mContext).registerReceiver(receiverCaptor.capture(), any(), any(), any(), anyInt());
+
+        Intent resultIntent =
+                new Intent(CellBroadcastTranslateManager.ACTION_CB_TRANSLATION_RESULT);
+        resultIntent.putExtra(CellBroadcastTranslateManager.EXTRA_MESSAGE_ID, getRequestId());
+
+        receiverCaptor.getValue().onReceive(mContext, resultIntent);
+
+        verify(mMockCallback, never()).onTranslationCompleted(any(), anyBoolean());
+    }
+
+    @Test
+    @RequiresFlagsEnabled(Flags.FLAG_ENABLE_CELLBROADCAST_LANGUAGE_TRANSLATION)
+    public void testOnReceiveTranslationResultNonSystemAppFailure() throws Exception {
+        assumeTrue(Build.VERSION.SDK_INT <= Build.VERSION_CODES.BAKLAVA);
+
+        ResolveInfo ri = createResolveInfo(TEST_PKG, true);
+        doReturn(Collections.singletonList(ri))
+                .when(mMockPackageManager)
+                .queryBroadcastReceivers(any(Intent.class), eq(PackageManager.MATCH_SYSTEM_ONLY));
+        doReturn(PackageManager.PERMISSION_GRANTED)
+                .when(mMockPackageManager)
+                .checkPermission(anyString(), anyString());
+
+        mTranslateManager.startIntentTranslation(mContext, TEST_TEXT, TARGET_LANG_KO);
+
+        ArgumentCaptor<BroadcastReceiver> receiverCaptor =
+                ArgumentCaptor.forClass(BroadcastReceiver.class);
+        verify(mContext).registerReceiver(receiverCaptor.capture(), any(), any(), any(), anyInt());
+
+        Intent resultIntent =
+                new Intent(CellBroadcastTranslateManager.ACTION_CB_TRANSLATION_RESULT);
+        resultIntent.putExtra(CellBroadcastTranslateManager.EXTRA_MESSAGE_ID, getRequestId());
+        PendingIntent mockToken =
+                PendingIntent.getBroadcast(mContext, 0, new Intent(), PendingIntent.FLAG_IMMUTABLE);
+        resultIntent.putExtra(
+                CellBroadcastTranslateManager.EXTRA_TRANSLATION_AUTH_TOKEN, mockToken);
+
+        ApplicationInfo info = new ApplicationInfo();
+        info.flags = 0; // NOT FLAG_SYSTEM
+        doReturn(info).when(mMockPackageManager).getApplicationInfo(anyString(), anyInt());
+
+        receiverCaptor.getValue().onReceive(mContext, resultIntent);
+
+        verify(mMockCallback, never()).onTranslationCompleted(any(), anyBoolean());
+    }
+
+    @Test
+    @RequiresFlagsEnabled(Flags.FLAG_ENABLE_CELLBROADCAST_LANGUAGE_TRANSLATION)
+    public void testStartIntentTranslationAndroidCWithPermissionEnforced() throws Exception {
+        assumeTrue(Build.VERSION.SDK_INT > Build.VERSION_CODES.BAKLAVA);
+
+        ResolveInfo ri = createResolveInfo(TEST_PKG, true);
+        doReturn(Collections.singletonList(ri))
+                .when(mMockPackageManager)
+                .queryBroadcastReceivers(any(Intent.class), eq(PackageManager.MATCH_SYSTEM_ONLY));
+
+        doReturn(PackageManager.PERMISSION_GRANTED)
+                .when(mMockPackageManager)
+                .checkPermission(eq(PERMISSION_ACCESS_CELL_BROADCAST), eq(TEST_PKG));
+
+        mTranslateManager.startIntentTranslation(mContext, TEST_TEXT, TARGET_LANG_KO);
+
+        verify(mContext)
+                .registerReceiver(
+                        any(BroadcastReceiver.class),
+                        any(IntentFilter.class),
+                        eq(PERMISSION_ACCESS_CELL_BROADCAST),
+                        isNull(),
+                        eq(Context.RECEIVER_EXPORTED));
+    }
+
+    @Test
+    @RequiresFlagsEnabled(Flags.FLAG_ENABLE_CELLBROADCAST_LANGUAGE_TRANSLATION)
+    public void testStartIntentTranslationAndroidCWithoutPermissionPreloadFallback()
+            throws Exception {
+        assumeTrue(Build.VERSION.SDK_INT > Build.VERSION_CODES.BAKLAVA);
+
+        ResolveInfo ri = createResolveInfo(TEST_PKG, true);
+        doReturn(Collections.singletonList(ri))
+                .when(mMockPackageManager)
+                .queryBroadcastReceivers(any(Intent.class), eq(PackageManager.MATCH_SYSTEM_ONLY));
+
+        doReturn(PackageManager.PERMISSION_DENIED)
+                .when(mMockPackageManager)
+                .checkPermission(eq(PERMISSION_ACCESS_CELL_BROADCAST), eq(TEST_PKG));
+
+        int preloadCheckFlags = PackageManager.GET_PERMISSIONS | PackageManager.MATCH_FACTORY_ONLY;
+        PackageInfo pi = new PackageInfo();
+        pi.packageName = TEST_PKG;
+        pi.requestedPermissions = new String[] {"some.other.permission"};
+        doReturn(pi).when(mMockPackageManager).getPackageInfo(eq(TEST_PKG), eq(preloadCheckFlags));
+
+        mTranslateManager.startIntentTranslation(mContext, TEST_TEXT, TARGET_LANG_KO);
+
+        verify(mContext)
+                .registerReceiver(
+                        any(BroadcastReceiver.class),
+                        any(IntentFilter.class),
+                        isNull(),
+                        isNull(),
+                        eq(Context.RECEIVER_EXPORTED));
+    }
+
+    @Test
+    @RequiresFlagsEnabled(Flags.FLAG_ENABLE_CELLBROADCAST_LANGUAGE_TRANSLATION)
+    public void testStartIntentTranslationPermissionCheckException() throws Exception {
+        assumeTrue(Build.VERSION.SDK_INT > Build.VERSION_CODES.BAKLAVA);
+
+        List<ResolveInfo> receivers = new ArrayList<>();
+        receivers.add(createResolveInfo("crash.pkg", true));
+        receivers.add(createResolveInfo(TEST_PKG, true));
+
+        doReturn(receivers)
+                .when(mMockPackageManager)
+                .queryBroadcastReceivers(any(Intent.class), eq(PackageManager.MATCH_SYSTEM_ONLY));
+
+        doThrow(new RuntimeException("PM Crash"))
+                .when(mMockPackageManager)
+                .checkPermission(eq(PERMISSION_ACCESS_CELL_BROADCAST), eq("crash.pkg"));
+
+        doReturn(PackageManager.PERMISSION_DENIED)
+                .when(mMockPackageManager)
+                .checkPermission(eq(PERMISSION_ACCESS_CELL_BROADCAST), eq(TEST_PKG));
+
+        int preloadCheckFlags = PackageManager.GET_PERMISSIONS | PackageManager.MATCH_FACTORY_ONLY;
+        PackageInfo pi = new PackageInfo();
+        pi.packageName = TEST_PKG;
+        pi.requestedPermissions = new String[] {"android.permission.OTHER"};
+        doReturn(pi).when(mMockPackageManager).getPackageInfo(eq(TEST_PKG), eq(preloadCheckFlags));
+
+        doAnswer(
+                        invocation -> {
+                            return Collections.singletonList(createResolveInfo(TEST_PKG, true));
+                        })
+                .when(mMockPackageManager)
+                .queryBroadcastReceivers(any(Intent.class), eq(PackageManager.MATCH_SYSTEM_ONLY));
+
+        mTranslateManager.startIntentTranslation(mContext, TEST_TEXT, TARGET_LANG_KO);
+
+        verify(mContext)
+                .registerReceiver(
+                        any(BroadcastReceiver.class),
+                        any(IntentFilter.class),
+                        isNull(),
+                        isNull(),
+                        eq(Context.RECEIVER_EXPORTED));
+    }
+
+    @Test
+    @RequiresFlagsEnabled(Flags.FLAG_ENABLE_CELLBROADCAST_LANGUAGE_TRANSLATION)
+    public void testStartIntentTranslationAddsForegroundFlag() {
+        ResolveInfo ri = createResolveInfo(TEST_PKG, true);
+        doReturn(Collections.singletonList(ri))
+                .when(mMockPackageManager)
+                .queryBroadcastReceivers(any(Intent.class), anyInt());
+
+        mTranslateManager.startIntentTranslation(mContext, TEST_TEXT, TARGET_LANG_KO);
+
+        ArgumentCaptor<Intent> intentCaptor = ArgumentCaptor.forClass(Intent.class);
+        verify(mContext).sendBroadcast(intentCaptor.capture());
+
+        assertTrue(
+                "Intent should have FLAG_RECEIVER_FOREGROUND",
+                (intentCaptor.getValue().getFlags() & Intent.FLAG_RECEIVER_FOREGROUND) != 0);
+    }
+
+    @Test
+    @RequiresFlagsEnabled(Flags.FLAG_ENABLE_CELLBROADCAST_LANGUAGE_TRANSLATION)
+    public void testStartIntentTranslationTargetNotFoundFailure() {
+        doReturn(new ArrayList<>())
+                .when(mMockPackageManager)
+                .queryBroadcastReceivers(any(Intent.class), anyInt());
+
+        mTranslateManager.startIntentTranslation(mContext, TEST_TEXT, TARGET_LANG_KO);
+
+        verify(mMockCallback).onTranslationCompleted(eq(null), eq(false));
+        verify(mContext, never()).registerReceiver(any(), any(), any(), any(), anyInt());
+    }
+
+    private long getRequestId() throws Exception {
+        Field idField = CellBroadcastTranslateManager.class.getDeclaredField("mCurrentRequestId");
+        idField.setAccessible(true);
+        AtomicReference<Long> idRef = (AtomicReference<Long>) idField.get(mTranslateManager);
+        return idRef.get();
     }
 }
