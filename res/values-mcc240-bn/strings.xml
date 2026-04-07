@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--  Copyright (C) 2019 The Android Open Source Project
+
+     Licensed under the Apache License, Version 2.0 (the "License");
+     you may not use this file except in compliance with the License.
+     You may obtain a copy of the License at
+
+          http://www.apache.org/licenses/LICENSE-2.0
+
+     Unless required by applicable law or agreed to in writing, software
+     distributed under the License is distributed on an "AS IS" BASIS,
+     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+     See the License for the specific language governing permissions and
+     limitations under the License.
+ -->
+
+<resources xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="cmas_presidential_level_alert" msgid="5908216625686942592">"বিমানহানা সংক্রান্ত সতর্কতা"</string>
+    <string name="cmas_extreme_alert" msgid="1395067675767337417">"গুরুত্বপূর্ণ সতর্কতা"</string>
+    <string name="cmas_severe_alert" msgid="8838419151979079110">"গুরুত্বপূর্ণ সতর্কতা মিউট করুন"</string>
+    <string name="public_safety_message" msgid="6320149507255792487">"সব মুছে দেওয়া হয়েছে"</string>
+    <string name="cmas_amber_alert" msgid="5902527365936795042">"গুরুত্বপূর্ণ মেসেজ"</string>
+    <string name="cmas_required_monthly_test" msgid="9154288729372928952">"টেস্ট"</string>
+    <string name="cmas_exercise_alert" msgid="3099215961432495879">"এক্সারসাইজ"</string>
+    <string name="enable_cmas_extreme_threat_alerts_title" msgid="6803748451063735007">"গুরুত্বপূর্ণ সতর্কতা"</string>
+    <string name="enable_cmas_extreme_threat_alerts_summary" msgid="8811307675762422278">"তাৎক্ষণিক বিপদ সম্পর্কিত গুরুত্বপূর্ণ সতর্কতা"</string>
+    <string name="enable_cmas_severe_threat_alerts_title" msgid="3373276744105343019">"গুরুত্বপূর্ণ সতর্কতা মিউট করুন"</string>
+    <string name="enable_cmas_severe_threat_alerts_summary" msgid="1629237431465655656">"কোনও বিজ্ঞপ্তি ছাড়াই তাৎক্ষণিক হুমকির জন্য গুরুত্বপূর্ণ সতর্কতা"</string>
+    <string name="enable_public_safety_messages_title" msgid="3887628836190215972">"সব মুছে দেওয়া হয়েছে"</string>
+    <string name="enable_public_safety_messages_summary" msgid="8360356465628778526">"সব ঠিক আছে সংক্রান্ত বিজ্ঞপ্তি"</string>
+    <string name="enable_cmas_amber_alerts_title" msgid="5578899855166418204">"গুরুত্বপূর্ণ মেসেজ"</string>
+    <string name="enable_cmas_amber_alerts_summary" msgid="3947359874488675867">"তাৎক্ষণিক বিপদ নেই এমন পরিস্থিতির জন্য গুরুত্বপূর্ণ মেসেজ"</string>
+    <string name="enable_cmas_test_alerts_title" msgid="2954856735202679988">"টেস্ট"</string>
+    <string name="enable_cmas_test_alerts_summary" msgid="3903216138313641492">"শুধু টেস্ট মেসেজের জন্য"</string>
+    <string name="enable_exercise_test_alerts_title" msgid="3537422434056886164">"এক্সারসাইজ"</string>
+    <string name="enable_exercise_test_alerts_summary" msgid="3484053849067774764">"শুধু এক্সারসাইজ সংক্রান্ত মেসেজের জন্য"</string>
+</resources>
