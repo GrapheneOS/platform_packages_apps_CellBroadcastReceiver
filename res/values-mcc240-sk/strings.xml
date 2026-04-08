@@ -17,16 +17,16 @@
 <resources xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="cmas_presidential_level_alert" msgid="5908216625686942592">"Výstraha pred náletom"</string>
-    <string name="cmas_extreme_alert" msgid="1395067675767337417">"Dôležité upozornenie"</string>
-    <string name="cmas_severe_alert" msgid="8838419151979079110">"Tiché dôležité upozornenie"</string>
+    <string name="cmas_extreme_alert" msgid="1395067675767337417">"Dôležitá výstraha"</string>
+    <string name="cmas_severe_alert" msgid="8838419151979079110">"Tichá dôležitá výstraha"</string>
     <string name="public_safety_message" msgid="6320149507255792487">"Koniec ohrozenia"</string>
     <string name="cmas_amber_alert" msgid="5902527365936795042">"Dôležitá správa"</string>
     <string name="cmas_required_monthly_test" msgid="9154288729372928952">"Test"</string>
     <string name="cmas_exercise_alert" msgid="3099215961432495879">"Cvičenie"</string>
-    <string name="enable_cmas_extreme_threat_alerts_title" msgid="6803748451063735007">"Dôležité upozornenie"</string>
-    <string name="enable_cmas_extreme_threat_alerts_summary" msgid="8811307675762422278">"Dôležité upozornenia na bezprostredné hrozby"</string>
-    <string name="enable_cmas_severe_threat_alerts_title" msgid="3373276744105343019">"Tiché dôležité upozornenie"</string>
-    <string name="enable_cmas_severe_threat_alerts_summary" msgid="1629237431465655656">"Dôležité výstrahy v prípade bezprostredných hrozieb bez upozornenia"</string>
+    <string name="enable_cmas_extreme_threat_alerts_title" msgid="6803748451063735007">"Dôležitá výstraha"</string>
+    <string name="enable_cmas_extreme_threat_alerts_summary" msgid="8811307675762422278">"Dôležité výstrahy pri bezprostredných hrozbách"</string>
+    <string name="enable_cmas_severe_threat_alerts_title" msgid="3373276744105343019">"Tichá dôležitá výstraha"</string>
+    <string name="enable_cmas_severe_threat_alerts_summary" msgid="1629237431465655656">"Dôležité výstrahy bez upozornenia v prípade bezprostredných hrozieb"</string>
     <string name="enable_public_safety_messages_title" msgid="3887628836190215972">"Koniec ohrozenia"</string>
     <string name="enable_public_safety_messages_summary" msgid="8360356465628778526">"Upozornenie na koniec ohrozenia"</string>
     <string name="enable_cmas_amber_alerts_title" msgid="5578899855166418204">"Dôležitá správa"</string>

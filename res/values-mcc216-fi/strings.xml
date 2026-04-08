@@ -37,5 +37,5 @@
     <string name="enable_exercise_test_alerts_title" msgid="6484475219594779379">"Harjoitushälytys"</string>
     <string name="enable_exercise_test_alerts_summary" msgid="2685041181342699979">"Käytetään kriisinhallintaharjoituksissa"</string>
     <string name="enable_emergency_alerts_message_title" msgid="5026965226601870637">"Äänetön hälytys"</string>
-    <string name="enable_emergency_alerts_message_summary" msgid="9103274703179959665">"Hiljainen hälytys välittömästä hengenvaarasta"</string>
+    <string name="enable_emergency_alerts_message_summary" msgid="9103274703179959665">"Äänetön hälytys välittömästä hengenvaarasta"</string>
 </resources>
