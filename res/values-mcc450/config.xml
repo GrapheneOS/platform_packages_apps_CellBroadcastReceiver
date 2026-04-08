@@ -78,4 +78,6 @@
     <!-- Default value which determines whether spoken alerts enabled -->
     <bool name="enable_alert_speech_default">false</bool>
     <bool name="show_alert_dialog_with_notification">true</bool>
+    <!-- Whether the Emergency Alert language translation is enabled or not -->
+    <bool name="enable_alert_language_translation">true</bool>
 </resources>
