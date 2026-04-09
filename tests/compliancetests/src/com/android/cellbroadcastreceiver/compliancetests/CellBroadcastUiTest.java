@@ -113,7 +113,8 @@ public class CellBroadcastUiTest extends CellBroadcastBaseTest {
                 || "testAlertUiOnReceivedAlert".equals(mTestNameRule.getMethodName())
                 || "testAlertUiOnReceivedAlertWithGeo".equals(mTestNameRule.getMethodName())
                 || "testAlertUiOnReceivedAlertWithoutGeo".equals(mTestNameRule.getMethodName())
-                || "testAlertUiOnTranslatorFeature".equals(mTestNameRule.getMethodName())) {
+                || "testAlertUiOnTranslatorFeature".equals(mTestNameRule.getMethodName())
+                || "testAlertUiOnLanguageTranslatorFeature".equals(mTestNameRule.getMethodName())) {
             KeyguardManager keyguardManager = getContext().getSystemService(KeyguardManager.class);
             assumeTrue("cannot test under secure keyguard",
                     keyguardManager != null && !keyguardManager.isKeyguardSecure());
@@ -125,7 +126,8 @@ public class CellBroadcastUiTest extends CellBroadcastBaseTest {
         if ("testAlertUiOnReceivedAlert".equals(mTestNameRule.getMethodName())
                 || "testAlertUiOnReceivedAlertWithGeo".equals(mTestNameRule.getMethodName())
                 || "testAlertUiOnReceivedAlertWithoutGeo".equals(mTestNameRule.getMethodName())
-                || "testAlertUiOnTranslatorFeature".equals(mTestNameRule.getMethodName())) {
+                || "testAlertUiOnTranslatorFeature".equals(mTestNameRule.getMethodName())
+                || "testAlertUiOnLanguageTranslatorFeature".equals(mTestNameRule.getMethodName())) {
             PackageManager pm = getContext().getPackageManager();
             assumeTrue("FULL_ACCESS_CELL_BROADCAST_HISTORY permission "
                     + "is necessary for this test", pm.checkPermission(
@@ -136,7 +138,8 @@ public class CellBroadcastUiTest extends CellBroadcastBaseTest {
                 || "testAlertUiOnReceivedAlert".equals(mTestNameRule.getMethodName())
                 || "testAlertUiOnReceivedAlertWithGeo".equals(mTestNameRule.getMethodName())
                 || "testAlertUiOnReceivedAlertWithoutGeo".equals(mTestNameRule.getMethodName())
-                || "testAlertUiOnTranslatorFeature".equals(mTestNameRule.getMethodName())) {
+                || "testAlertUiOnTranslatorFeature".equals(mTestNameRule.getMethodName())
+                || "testAlertUiOnLanguageTranslatorFeature".equals(mTestNameRule.getMethodName())) {
             try {
                 // close disturbing dialog if exist
                 UiObject2 yesButton = sDevice.wait(Until.findObject(YES_BUTTON), 100);
@@ -175,7 +178,8 @@ public class CellBroadcastUiTest extends CellBroadcastBaseTest {
         if (("testAlertUiOnReceivedAlert".equals(mTestNameRule.getMethodName())
                 || "testAlertUiOnReceivedAlertWithGeo".equals(mTestNameRule.getMethodName())
                 || "testAlertUiOnReceivedAlertWithoutGeo".equals(mTestNameRule.getMethodName())
-                || "testAlertUiOnTranslatorFeature".equals(mTestNameRule.getMethodName()))
+                || "testAlertUiOnTranslatorFeature".equals(mTestNameRule.getMethodName())
+                || "testAlertUiOnLanguageTranslatorFeature".equals(mTestNameRule.getMethodName()))
                 && (sSerialId > 0)) {
             deleteMessageWithShellPermissionIdentity();
 
@@ -198,7 +202,8 @@ public class CellBroadcastUiTest extends CellBroadcastBaseTest {
                 || "testAlertUiOnReceivedAlert".equals(mTestNameRule.getMethodName())
                 || "testAlertUiOnReceivedAlertWithGeo".equals(mTestNameRule.getMethodName())
                 || "testAlertUiOnReceivedAlertWithoutGeo".equals(mTestNameRule.getMethodName())
-                || "testAlertUiOnTranslatorFeature".equals(mTestNameRule.getMethodName())) {
+                || "testAlertUiOnTranslatorFeature".equals(mTestNameRule.getMethodName())
+                || "testAlertUiOnLanguageTranslatorFeature".equals(mTestNameRule.getMethodName())) {
             LocaleManager localeManager = getContext().getSystemService(LocaleManager.class);
             localeManager.setApplicationLocales(sPackageName, LocaleList.getEmptyLocaleList());
         }
@@ -325,6 +330,60 @@ public class CellBroadcastUiTest extends CellBroadcastBaseTest {
         verifyMapButtonIsNotShown(languageTag);
     }
 
+    @Test
+    @Parameters(method = "paramsCarrierAndChannelForTranslateFeature")
+    public void testAlertUiOnLanguageTranslatorFeature(String carrierName, String channel)
+            throws Throwable {
+        logd("CellBroadcastUiTest#testAlertUiOnLanguageTranslatorFeature");
+
+        assumeTrue("Skipping test because Translation flag is disabled",
+                Flags.enableCellbroadcastLanguageTranslation());
+
+        Intent intent = new Intent("android.telephony.action.CB_TRANSLATION_REQUEST");
+        PackageManager pm = getContext().getPackageManager();
+        List<ResolveInfo> receivers =
+                pm.queryBroadcastReceivers(intent, PackageManager.MATCH_SYSTEM_ONLY);
+        boolean isTranslationAvailable = receivers != null && !receivers.isEmpty();
+        assumeTrue("Skipping test because Translation service is not available",
+                isTranslationAvailable);
+
+        CellBroadcastCarrierTestConfig carrierInfo =
+                new CellBroadcastCarrierTestConfig(sCarriersObject, carrierName);
+        CellBroadcastChannelTestConfig channelInfo =
+                new CellBroadcastChannelTestConfig(sChannelsObject, carrierName, channel);
+
+        // setup mccmnc
+        if (sInputMccMnc == null || (sInputMccMnc != null
+                && !sInputMccMnc.equals(carrierInfo.mMccMnc))) {
+            setSimInfo(carrierName, carrierInfo.mMccMnc);
+        }
+
+        // change language to non main language (ja-JP)
+        String targetLanguage = "ja-JP";
+        LocaleManager localeManager = getContext().getSystemService(LocaleManager.class);
+        localeManager.setApplicationLocales(sPackageName,
+                LocaleList.forLanguageTags(targetLanguage));
+        if (!channelInfo.mChannelDefaultValue || TextUtils.isEmpty(channelInfo.mExpectedTitle)
+                || channelInfo.mFilteredLanguageBySecondLanguagePref
+                || channelInfo.mIsEnabledOnTestMode
+                || !channelInfo.mNeedDisplay) {
+            // let's skip for alerttitle
+            return;
+        }
+
+        boolean isMessageEnglish = !channelInfo.mIgnoreMessageByLanguageFilter
+                || (channelInfo.mIgnoreMessageByLanguageFilter && carrierInfo.mLanguageTag != null
+                && !carrierInfo.mLanguageTag.equals("en"));
+        logd("isMessageEnglish " + isMessageEnglish);
+        // receive broadcast message
+        receiveBroadcastMessage(channel, channelInfo.mWarningType, isMessageEnglish);
+
+        logd("carrier " + carrierName + ", Translate button should be shown"
+                + " for channel " + channel);
+
+        verifyTranslateButtonIsShown(targetLanguage);
+    }
+
     //@Test // TODO: enable after feature config is enabled
     @Parameters(method = "paramsCarrierAndChannelForTranslateFeature")
     public void testAlertUiOnTranslatorFeature(String carrierName, String channel)
@@ -426,8 +485,16 @@ public class CellBroadcastUiTest extends CellBroadcastBaseTest {
      */
     private void verifyTranslateButtonIsShown(String languageTag) {
         UiObject2 translateButton = findTranslateButton(languageTag);
-        assertNotNull("Translate button should be visible on the screen", translateButton);
-        assertTrue("Translate button should be enabled", translateButton.isEnabled());
+        try {
+            assertNotNull("Translate button should be visible on the screen", translateButton);
+            assertTrue("Translate button should be enabled", translateButton.isEnabled());
+        } finally {
+            UiObject2 okItem = sDevice.wait(Until.findObject(
+                    By.res(sPackageName, "dismissButton")), UI_TIMEOUT);
+            if (okItem != null) {
+                okItem.click();
+            }
+        }
     }
 
     /**
