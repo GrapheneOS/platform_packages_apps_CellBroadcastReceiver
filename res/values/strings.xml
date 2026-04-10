@@ -401,7 +401,7 @@
     <string name="translation_failed_toast">Translation unavailable</string>
     <!-- WEA translation Consent Dialog -->
     <string name="translation_consent_title">Turn on translations?</string>
-    <string name="translation_consent_message">Translations are automated and may include mistakes</string>
+    <string name="translation_consent_message">Translations are automated and may include mistakes. Data charges may apply</string>
     <string name="translation_consent_positive_button">Turn on</string>
     <string name="translation_consent_negative_button">No thanks</string>
     <!-- WEA translation Language Pack Dialog -->
