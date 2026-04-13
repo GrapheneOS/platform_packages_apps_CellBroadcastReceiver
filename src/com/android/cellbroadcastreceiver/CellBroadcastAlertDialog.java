@@ -1233,7 +1233,7 @@ public class CellBroadcastAlertDialog extends Activity implements
     }
 
     /** Returns the currently displayed message. */
-    SmsCbMessage getLatestMessage() {
+    public SmsCbMessage getLatestMessage() {
         if (mMessageList != null && mMessageList.size() > 0) {
             return mMessageList.get(mMessageList.size() - 1);
         } else {
@@ -1332,6 +1332,16 @@ public class CellBroadcastAlertDialog extends Activity implements
                 }
                 // UI can be only updated in the main thread.
                 runOnUiThread(() -> {
+                        // Validate that the currently displayed alert matches the one this thread
+                        // processed
+                        SmsCbMessage currentMsg = getLatestMessage();
+                        if (currentMsg == null || !TextUtils.equals(currentMsg.getMessageBody(),
+                                messageText)) {
+                            Log.w(TAG, "smart linkify: text has changed (likely due to a new "
+                                    + "message), skipping update");
+                            return;
+                        }
+
                     Log.d(TAG, "smart linkify: update text");
                     textView.setMovementMethod(LinkMovementMethod.getInstance());
                     textView.setText(text);
