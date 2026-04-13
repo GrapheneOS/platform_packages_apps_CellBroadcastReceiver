@@ -220,6 +220,7 @@ public class CellBroadcastAlertDialog extends Activity implements
     private Boolean mLastLoggedShowTranslate = null;
     private Boolean mLastLoggedShowMap = null;
     @VisibleForTesting public static Boolean sIsLanguageTranslateFeatureEnabledForTest = null;
+    @VisibleForTesting public static Boolean sIsInternetConnectedForTest = null;
 
     /** BroadcastReceiver for screen off events. When screen was off, remove FLAG_TURN_SCREEN_ON to
      * start from a clean state. Otherwise, the window flags from the first alert will be
@@ -1458,9 +1459,17 @@ public class CellBroadcastAlertDialog extends Activity implements
 
         if (isLanguageTranslateFeatureEnabled()
                 && getTranslateManager().canHandleTranslationRequest(this)) {
-            Log.d(TAG, "initTranslate: language translation is available.");
-            continueInitTranslate(message);
-            return;
+            boolean isConnected = (sIsInternetConnectedForTest != null)
+                    ? sIsInternetConnectedForTest
+                    : CellBroadcastTranslateManager.isInternetConnected(this);
+
+            if (isConnected) {
+                Log.d(TAG, "initTranslate: language translation is available.");
+                continueInitTranslate(message);
+                return;
+            } else {
+                Log.d(TAG, "initTranslate: No internet connection for language translation.");
+            }
         }
 
         boolean isTranslationManagerAvailable =

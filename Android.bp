@@ -27,6 +27,7 @@ android_library {
         "framework-annotations-lib",
         "framework-statsd.stubs.module_lib",
         "framework-bluetooth.stubs.module_lib",
+        "framework-connectivity.stubs.module_lib",
     ],
     static_libs: [
         "androidx.legacy_legacy-support-v4",

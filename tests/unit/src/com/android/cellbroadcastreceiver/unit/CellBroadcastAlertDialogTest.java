@@ -170,6 +170,7 @@ public class CellBroadcastAlertDialogTest extends
     @Before
     public void setUp() throws Exception {
         super.setUp();
+        CellBroadcastAlertDialog.sIsInternetConnectedForTest = true;
         MockitoAnnotations.initMocks(this);
         injectSystemService(NotificationManager.class, mMockedNotificationManager);
         // PowerManager is a final class so we can't use Mockito to mock it, but we can mock
@@ -219,6 +220,7 @@ public class CellBroadcastAlertDialogTest extends
 
     @After
     public void tearDown() throws Exception {
+        CellBroadcastAlertDialog.sIsInternetConnectedForTest = null;
         CellBroadcastAlertDialog.sIsTranslateFeatureEnabledForTest = null;
         CellBroadcastAlertDialog.sIsLanguageTranslateFeatureEnabledForTest = null;
         CellBroadcastAlertDialog.sIsMapFeatureEnabledForTest = null;
