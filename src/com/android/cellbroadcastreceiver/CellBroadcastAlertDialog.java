@@ -935,7 +935,7 @@ public class CellBroadcastAlertDialog extends Activity implements
     }
 
     @Override
-    public void onTranslationCompleted(CharSequence translatedText, boolean success) {
+    public void onTranslationCompleted(CharSequence translatedText, int errorType) {
         if (getButtonManager() != null) {
             getButtonManager().showTranslationInProgress(false);
         }
@@ -948,8 +948,9 @@ public class CellBroadcastAlertDialog extends Activity implements
 
         final String originalText = message.getMessageBody();
         Log.d(TAG, "onTranslationCompleted: originalMessageText:" + originalText);
-        Log.d(TAG, "onTranslationCompleted: translatedText:" + translatedText + " , success:"
-                + success);
+        boolean success = (errorType == CellBroadcastMetrics.ERRTYPE_TRANSLATION_NONE);
+        Log.d(TAG, "onTranslationCompleted: translatedText:" + translatedText + " , errorType:"
+                + errorType);
         if (success && !TextUtils.isEmpty(translatedText)) {
             String finalText = originalText + "\n\n" + translatedText;
             setTextAndApplyLinks(mMessageView, finalText, getLatestMessage());
@@ -957,26 +958,15 @@ public class CellBroadcastAlertDialog extends Activity implements
             if (getButtonManager() != null) {
                 getButtonManager().onTranslationCompleted();
             }
-            CellBroadcastReceiverMetrics.getInstance()
-                    .logUxReported(message.getServiceCategory(), true,
-                            true, CellBroadcastMetrics.ERRTYPE_TRANSLATION_NONE,
-                            isMapFeatureEnabled(message),
-                            false,
-                            CellBroadcastMapLauncher.getGeoDataType(message),
-                            CellBroadcastMetrics.ERRTYPE_MAP_UNKNOWN);
         } else {
             Log.w(TAG, "onTranslationCompleted: Translation failed or result is empty.");
             showTranslateFailedToast();
             mTranslateDone = false;
-
-            CellBroadcastReceiverMetrics.getInstance()
-                    .logUxReported(message.getServiceCategory(), true,
-                            true, CellBroadcastMetrics.ERRTYPE_TRANSLATION_UNKNOWN,
-                            isMapFeatureEnabled(message),
-                            false,
-                            CellBroadcastMapLauncher.getGeoDataType(message),
-                            CellBroadcastMetrics.ERRTYPE_MAP_UNKNOWN);
         }
+
+        // Log Translation Reliability using the consolidated logUxMetric API.
+        logUxMetric(message, mShouldOfferTranslation, false /* showMap */,
+                true /* isTriggered */, errorType);
     }
 
     private void showTranslateFailedToast() {
@@ -1049,7 +1039,8 @@ public class CellBroadcastAlertDialog extends Activity implements
                     || (mLastLoggedShowTranslate != showTranslate)
                     || (mLastLoggedShowMap != showMap);
             if (needToLog) {
-                logUxMetric(message, showTranslate, showMap);
+                logUxMetric(message, showTranslate, showMap, false,
+                        CellBroadcastMetrics.ERRTYPE_TRANSLATION_NOT_APPLICABLE);
                 mLastLoggedShowTranslate = showTranslate;
                 mLastLoggedShowMap = showMap;
             }
@@ -1060,16 +1051,17 @@ public class CellBroadcastAlertDialog extends Activity implements
      * Helper method to log UX metrics.
      * Ensures Map metrics are logged even if translation is not offered.
      */
-    private void logUxMetric(SmsCbMessage message, boolean showTranslate, boolean showMap) {
+    private void logUxMetric(SmsCbMessage message, boolean showTranslate, boolean showMap,
+            boolean isTranslateTriggered, int translateErrorType) {
         if (message != null) {
             int mapGeoDataType = CellBroadcastMapLauncher.getGeoDataType(message);
             CellBroadcastReceiverMetrics.getInstance().logUxReported(
                     message.getServiceCategory(),
                     showTranslate,
-                    false,
-                    CellBroadcastMetrics.ERRTYPE_TRANSLATION_NOT_APPLICABLE,
+                    isTranslateTriggered,
+                    translateErrorType,
                     showMap,
-                    false,
+                    false, // isMapTriggered
                     mapGeoDataType,
                     CellBroadcastMetrics.ERRTYPE_MAP_UNKNOWN);
         }

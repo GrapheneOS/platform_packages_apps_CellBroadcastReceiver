@@ -23,7 +23,6 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assume.assumeTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -67,6 +66,7 @@ import androidx.test.core.app.ApplicationProvider;
 import com.android.cellbroadcastreceiver.CellBroadcastTranslateManager;
 import com.android.cellbroadcastreceiver.CellBroadcastTranslateManager.TextClassifierWrapper;
 import com.android.cellbroadcastreceiver.flags.Flags;
+import com.android.cellbroadcastservice.CellBroadcastMetrics;
 
 import org.junit.After;
 import org.junit.Before;
@@ -303,7 +303,8 @@ public class CellBroadcastTranslateManagerTest {
     public void testStartOnDeviceTranslationNotReady() {
         doReturn(true).when(mMockWrapper).isAvailable();
         mTranslateManager.startOnDeviceTranslation("Test text", null);
-        verify(mMockCallback).onTranslationCompleted(eq(null), eq(false));
+        verify(mMockCallback).onTranslationCompleted(eq(null), eq(
+                CellBroadcastMetrics.ERRTYPE_TRANSLATION_UNKNOWN));
     }
 
     /**
@@ -329,7 +330,8 @@ public class CellBroadcastTranslateManagerTest {
         assertTrue(mTranslateManager.isTranslatorReady());
 
         mTranslateManager.startOnDeviceTranslation("Test text", null);
-        verify(mMockCallback).onTranslationCompleted(eq(null), eq(false));
+        verify(mMockCallback).onTranslationCompleted(eq(null), eq(
+                CellBroadcastMetrics.ERRTYPE_TRANSLATION_UNKNOWN));
     }
 
     /**
@@ -501,7 +503,8 @@ public class CellBroadcastTranslateManagerTest {
 
         mTranslateManager.startOnDeviceTranslation("Test text", realAutofillId);
 
-        verify(mMockCallback).onTranslationCompleted(eq(null), eq(false));
+        verify(mMockCallback).onTranslationCompleted(eq(null), eq(
+                CellBroadcastMetrics.ERRTYPE_TRANSLATION_UNKNOWN));
     }
 
     /**
@@ -538,7 +541,8 @@ public class CellBroadcastTranslateManagerTest {
 
         mTranslateManager.startOnDeviceTranslation("Test text", realAutofillId);
 
-        verify(mMockCallback).onTranslationCompleted(eq(null), eq(false));
+        verify(mMockCallback).onTranslationCompleted(eq(null), eq(
+                CellBroadcastMetrics.ERRTYPE_TRANSLATION_UNKNOWN));
     }
 
     // The createMockTranslationResponse helper method is also modified to accept an AutofillId
@@ -940,10 +944,12 @@ public class CellBroadcastTranslateManagerTest {
         AtomicReference<Long> idRef = (AtomicReference<Long>) idField.get(mTranslateManager);
         resultIntent.putExtra(CellBroadcastTranslateManager.EXTRA_MESSAGE_ID, idRef.get());
         resultIntent.putExtra(CellBroadcastTranslateManager.EXTRA_TRANSLATED_TEXT, translatedText);
+        resultIntent.putExtra(CellBroadcastTranslateManager.EXTRA_TRANSLATION_SUCCESS, true);
 
         receiver.onReceive(mContext, resultIntent);
 
-        verify(mMockCallback).onTranslationCompleted(eq(translatedText), eq(true));
+        verify(mMockCallback).onTranslationCompleted(eq(translatedText), eq(
+                CellBroadcastMetrics.ERRTYPE_TRANSLATION_NONE));
     }
 
     @Test
@@ -979,7 +985,7 @@ public class CellBroadcastTranslateManagerTest {
 
         receiver.onReceive(mContext, resultIntent);
 
-        verify(mMockCallback, never()).onTranslationCompleted(anyString(), anyBoolean());
+        verify(mMockCallback, never()).onTranslationCompleted(anyString(), anyInt());
     }
 
     @Test
@@ -993,7 +999,8 @@ public class CellBroadcastTranslateManagerTest {
 
         mTranslateManager.startIntentTranslation(mContext, "Help", TARGET_LANG_KO);
 
-        verify(mMockCallback).onTranslationCompleted(eq(null), eq(false));
+        verify(mMockCallback).onTranslationCompleted(eq(null), eq(
+                CellBroadcastMetrics.ERRTYPE_TRANSLATION_PACKAGE_NOT_FOUND));
     }
 
     @Test
@@ -1105,7 +1112,8 @@ public class CellBroadcastTranslateManagerTest {
         mTranslateManager.startIntentTranslation(mContext, TEST_TEXT, TARGET_LANG_KO);
 
         verify(mContext, never()).sendBroadcast(any(Intent.class));
-        verify(mMockCallback).onTranslationCompleted(eq(null), eq(false));
+        verify(mMockCallback).onTranslationCompleted(eq(null), eq(
+                CellBroadcastMetrics.ERRTYPE_TRANSLATION_PACKAGE_NOT_FOUND));
     }
 
     /** Helper to create mock ResolveInfo with ApplicationInfo flags */
@@ -1198,6 +1206,7 @@ public class CellBroadcastTranslateManagerTest {
         long messageId = getRequestId();
         resultIntent.putExtra(CellBroadcastTranslateManager.EXTRA_MESSAGE_ID, messageId);
         resultIntent.putExtra(CellBroadcastTranslateManager.EXTRA_TRANSLATED_TEXT, translatedText);
+        resultIntent.putExtra(CellBroadcastTranslateManager.EXTRA_TRANSLATION_SUCCESS, true);
 
         PendingIntent mockToken =
                 PendingIntent.getBroadcast(mContext, 0, new Intent(), PendingIntent.FLAG_IMMUTABLE);
@@ -1210,7 +1219,8 @@ public class CellBroadcastTranslateManagerTest {
 
         receiver.onReceive(mContext, resultIntent);
 
-        verify(mMockCallback).onTranslationCompleted(eq(translatedText), eq(true));
+        verify(mMockCallback).onTranslationCompleted(eq(translatedText),
+                eq(CellBroadcastMetrics.ERRTYPE_TRANSLATION_NONE));
     }
 
     @Test
@@ -1239,7 +1249,7 @@ public class CellBroadcastTranslateManagerTest {
 
         receiverCaptor.getValue().onReceive(mContext, resultIntent);
 
-        verify(mMockCallback, never()).onTranslationCompleted(any(), anyBoolean());
+        verify(mMockCallback, never()).onTranslationCompleted(any(), anyInt());
     }
 
     @Test
@@ -1275,7 +1285,7 @@ public class CellBroadcastTranslateManagerTest {
 
         receiverCaptor.getValue().onReceive(mContext, resultIntent);
 
-        verify(mMockCallback, never()).onTranslationCompleted(any(), anyBoolean());
+        verify(mMockCallback, never()).onTranslationCompleted(any(), anyInt());
     }
 
     @Test
@@ -1407,7 +1417,8 @@ public class CellBroadcastTranslateManagerTest {
 
         mTranslateManager.startIntentTranslation(mContext, TEST_TEXT, TARGET_LANG_KO);
 
-        verify(mMockCallback).onTranslationCompleted(eq(null), eq(false));
+        verify(mMockCallback).onTranslationCompleted(eq(null),
+                eq(CellBroadcastMetrics.ERRTYPE_TRANSLATION_PACKAGE_NOT_FOUND));
         verify(mContext, never()).registerReceiver(any(), any(), any(), any(), anyInt());
     }
 

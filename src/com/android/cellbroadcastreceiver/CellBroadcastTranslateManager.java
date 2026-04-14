@@ -28,6 +28,7 @@ import android.icu.util.ULocale;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.TextUtils;
 import android.util.Log;
 import android.util.SparseArray;
 import android.view.autofill.AutofillId;
@@ -47,6 +48,7 @@ import android.view.translation.ViewTranslationResponse;
 
 import androidx.annotation.RequiresApi;
 
+import com.android.cellbroadcastservice.CellBroadcastMetrics;
 import com.android.internal.annotations.VisibleForTesting;
 import com.android.modules.utils.build.SdkLevel;
 
@@ -92,6 +94,10 @@ public class CellBroadcastTranslateManager {
 
     /** Extra for the translated text result. */
     public static final String EXTRA_TRANSLATED_TEXT = "android.telephony.extra.TRANSLATED_TEXT";
+
+    /** Extra indicating if the translation operation was successful. */
+    public static final String EXTRA_TRANSLATION_SUCCESS =
+            "android.telephony.extra.TRANSLATION_SUCCESS";
 
     /** Extra for the unique message ID to track requests and responses. */
     @VisibleForTesting
@@ -145,9 +151,9 @@ public class CellBroadcastTranslateManager {
          *
          * @param translatedText The translated text if the operation was successful; {@code null}
          *     otherwise.
-         * @param success {@code true} if the translation was successful; {@code false} otherwise.
+         * @param errorType The error type from {@link CellBroadcastMetrics}.
          */
-        void onTranslationCompleted(CharSequence translatedText, boolean success);
+        void onTranslationCompleted(CharSequence translatedText, int errorType);
     }
 
     /**
@@ -459,13 +465,15 @@ public class CellBroadcastTranslateManager {
         Log.d(TAG, "startOnDeviceTranslation: textToTranslate:" + textToTranslate);
         if (!isTranslatorReady()) {
             Log.e(TAG, "startOnDeviceTranslation: Translator not ready.");
-            mMainExecutor.execute(() -> mCallback.onTranslationCompleted(null, false));
+            mMainExecutor.execute(() -> mCallback.onTranslationCompleted(null,
+                    CellBroadcastMetrics.ERRTYPE_TRANSLATION_UNKNOWN));
             return;
         }
 
         if (autofillId == null) {
             Log.e(TAG, "startOnDeviceTranslation: AutofillId is null, cannot start translation.");
-            mMainExecutor.execute(() -> mCallback.onTranslationCompleted(null, false));
+            mMainExecutor.execute(() -> mCallback.onTranslationCompleted(null,
+                    CellBroadcastMetrics.ERRTYPE_TRANSLATION_UNKNOWN));
             return;
         }
 
@@ -492,7 +500,10 @@ public class CellBroadcastTranslateManager {
                                     try {
                                         if (response == null) {
                                             Log.e(TAG, "Translation failed: Response is null.");
-                                            mCallback.onTranslationCompleted(null, false);
+                                            mCallback.onTranslationCompleted(
+                                                    null,
+                                                    CellBroadcastMetrics
+                                                            .ERRTYPE_TRANSLATION_UNKNOWN);
                                             return;
                                         }
                                         final SparseArray<ViewTranslationResponse> viewResponses =
@@ -513,7 +524,9 @@ public class CellBroadcastTranslateManager {
                                                             "Translation successful. "
                                                                     + result.getText());
                                                     mCallback.onTranslationCompleted(
-                                                            result.getText(), true);
+                                                            result.getText(),
+                                                            CellBroadcastMetrics
+                                                                    .ERRTYPE_TRANSLATION_NONE);
                                                 } else {
                                                     int statusCode =
                                                             (result != null)
@@ -523,27 +536,40 @@ public class CellBroadcastTranslateManager {
                                                             TAG,
                                                             "Translation failed. Status: "
                                                                     + statusCode);
-                                                    mCallback.onTranslationCompleted(null, false);
+                                                    mCallback.onTranslationCompleted(
+                                                            null,
+                                                            CellBroadcastMetrics
+                                                                    .ERRTYPE_TRANSLATION_UNKNOWN);
                                                 }
                                             } else {
                                                 Log.e(
                                                         TAG,
                                                         "Translation failed:"
                                                             + " ViewTranslationResponse is null.");
-                                                mCallback.onTranslationCompleted(null, false);
+                                                mCallback.onTranslationCompleted(
+                                                        null,
+                                                        CellBroadcastMetrics
+                                                                .ERRTYPE_TRANSLATION_UNKNOWN);
                                             }
                                         } else {
                                             Log.e(TAG, "Translation failed: No response values.");
-                                            mCallback.onTranslationCompleted(null, false);
+                                            mCallback.onTranslationCompleted(
+                                                    null,
+                                                    CellBroadcastMetrics
+                                                            .ERRTYPE_TRANSLATION_UNKNOWN);
                                         }
                                     } catch (Exception e) {
                                         Log.e(TAG, "Exception in translation response consumer", e);
-                                        mCallback.onTranslationCompleted(null, false);
+                                        mCallback.onTranslationCompleted(
+                                                null,
+                                                CellBroadcastMetrics
+                                                        .ERRTYPE_TRANSLATION_UNKNOWN);
                                     }
                                 });
                     } catch (Exception e) {
                         Log.e(TAG, "Exception during startOnDeviceTranslation", e);
-                        mMainExecutor.execute(() -> mCallback.onTranslationCompleted(null, false));
+                        mMainExecutor.execute(() -> mCallback.onTranslationCompleted(null,
+                                CellBroadcastMetrics.ERRTYPE_TRANSLATION_UNKNOWN));
                     }
                 });
     }
@@ -918,7 +944,11 @@ public class CellBroadcastTranslateManager {
         String targetPkg = getTranslationTargetPackage(context, intent);
         if (targetPkg == null) {
             Log.e(TAG, "Readiness/Security check failed. Target not verified.");
-            mMainExecutor.execute(() -> mCallback.onTranslationCompleted(null, false));
+            mMainExecutor.execute(
+                    () ->
+                            mCallback.onTranslationCompleted(
+                                    null,
+                                    CellBroadcastMetrics.ERRTYPE_TRANSLATION_PACKAGE_NOT_FOUND));
             return;
         }
         intent.setPackage(targetPkg);
@@ -998,9 +1028,30 @@ public class CellBroadcastTranslateManager {
                                 cancelTimeout();
                                 String translatedText =
                                         resultIntent.getStringExtra(EXTRA_TRANSLATED_TEXT);
-                                Log.d(TAG, "Received translation result for ID: " + receivedId);
-                                mCallback.onTranslationCompleted(
-                                        translatedText, translatedText != null);
+                                boolean isSuccess =
+                                        resultIntent.getBooleanExtra(
+                                                EXTRA_TRANSLATION_SUCCESS, false);
+
+                                int errorType;
+                                if (isSuccess) {
+                                    if (TextUtils.isEmpty(translatedText)) {
+                                        errorType =
+                                                CellBroadcastMetrics
+                                                        .ERRTYPE_TRANSLATION_PARSING_FAILED;
+                                    } else {
+                                        errorType = CellBroadcastMetrics.ERRTYPE_TRANSLATION_NONE;
+                                    }
+                                } else {
+                                    errorType = CellBroadcastMetrics.ERRTYPE_TRANSLATION_UNKNOWN;
+                                }
+
+                                Log.d(
+                                        TAG,
+                                        "Received translation result for ID: "
+                                                + receivedId
+                                                + ", errorType="
+                                                + errorType);
+                                mCallback.onTranslationCompleted(translatedText, errorType);
                                 unregisterResultReceiver(context);
                             } else {
                                 Log.w(TAG, "Received translation result with mismatching ID.");
@@ -1015,7 +1066,9 @@ public class CellBroadcastTranslateManager {
                         Log.w(
                                 TAG,
                                 "Translation request timed out for ID: " + mCurrentRequestId.get());
-                        mCallback.onTranslationCompleted(null, false);
+                        mCallback.onTranslationCompleted(
+                                null,
+                                CellBroadcastMetrics.ERRTYPE_TRANSLATION_NETWORK_EXCEPTION);
                         unregisterResultReceiver(context);
                     }
                 };
