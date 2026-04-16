@@ -1813,5 +1813,35 @@
       "default_value": "false",
       "toggle_avail": "true"
     }
+  },
+  "malaysia": {
+    "Severe Alert": {
+      "default_value": "true",
+      "toggle_avail": "true"
+    },
+    "Active Shooter Alert": {
+      "default_value": "true",
+      "toggle_avail": "true"
+    },
+    "Amber Alert": {
+      "default_value": "true",
+      "toggle_avail": "true"
+    },
+    "Test Alert": {
+      "default_value": "false",
+      "toggle_avail": "true"
+    },
+    "Exercise Alert": {
+      "default_value": "true",
+      "toggle_avail": "true"
+    },
+    "Informational - All Clear Alert": {
+      "default_value": "true",
+      "toggle_avail": "true"
+    },
+    "Always alert at full volume": {
+      "default_value": "false",
+      "toggle_avail": "true"
+    }
   }
 }

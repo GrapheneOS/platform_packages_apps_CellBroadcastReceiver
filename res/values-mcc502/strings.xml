@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 The Android Open Source Project
+
+     Licensed under the Apache License, Version 2.0 (the "License");
+     you may not use this file except in compliance with the License.
+     You may obtain a copy of the License at
+
+          http://www.apache.org/licenses/LICENSE-2.0
+
+     Unless required by applicable law or agreed to in writing, software
+     distributed under the License is distributed on an "AS IS" BASIS,
+     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+     See the License for the specific language governing permissions and
+     limitations under the License.
+-->
+
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- CMAS dialog title for presidential level alert. -->
+    <!-- Required Malay (ms) translation for this message: Amaran Nasional -->
+    <string name="cmas_presidential_level_alert">National Alert</string>
+    <!-- CMAS dialog title for extreme alert. -->
+    <!-- Required Malay (ms) translation for this message: Amaran Ekstrem -->
+    <string name="cmas_extreme_alert">Extreme Alert</string>
+    <!-- CMAS dialog title for severe alert. -->
+    <!-- Required Malay (ms) translation for this message: Amaran Bahaya -->
+    <string name="cmas_severe_alert">Severe Alert</string>
+    <!-- Dialog title for all other message identifiers in the PWS range. -->
+    <!-- Required Malay (ms) translation for this message: Amaran Penembak Aktif -->
+    <string name="public_safety_message">Active Shooter Alert</string>
+    <!-- CMAS dialog title for child abduction emergency (Amber Alert). -->
+    <!-- Required Malay (ms) translation for this message: Amaran Penculikan -->
+    <string name="cmas_amber_alert">Amber Alert</string>
+    <!-- CMAS dialog title for required monthly test. -->
+    <!-- Required Malay (ms) translation for this message: Ujian Amaran -->
+    <string name="cmas_required_monthly_test">Test Alert</string>
+    <!-- CMAS dialog title for CMAS Exercise. -->
+    <!-- Required Malay (ms) translation for this message: Latihan -->
+    <string name="cmas_exercise_alert">Exercise Alert</string>
+    <!-- CMAS dialog title for operator defined use. -->
+    <!-- Required Malay (ms) translation for this message: Informasi - Amaran Tamat -->
+    <string name="cmas_operator_defined_alert">Informational - All Clear Alert</string>
+
+
+    <!-- Preference title for enable CMAS severe threat alerts checkbox. -->
+    <!-- Required Malay (ms) translation for this message: Amaran Bahaya -->
+    <string name="enable_cmas_severe_threat_alerts_title">Severe Alert</string>
+    <!-- Preference summary for enable CMAS severe threat alerts checkbox. -->
+    <!-- Required Malay (ms) translation for this message: Ancaman bahaya kepada nyawa dan harta benda -->
+    <string name="enable_cmas_severe_threat_alerts_summary">Severe threats to life and property</string>
+
+    <!-- Preference title for enable public safety messages checkbox. -->
+    <!-- Required Malay (ms) translation for this message: Amaran Penembak Aktif -->
+    <string name="enable_public_safety_messages_title">Active Shooter Alert</string>
+    <!-- Preference summary for enable public safety messages checkbox. -->
+    <!-- Required Malay (ms) translation for this message: Ancaman penembak aktif -->
+    <string name="enable_public_safety_messages_summary">Active shooter threats</string>
+
+    <!-- Preference title for enable CMAS amber threat alerts checkbox. -->
+    <!-- Required Malay (ms) translation for this message: Amaran Penculikan -->
+    <string name="enable_cmas_amber_alerts_title">Amber Alert</string>
+    <!-- Preference summary for enable CMAS amber threat alerts checkbox. -->
+    <!-- Required Malay (ms) translation for this message: Amaran orang hilang atau penculikan -->
+    <string name="enable_cmas_amber_alerts_summary">Missing person alerts</string>
+
+    <!-- Preference title for enable CMAS test alerts checkbox. -->
+    <!-- Required Malay (ms) translation for this message: Ujian Amaran -->
+    <string name="enable_cmas_test_alerts_title">Test Alert</string>
+    <!-- Preference summary for enable CMAS test alerts checkbox. -->
+    <!-- Required Malay (ms) translation for this message: Terima ujian amaran dan ujian bulanan dari sistem amaran keselamatan -->
+    <string name="enable_cmas_test_alerts_summary">Receive carrier tests and monthly tests from the safety alert system</string>
+
+    <!-- Preference title for exercise test alerts checkbox. -->
+    <!-- Required Malay (ms) translation for this message: Amaran Latihan -->
+    <string name="enable_exercise_test_alerts_title">Exercise Alert</string>
+    <!-- Preference summary for exercise test alerts checkbox. -->
+    <!-- Required Malay (ms) translation for this message: Terima makluman tentang latihan yang dijalankan -->
+    <string name="enable_exercise_test_alerts_summary">Receive notifications on exercises conducted</string>
+
+    <!-- Preference title for operator defined test alerts checkbox. -->
+    <!-- Required Malay (ms) translation for this message: Informasi - Amaran Tamat -->
+    <string name="enable_operator_defined_test_alerts_title">Informational - All Clear Alert</string>
+    <!-- Preference summary for operator defined test alerts checkbox. -->
+    <!-- Required Malay (ms) translation for this message: Terima notifikasi amaran tamat -->
+    <string name="enable_operator_defined_test_alerts_summary">Receive all clear alert notifications</string>
+</resources>
