@@ -178,7 +178,7 @@
     <string name="button_translate" msgid="905455737012993000">"번역"</string>
     <string name="translation_failed_toast" msgid="2716408960127862588">"번역을 사용할 수 없음"</string>
     <string name="translation_consent_title" msgid="2844204601896691006">"번역을 사용 설정하시겠습니까?"</string>
-    <string name="translation_consent_message" msgid="4588089129784705987">"번역은 자동화되어 있으며, 오류가 있을 수 있습니다."</string>
+    <string name="translation_consent_message" msgid="4117748444806670994">"번역은 자동화되어 있으며, 오류가 있을 수 있습니다. 데이터 요금이 부과될 수 있음"</string>
     <string name="translation_consent_positive_button" msgid="1610706966371761921">"사용"</string>
     <string name="translation_consent_negative_button" msgid="9145526759331800269">"아니요"</string>
     <string name="download_language_title" msgid="4970919897003512279">"다운로드 필요"</string>

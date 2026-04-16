@@ -26,7 +26,7 @@
     <skip />
     <string name="cell_broadcast_settings_not_available" msgid="3908142962162375221">"Le impostazioni per gli avvisi di emergenza wireless non sono disponibili per questo utente"</string>
     <string name="button_dismiss" msgid="1234221657930516287">"OK"</string>
-    <string name="no_cell_broadcasts" msgid="7554779730107421769">"Nessuna allerta precedente"</string>
+    <string name="no_cell_broadcasts" msgid="7554779730107421769">"Nessun avviso precedente"</string>
     <string name="menu_preferences" msgid="3596514894131599202">"Impostazioni"</string>
     <string name="menu_delete_all" msgid="3940997343921149800">"Elimina trasmissioni"</string>
     <string name="message_options" msgid="3178489901903589574">"Opzioni messaggio"</string>
@@ -178,7 +178,7 @@
     <string name="button_translate" msgid="905455737012993000">"Traduci"</string>
     <string name="translation_failed_toast" msgid="2716408960127862588">"Traduzione non disponibile"</string>
     <string name="translation_consent_title" msgid="2844204601896691006">"Vuoi attivare le traduzioni?"</string>
-    <string name="translation_consent_message" msgid="4588089129784705987">"Le traduzioni sono automatiche e potrebbero contenere errori"</string>
+    <string name="translation_consent_message" msgid="4117748444806670994">"Le traduzioni sono automatiche e potrebbero contenere errori. Potrebbero essere applicati dei costi per i dati"</string>
     <string name="translation_consent_positive_button" msgid="1610706966371761921">"Attiva"</string>
     <string name="translation_consent_negative_button" msgid="9145526759331800269">"No, grazie"</string>
     <string name="download_language_title" msgid="4970919897003512279">"Download necessario"</string>

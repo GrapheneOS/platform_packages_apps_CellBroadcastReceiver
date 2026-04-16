@@ -178,7 +178,7 @@
     <string name="button_translate" msgid="905455737012993000">"I-translate"</string>
     <string name="translation_failed_toast" msgid="2716408960127862588">"Hindi available ang translation"</string>
     <string name="translation_consent_title" msgid="2844204601896691006">"I-on ang mga pag-translate?"</string>
-    <string name="translation_consent_message" msgid="4588089129784705987">"Naka-automate ang mga pag-translate at posibleng may mga pagkakamali"</string>
+    <string name="translation_consent_message" msgid="4117748444806670994">"Naka-automate ang mga pag-translate at posibleng may mga pagkakamali. Posibleng may mga singil sa data"</string>
     <string name="translation_consent_positive_button" msgid="1610706966371761921">"I-on"</string>
     <string name="translation_consent_negative_button" msgid="9145526759331800269">"Hindi, salamat na lang"</string>
     <string name="download_language_title" msgid="4970919897003512279">"Kailangang i-download"</string>

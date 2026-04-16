@@ -26,7 +26,7 @@
     <skip />
     <string name="cell_broadcast_settings_not_available" msgid="3908142962162375221">"这位用户无法使用无线紧急警报设置"</string>
     <string name="button_dismiss" msgid="1234221657930516287">"确定"</string>
-    <string name="no_cell_broadcasts" msgid="7554779730107421769">"还没有任何警报"</string>
+    <string name="no_cell_broadcasts" msgid="7554779730107421769">"暂无警报"</string>
     <string name="menu_preferences" msgid="3596514894131599202">"设置"</string>
     <string name="menu_delete_all" msgid="3940997343921149800">"删除广播"</string>
     <string name="message_options" msgid="3178489901903589574">"短信选项"</string>
@@ -178,7 +178,7 @@
     <string name="button_translate" msgid="905455737012993000">"翻译"</string>
     <string name="translation_failed_toast" msgid="2716408960127862588">"翻译功能不可用"</string>
     <string name="translation_consent_title" msgid="2844204601896691006">"要开启翻译功能吗？"</string>
-    <string name="translation_consent_message" msgid="4588089129784705987">"翻译是自动生成的，可能存在错误"</string>
+    <string name="translation_consent_message" msgid="4117748444806670994">"翻译是自动生成的，可能存在错误，并且可能会产生流量费"</string>
     <string name="translation_consent_positive_button" msgid="1610706966371761921">"开启"</string>
     <string name="translation_consent_negative_button" msgid="9145526759331800269">"不用了"</string>
     <string name="download_language_title" msgid="4970919897003512279">"需要下载"</string>

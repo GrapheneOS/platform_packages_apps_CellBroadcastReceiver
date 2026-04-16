@@ -178,7 +178,7 @@
     <string name="button_translate" msgid="905455737012993000">"Перевести"</string>
     <string name="translation_failed_toast" msgid="2716408960127862588">"Перевод недоступен"</string>
     <string name="translation_consent_title" msgid="2844204601896691006">"Включить автоматический перевод?"</string>
-    <string name="translation_consent_message" msgid="4588089129784705987">"Перевод выполняется автоматически и может содержать ошибки."</string>
+    <string name="translation_consent_message" msgid="4117748444806670994">"Перевод выполняется автоматически и может содержать ошибки. Может взиматься плата за передачу данных"</string>
     <string name="translation_consent_positive_button" msgid="1610706966371761921">"Включить"</string>
     <string name="translation_consent_negative_button" msgid="9145526759331800269">"Нет, спасибо"</string>
     <string name="download_language_title" msgid="4970919897003512279">"Необходимо скачать языковой пакет"</string>

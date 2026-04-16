@@ -178,7 +178,7 @@
     <string name="button_translate" msgid="905455737012993000">"Traducir"</string>
     <string name="translation_failed_toast" msgid="2716408960127862588">"Tradución non dispoñible"</string>
     <string name="translation_consent_title" msgid="2844204601896691006">"Queres activar as traducións?"</string>
-    <string name="translation_consent_message" msgid="4588089129784705987">"As traducións son automáticas e poden conter erros"</string>
+    <string name="translation_consent_message" msgid="4117748444806670994">"As traducións son automáticas e poden conter erros. Pódense aplicar cargos polo uso de datos"</string>
     <string name="translation_consent_positive_button" msgid="1610706966371761921">"Activar"</string>
     <string name="translation_consent_negative_button" msgid="9145526759331800269">"Non, grazas"</string>
     <string name="download_language_title" msgid="4970919897003512279">"Cómpre facer unha descarga"</string>

@@ -178,7 +178,7 @@
     <string name="button_translate" msgid="905455737012993000">"Vertaal"</string>
     <string name="translation_failed_toast" msgid="2716408960127862588">"Vertaling is nie beskikbaar nie"</string>
     <string name="translation_consent_title" msgid="2844204601896691006">"Skakel vertalings aan?"</string>
-    <string name="translation_consent_message" msgid="4588089129784705987">"Vertalings is outomaties en kan foute bevat"</string>
+    <string name="translation_consent_message" msgid="4117748444806670994">"Vertalings is geoutomatiseer en kan foute bevat. Dataheffings kan geld"</string>
     <string name="translation_consent_positive_button" msgid="1610706966371761921">"Skakel aan"</string>
     <string name="translation_consent_negative_button" msgid="9145526759331800269">"Nee, dankie"</string>
     <string name="download_language_title" msgid="4970919897003512279">"Aflaai is nodig"</string>

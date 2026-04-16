@@ -178,7 +178,7 @@
     <string name="button_translate" msgid="905455737012993000">"ແປພາສາ"</string>
     <string name="translation_failed_toast" msgid="2716408960127862588">"ການແປພາສາບໍ່ພ້ອມໃຫ້ບໍລິການ"</string>
     <string name="translation_consent_title" msgid="2844204601896691006">"ເປີດໃຊ້ການແປພາສາບໍ?"</string>
-    <string name="translation_consent_message" msgid="4588089129784705987">"ການແປພາສາເປັນແບບອັດຕະໂນມັດ ແລະ ອາດມີຂໍ້ຜິດພາດ"</string>
+    <string name="translation_consent_message" msgid="4117748444806670994">"ການແປພາສາເປັນແບບອັດຕະໂນມັດ ແລະ ອາດມີຂໍ້ຜິດພາດ. ອາດມີຄ່າອິນເຕີເນັດ"</string>
     <string name="translation_consent_positive_button" msgid="1610706966371761921">"ເປີດໃຊ້"</string>
     <string name="translation_consent_negative_button" msgid="9145526759331800269">"ບໍ່, ຂອບໃຈ"</string>
     <string name="download_language_title" msgid="4970919897003512279">"ຕ້ອງດາວໂຫຼດ"</string>

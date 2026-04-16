@@ -178,7 +178,7 @@
     <string name="button_translate" msgid="905455737012993000">"অনুবাদ কৰক"</string>
     <string name="translation_failed_toast" msgid="2716408960127862588">"অনুবাদ উপলব্ধ নহয়"</string>
     <string name="translation_consent_title" msgid="2844204601896691006">"অনুবাদ অন কৰিব নেকি?"</string>
-    <string name="translation_consent_message" msgid="4588089129784705987">"অনুবাদসমূহ স্বয়ংক্ৰিয় আৰু তাত ভুল থাকিব পাৰে"</string>
+    <string name="translation_consent_message" msgid="4117748444806670994">"অনুবাদসমূহ স্বয়ংক্ৰিয়ভাৱে কৰা হয় আৰু তাত ভুল থাকিব পাৰে। ডেটাৰ মাচুল প্ৰযোজ্য হ’ব পাৰে"</string>
     <string name="translation_consent_positive_button" msgid="1610706966371761921">"অন কৰক"</string>
     <string name="translation_consent_negative_button" msgid="9145526759331800269">"নালাগে, ধন্যবাদ"</string>
     <string name="download_language_title" msgid="4970919897003512279">"ডাউনল’ড কৰাৰ প্ৰয়োজন"</string>
