@@ -178,7 +178,7 @@
     <string name="button_translate" msgid="905455737012993000">"भाषांतर करा"</string>
     <string name="translation_failed_toast" msgid="2716408960127862588">"भाषांतर उपलब्ध नाही"</string>
     <string name="translation_consent_title" msgid="2844204601896691006">"भाषांतरे सुरू करायची आहेत का?"</string>
-    <string name="translation_consent_message" msgid="4588089129784705987">"भाषांतरे ऑटोमेटेड असतात आणि त्यांमध्ये चुका असू शकतात"</string>
+    <string name="translation_consent_message" msgid="4117748444806670994">"भाषांतरे ऑटोमेटेड असतात आणि त्यांमध्ये चुका असू शकतात. डेटा शुल्के लागू होऊ शकतात"</string>
     <string name="translation_consent_positive_button" msgid="1610706966371761921">"सुरू करा"</string>
     <string name="translation_consent_negative_button" msgid="9145526759331800269">"नाही, नको"</string>
     <string name="download_language_title" msgid="4970919897003512279">"डाउनलोड करणे आवश्यक आहे"</string>

@@ -178,7 +178,7 @@
     <string name="button_translate" msgid="905455737012993000">"翻譯"</string>
     <string name="translation_failed_toast" msgid="2716408960127862588">"無法翻譯"</string>
     <string name="translation_consent_title" msgid="2844204601896691006">"要開啟翻譯功能嗎？"</string>
-    <string name="translation_consent_message" msgid="4588089129784705987">"翻譯是由系統自動產生，可能會有錯誤"</string>
+    <string name="translation_consent_message" msgid="4117748444806670994">"翻譯是由系統自動產生，可能會有錯誤。你可能要支付數據傳輸費"</string>
     <string name="translation_consent_positive_button" msgid="1610706966371761921">"開啟"</string>
     <string name="translation_consent_negative_button" msgid="9145526759331800269">"不用了，謝謝"</string>
     <string name="download_language_title" msgid="4970919897003512279">"必須下載"</string>

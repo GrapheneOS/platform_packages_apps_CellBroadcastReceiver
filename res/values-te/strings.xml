@@ -178,7 +178,7 @@
     <string name="button_translate" msgid="905455737012993000">"అనువదించండి"</string>
     <string name="translation_failed_toast" msgid="2716408960127862588">"అనువాదం అందుబాటులో లేదు"</string>
     <string name="translation_consent_title" msgid="2844204601896691006">"అనువాదాలను ఆన్ చేయాలా?"</string>
-    <string name="translation_consent_message" msgid="4588089129784705987">"అనువాదాలు ఆటోమేటిక్‌గా జెనరేట్ అవుతాయి, అందువల్ల ఎర్రర్‌లు ఉండవచ్చు"</string>
+    <string name="translation_consent_message" msgid="4117748444806670994">"అనువాదాలు ఆటోమేటిక్‌గా జెనరేట్ అవుతాయి, అందువల్ల వాటిలో ఎర్రర్‌లు ఉండే అవకాశం ఉంది. డేటా ఛార్జీలు వర్తించవచ్చు"</string>
     <string name="translation_consent_positive_button" msgid="1610706966371761921">"ఆన్ చేయండి"</string>
     <string name="translation_consent_negative_button" msgid="9145526759331800269">"వద్దు, ధన్యవాదాలు"</string>
     <string name="download_language_title" msgid="4970919897003512279">"డౌన్‌లోడ్ చేయడం అవసరం"</string>

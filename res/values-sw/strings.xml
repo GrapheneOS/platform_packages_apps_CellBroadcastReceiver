@@ -178,7 +178,7 @@
     <string name="button_translate" msgid="905455737012993000">"Tafsiri"</string>
     <string name="translation_failed_toast" msgid="2716408960127862588">"Tafsiri haipatikani"</string>
     <string name="translation_consent_title" msgid="2844204601896691006">"Ungependa kuwasha kipengele cha kutafsiri?"</string>
-    <string name="translation_consent_message" msgid="4588089129784705987">"Tafsiri hufanywa kiotomatiki na huenda zikawa na makosa"</string>
+    <string name="translation_consent_message" msgid="4117748444806670994">"Tafsiri hufanywa kiotomatiki na huenda zikawa na makosa. Huenda ukatozwa gharama za data"</string>
     <string name="translation_consent_positive_button" msgid="1610706966371761921">"Washa"</string>
     <string name="translation_consent_negative_button" msgid="9145526759331800269">"Hapana"</string>
     <string name="download_language_title" msgid="4970919897003512279">"Unahitaji kupakua"</string>

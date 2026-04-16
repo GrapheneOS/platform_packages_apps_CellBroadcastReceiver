@@ -178,7 +178,7 @@
     <string name="button_translate" msgid="905455737012993000">"Humusha"</string>
     <string name="translation_failed_toast" msgid="2716408960127862588">"Ukuhumusha akutholakali"</string>
     <string name="translation_consent_title" msgid="2844204601896691006">"Ufuna ukuvula ukuhumusha?"</string>
-    <string name="translation_consent_message" msgid="4588089129784705987">"Kuhunyushwa ngokuzenzekelayo futhi kungaba namaphutha"</string>
+    <string name="translation_consent_message" msgid="4117748444806670994">"Kuhunyushwa ngokuzenzekelayo futhi kungaba namaphutha. Kungase kube nezindleko zedatha"</string>
     <string name="translation_consent_positive_button" msgid="1610706966371761921">"Vula"</string>
     <string name="translation_consent_negative_button" msgid="9145526759331800269">"Cha ngiyabonga"</string>
     <string name="download_language_title" msgid="4970919897003512279">"Kudingeka udawunilode"</string>

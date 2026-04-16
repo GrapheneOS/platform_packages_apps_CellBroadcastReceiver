@@ -178,7 +178,7 @@
     <string name="button_translate" msgid="905455737012993000">"Translate"</string>
     <string name="translation_failed_toast" msgid="2716408960127862588">"Þýðing ekki tiltæk"</string>
     <string name="translation_consent_title" msgid="2844204601896691006">"Kveikja á þýðingum?"</string>
-    <string name="translation_consent_message" msgid="4588089129784705987">"Þýðingar eru sjálfvirkar og gætu innihaldið villur"</string>
+    <string name="translation_consent_message" msgid="4117748444806670994">"Þýðingar eru sjálfvirkar og gætu innihaldið villur. Gjöld fyrir gagnaflutning kunna að eiga við"</string>
     <string name="translation_consent_positive_button" msgid="1610706966371761921">"Kveikja"</string>
     <string name="translation_consent_negative_button" msgid="9145526759331800269">"Nei, takk"</string>
     <string name="download_language_title" msgid="4970919897003512279">"Þörf á niðurhali"</string>

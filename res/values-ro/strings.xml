@@ -178,7 +178,7 @@
     <string name="button_translate" msgid="905455737012993000">"Tradu"</string>
     <string name="translation_failed_toast" msgid="2716408960127862588">"Traducere indisponibilă"</string>
     <string name="translation_consent_title" msgid="2844204601896691006">"Activezi traducerile?"</string>
-    <string name="translation_consent_message" msgid="4588089129784705987">"Traducerile sunt automate și pot conține greșeli"</string>
+    <string name="translation_consent_message" msgid="4117748444806670994">"Traducerile sunt automate și pot conține greșeli. Se pot aplica costuri pentru date."</string>
     <string name="translation_consent_positive_button" msgid="1610706966371761921">"Activează"</string>
     <string name="translation_consent_negative_button" msgid="9145526759331800269">"Nu, mulțumesc"</string>
     <string name="download_language_title" msgid="4970919897003512279">"Este necesară descărcarea"</string>

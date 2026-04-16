@@ -22,7 +22,7 @@
     <string name="public_safety_message" msgid="6320149507255792487">"ឆ្លងផុតគ្រោះថ្នាក់ហើយ"</string>
     <string name="cmas_amber_alert" msgid="5902527365936795042">"សារសំខាន់"</string>
     <string name="cmas_required_monthly_test" msgid="9154288729372928952">"ការសាកល្បង"</string>
-    <string name="cmas_exercise_alert" msgid="3099215961432495879">"លំហាត់ប្រាណ"</string>
+    <string name="cmas_exercise_alert" msgid="3099215961432495879">"ការហ្វឹកហាត់"</string>
     <string name="enable_cmas_extreme_threat_alerts_title" msgid="6803748451063735007">"ការជូនដំណឹងសំខាន់"</string>
     <string name="enable_cmas_extreme_threat_alerts_summary" msgid="8811307675762422278">"ការ​ជូន​ដំណឹង​សំខាន់ៗអំពីការគំរាមកំហែងភ្លាមៗ"</string>
     <string name="enable_cmas_severe_threat_alerts_title" msgid="3373276744105343019">"ការជូនដំណឹងសំខាន់ស្ងាត់ៗ"</string>
@@ -33,6 +33,6 @@
     <string name="enable_cmas_amber_alerts_summary" msgid="3947359874488675867">"សារសំខាន់ៗអំពីការគំរាមកំហែងមិនមែនភ្លាមៗ"</string>
     <string name="enable_cmas_test_alerts_title" msgid="2954856735202679988">"ការសាកល្បង"</string>
     <string name="enable_cmas_test_alerts_summary" msgid="3903216138313641492">"សម្រាប់តែសារសាកល្បងប៉ុណ្ណោះ"</string>
-    <string name="enable_exercise_test_alerts_title" msgid="3537422434056886164">"លំហាត់ប្រាណ"</string>
+    <string name="enable_exercise_test_alerts_title" msgid="3537422434056886164">"ការហ្វឹកហាត់"</string>
     <string name="enable_exercise_test_alerts_summary" msgid="3484053849067774764">"សម្រាប់តែសារអំពីការហ្វឹកហាត់ប៉ុណ្ណោះ"</string>
 </resources>

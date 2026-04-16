@@ -178,7 +178,7 @@
     <string name="button_translate" msgid="905455737012993000">"ဘာသာပြန်ရန်"</string>
     <string name="translation_failed_toast" msgid="2716408960127862588">"ဘာသာပြန်ဆိုချက်ကို မရနိုင်ပါ"</string>
     <string name="translation_consent_title" msgid="2844204601896691006">"ဘာသာပြန်ခြင်း ဖွင့်မလား"</string>
-    <string name="translation_consent_message" msgid="4588089129784705987">"ဘာသာပြန်ဆိုချက်များကို အလိုအလျောက်ပြုလုပ်ထားပြီး အမှားများ ပါဝင်နိုင်သည်"</string>
+    <string name="translation_consent_message" msgid="4117748444806670994">"ဘာသာပြန်ဆိုချက်များကို အလိုအလျောက်ပြုလုပ်ထားပြီး အမှားများ ပါဝင်နိုင်သည်။ ဒေတာကျသင့်ငွေ ရှိနိုင်သည်"</string>
     <string name="translation_consent_positive_button" msgid="1610706966371761921">"ဖွင့်ရန်"</string>
     <string name="translation_consent_negative_button" msgid="9145526759331800269">"မလိုပါ"</string>
     <string name="download_language_title" msgid="4970919897003512279">"ဒေါင်းလုဒ်လုပ်ရန် လိုအပ်သည်"</string>
