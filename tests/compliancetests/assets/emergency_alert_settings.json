@@ -1450,16 +1450,6 @@
       "toggle_avail": "true"
     }
   },
-  "czech_tmobile": {
-    "Vibration": {
-      "default_value": "true",
-      "toggle_avail": "true"
-    },
-    "Always alert at full volume": {
-      "default_value": "false",
-      "toggle_avail": "true"
-    }
-  },
   "slovakia_telekom": {
     "Vibration": {
       "default_value": "true",
@@ -1838,6 +1828,40 @@
     "Informational - All Clear Alert": {
       "default_value": "true",
       "toggle_avail": "true"
+    },
+    "Always alert at full volume": {
+      "default_value": "false",
+      "toggle_avail": "true"
+    }
+  },
+  "czech": {
+    "Extreme Alert": {
+      "default_value": "true",
+      "toggle_avail": "true"
+    },
+    "Severe Alert": {
+      "default_value": "true",
+      "toggle_avail": "true"
+    },
+    "Danger": {
+      "default_value": "true",
+      "toggle_avail": "true"
+    },
+    "Test Message": {
+      "default_value": "false",
+      "toggle_avail": "true"
+    },
+    "Monthly Test Alert": {
+      "default_value": "false",
+      "toggle_avail": "false"
+    },
+    "Exercise Alert": {
+      "default_value": "false",
+      "toggle_avail": "false"
+    },
+    "EU-Reserved": {
+      "default_value": "false",
+      "toggle_avail": "false"
     },
     "Always alert at full volume": {
       "default_value": "false",
