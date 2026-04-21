@@ -22,7 +22,7 @@
     <string name="public_safety_message" msgid="5382183252081925945">"Advertiment de seguretat pública"</string>
     <string name="cmas_amber_alert" msgid="7571169755199439538">"Persona desapareguda"</string>
     <string name="cmas_required_monthly_test" msgid="3545522833964765508">"Missatge de prova"</string>
-    <string name="cmas_exercise_alert" msgid="4079658399119734688">"Simulacre d\'alerta"</string>
+    <string name="cmas_exercise_alert" msgid="4079658399119734688">"Alerta de simulacre"</string>
     <string name="pws_other_message_identifiers" msgid="1190015614818724463">"Alerta silenciosa"</string>
     <string name="enable_cmas_extreme_threat_alerts_title" msgid="643884525209848249">"Alerta extrema"</string>
     <string name="enable_cmas_extreme_threat_alerts_summary" msgid="6253630180516386806">"Perill imminent per a la vida i la propietat"</string>
@@ -34,7 +34,7 @@
     <string name="enable_public_safety_messages_summary" msgid="2427783790406284910">"Advertiments i avisos de seguretat pública"</string>
     <string name="enable_cmas_test_alerts_title" msgid="2560849986063734019">"Missatge de prova"</string>
     <string name="enable_cmas_test_alerts_summary" msgid="6809288863407161397">"Missatge de prova per comprovar el funcionament tècnic del sistema"</string>
-    <string name="enable_exercise_test_alerts_title" msgid="6484475219594779379">"Simulacre d\'alerta"</string>
+    <string name="enable_exercise_test_alerts_title" msgid="6484475219594779379">"Alerta de simulacre"</string>
     <string name="enable_exercise_test_alerts_summary" msgid="2685041181342699979">"S\'utilitza en simulacres de gestió de crisis"</string>
     <string name="enable_emergency_alerts_message_title" msgid="5026965226601870637">"Alerta silenciosa"</string>
     <string name="enable_emergency_alerts_message_summary" msgid="9103274703179959665">"Alerta silenciosa en cas d\'amenaça immediata per a la vida"</string>
