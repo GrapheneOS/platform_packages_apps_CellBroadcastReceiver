@@ -24,11 +24,11 @@
     <string name="cmas_required_monthly_test" msgid="6482419682828275558">"Poruke upozorenja u vezi sa testom na španskom"</string>
     <string name="cmas_exercise_alert" msgid="8800157369170240179">"Poruke upozorenja u vezi sa vežbanjem na španskom"</string>
     <string name="emergency_alert" msgid="5684653149590755418">"Rezervisano za buduće implementacije"</string>
-    <string name="enable_cmas_presidential_alerts_title" msgid="7559643411464133112">"1. nivo poruka uporozenja"</string>
+    <string name="enable_cmas_presidential_alerts_title" msgid="7559643411464133112">"Poruke upozorenja 1. nivoa"</string>
     <string name="enable_cmas_presidential_alerts_summary" msgid="755047677150111577"></string>
-    <string name="enable_cmas_extreme_threat_alerts_title" msgid="7584122412846435010">"2. nivo poruka uporozenja"</string>
+    <string name="enable_cmas_extreme_threat_alerts_title" msgid="7584122412846435010">"Poruke upozorenja 2. nivoa"</string>
     <string name="enable_cmas_extreme_threat_alerts_summary" msgid="3842244822788145592"></string>
-    <string name="enable_cmas_severe_threat_alerts_title" msgid="4061904698982504659">"3. nivo poruka uporozenja"</string>
+    <string name="enable_cmas_severe_threat_alerts_title" msgid="4061904698982504659">"Poruke upozorenja 3. nivoa"</string>
     <string name="enable_cmas_severe_threat_alerts_summary" msgid="7418282475485343246"></string>
     <!-- no translation found for enable_cmas_amber_alerts_title (1486762881149083898) -->
     <skip />
