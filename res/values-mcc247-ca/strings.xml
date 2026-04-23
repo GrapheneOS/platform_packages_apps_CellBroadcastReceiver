@@ -21,7 +21,7 @@
     <string name="cmas_severe_alert" msgid="391469542972394153">"Alerta important"</string>
     <string name="cmas_amber_alert" msgid="554360958642745625">"Alerta AMBER"</string>
     <string name="cmas_required_monthly_test" msgid="6609960760172747292">"Alerta de prova mensual"</string>
-    <string name="cmas_exercise_alert" msgid="2063758564921425393">"Simulacre d\'alerta"</string>
+    <string name="cmas_exercise_alert" msgid="2063758564921425393">"Alerta de simulacre"</string>
     <string name="public_safety_message" msgid="5861033871089494580">"Fi de l\'amenaça"</string>
     <string name="enable_cmas_extreme_threat_alerts_title" msgid="7835278772448139534">"Alertes extremes"</string>
     <string name="enable_cmas_extreme_threat_alerts_summary" msgid="8535642656840070224">"Amenaces extremes per a la vida i la propietat"</string>
