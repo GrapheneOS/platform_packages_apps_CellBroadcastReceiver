@@ -517,6 +517,9 @@ public class CellBroadcastReceiver extends BroadcastReceiver {
      * @return the supported roaming operator
      */
     public static String getRoamingOperatorSupported(Context context) {
+        if (isMockModemBinded()) {
+            return "";
+        }
         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);
         return sp.getString(ROAMING_OPERATOR_SUPPORTED, "");
     }
