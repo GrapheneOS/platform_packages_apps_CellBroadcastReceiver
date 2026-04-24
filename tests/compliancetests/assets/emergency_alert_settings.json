@@ -1697,6 +1697,10 @@
       "default_value": "true",
       "toggle_avail": "true"
     },
+    "Speak alert message": {
+      "default_value": "false",
+      "toggle_avail": "true"
+    },
     "Always alert at full volume": {
       "default_value": "false",
       "toggle_avail": "true"
