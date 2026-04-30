@@ -32,6 +32,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 import android.app.Instrumentation;
+import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -73,6 +74,7 @@ import org.mockito.Captor;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
+import java.lang.reflect.Field;
 import java.util.Locale;
 
 
@@ -439,9 +441,20 @@ public class CellBroadcastSettingsTest extends
         CellBroadcastSettings settings = startActivity();
         waitForMs(100);
 
+        Field fieldTestingModeChangedReceiver =
+                CellBroadcastSettings.CellBroadcastSettingsFragment.class.getDeclaredField(
+                        "mTestingModeChangedReceiver");
+        fieldTestingModeChangedReceiver.setAccessible(true);
+        BroadcastReceiver broadcastReceiver =
+                (BroadcastReceiver) fieldTestingModeChangedReceiver.get(
+                        settings.mCellBroadcastSettingsFragment);
         Preference topIntroPreference = getPreference(settings,
                 CellBroadcastSettings.KEY_PREFS_TOP_INTRO);
         assertNotNull(topIntroPreference);
+
+        broadcastReceiver.onReceive(mContext, new Intent().setAction(ACTION_TESTING_MODE_CHANGED));
+
+        assertNotNull("Title should not be null", topIntroPreference.getTitle());
         assertEquals(topIntroRoamingText, topIntroPreference.getTitle().toString());
     }
 
