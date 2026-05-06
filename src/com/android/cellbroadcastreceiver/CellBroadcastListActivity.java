@@ -474,7 +474,9 @@ public class CellBroadcastListActivity extends CollapsingToolbarBaseActivity {
             boolean hasAlerts = hasAlertsInHistory();
             boolean showEmptyView = !hasAlerts;
 
-            TextView emptyView = getActivity().findViewById(R.id.empty);
+            View emptyView = mIsWatch
+                    ? getActivity().findViewById(android.R.id.empty)
+                    : getActivity().findViewById(R.id.empty);
             View emptyZeroStateView = getActivity().findViewById(R.id.empty_zerostate);
 
             if (emptyView == null) {

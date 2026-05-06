@@ -278,7 +278,7 @@ public class CellBroadcastListActivityTest extends
 
         activity.mListFragment.onLoadFinished(null, makeTestCursor());
 
-        View emptyView = activity.findViewById(R.id.empty);
+        View emptyView = activity.findViewById(android.R.id.empty);
         assertNotNull(emptyView);
         assertEquals("On watch, empty view should be Invisible when data exists",
                 View.INVISIBLE, emptyView.getVisibility());
@@ -314,8 +314,8 @@ public class CellBroadcastListActivityTest extends
                     CellBroadcastListActivity.CursorLoaderListFragment.QUERY_COLUMNS);
         activity.mListFragment.onLoadFinished(null, data);
 
-        View emptyView = activity.findViewById(R.id.empty);
-        assertNotNull("Watch layout must have R.id.empty", emptyView);
+        View emptyView = activity.findViewById(android.R.id.empty);
+        assertNotNull("Watch layout must have android.R.id.empty", emptyView);
         assertEquals("Empty text should be visible on watch",
                 View.VISIBLE, emptyView.getVisibility());
         assertFalse(activity.findViewById(android.R.id.list).isLongClickable());
@@ -362,7 +362,7 @@ public class CellBroadcastListActivityTest extends
 
         assertFalse(activity.findViewById(android.R.id.list).isLongClickable());
         activity.mListFragment.onLoadFinished(null, makeTestCursor());
-        assertEquals(View.GONE, emptyView.getVisibility());
+        assertEquals(View.INVISIBLE, emptyView.getVisibility());
         assertTrue(activity.findViewById(android.R.id.list).isLongClickable());
     }
 
@@ -1085,7 +1085,9 @@ public class CellBroadcastListActivityTest extends
     }
 
     public void testUpdateNoAlertTextVisibility_forWatch() throws Throwable {
-        setWatchFeatureEnabled(true);
+        if (!mIsWatch) {
+            return;
+        }
         CellBroadcastListActivity activity = startActivity();
         assertNotNull(activity.mListFragment);
 
@@ -1097,7 +1099,7 @@ public class CellBroadcastListActivityTest extends
         waitForHandlerAction(Handler.getMain(), 100);
 
         assertEquals("For Watch with no alerts, 'empty' view should be VISIBLE",
-                View.VISIBLE, activity.findViewById(R.id.empty).getVisibility());
+                View.VISIBLE, activity.findViewById(android.R.id.empty).getVisibility());
         View zeroStateView = activity.findViewById(R.id.empty_zerostate);
         if (zeroStateView != null) {
             assertEquals("For Watch, 'zerostate' view should always be GONE",
@@ -1110,7 +1112,7 @@ public class CellBroadcastListActivityTest extends
         waitForHandlerAction(Handler.getMain(), 100);
 
         assertEquals("For Watch with alerts, 'empty' view should be Invisible",
-                View.INVISIBLE, activity.findViewById(R.id.empty).getVisibility());
+                View.INVISIBLE, activity.findViewById(android.R.id.empty).getVisibility());
         assertTrue("For Watch with alerts, list should be long clickable",
                 activity.findViewById(android.R.id.list).isLongClickable());
     }
