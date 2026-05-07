@@ -17,5 +17,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.android.cellbroadcast">
     <!-- APEX does not have classes.dex -->
-    <application android:hasCode="false" />
+    <!-- TODO: b/507140539 - Remove when it is not needed anymore. -->
+    <application
+      android:hasCode="false"
+      android:rollbackDataPolicy="wipe" />
 </manifest>
