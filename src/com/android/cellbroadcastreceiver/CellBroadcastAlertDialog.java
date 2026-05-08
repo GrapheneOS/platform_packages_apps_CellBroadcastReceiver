@@ -573,12 +573,6 @@ public class CellBroadcastAlertDialog extends Activity implements
         LayoutInflater inflater = LayoutInflater.from(this);
         setContentView(inflater.inflate(R.layout.cell_broadcast_alert, null));
         TextView textView = findViewById(R.id.message);
-        if (isTranslateFeatureEnabled() || isMapConfigEnabled(this)) {
-            mButtonManager = new CellBroadcastAlertButtonManager(this, this, this);
-        }
-        if (isTranslateFeatureEnabled()) {
-            mTranslateManager = new CellBroadcastTranslateManager(this, getMainExecutor(), this);
-        }
 
         findViewById(R.id.dismissButton).setOnClickListener(v -> dismiss());
 
@@ -604,6 +598,14 @@ public class CellBroadcastAlertDialog extends Activity implements
             finish();
         } else {
             Log.d(TAG, "onCreate loaded message list of size " + mMessageList.size());
+
+            if (isTranslateFeatureEnabled() || isMapConfigEnabled(this)) {
+                mButtonManager = new CellBroadcastAlertButtonManager(this, this, this);
+            }
+            if (isTranslateFeatureEnabled()) {
+                mTranslateManager = new CellBroadcastTranslateManager(this, getMainExecutor(),
+                        this);
+            }
 
             // For emergency alerts, keep screen on so the user can read it
             SmsCbMessage message = getLatestMessage();
@@ -1123,8 +1125,26 @@ public class CellBroadcastAlertDialog extends Activity implements
     }
 
     private boolean isLanguageTranslateConfigurationEnabled() {
-        boolean isLanguageTranslateConfigEnabled =
-                getResources().getBoolean(R.bool.enable_alert_language_translation);
+        SmsCbMessage message = getLatestMessage();
+
+        if (message == null) {
+            Log.d(TAG, "isLanguageTranslateConfigurationEnabled: message is null, "
+                    + "falling back to default resources.");
+            return getResources().getBoolean(R.bool.enable_alert_language_translation);
+        }
+
+        int subId = message.getSubscriptionId();
+        String roamingOperator = CellBroadcastReceiver
+                .getRoamingOperatorSupported(getApplicationContext());
+        Log.d(TAG, "isLanguageTranslateConfigurationEnabled: subId=" + subId
+                + ", roamingOperator=" + roamingOperator);
+
+        boolean isLanguageTranslateConfigEnabled = CellBroadcastSettings.getResourcesByOperator(
+                        getApplicationContext(),
+                        subId,
+                        roamingOperator)
+                .getBoolean(R.bool.enable_alert_language_translation);
+
         Log.d(TAG, "isLanguageTranslateConfigEnabled: " + isLanguageTranslateConfigEnabled);
         return isLanguageTranslateConfigEnabled;
     }
@@ -1214,9 +1234,8 @@ public class CellBroadcastAlertDialog extends Activity implements
 
     /** Returns the currently displayed message. */
     SmsCbMessage getLatestMessage() {
-        int index = mMessageList.size() - 1;
-        if (index >= 0) {
-            return mMessageList.get(index);
+        if (mMessageList != null && mMessageList.size() > 0) {
+            return mMessageList.get(mMessageList.size() - 1);
         } else {
             Log.d(TAG, "getLatestMessage returns null");
             return null;
