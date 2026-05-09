@@ -436,6 +436,8 @@ public class CellBroadcastSettingsTest extends
         int resId = mContext.getResources().getIdentifier(
             "top_intro_roaming_text", "string", packageName);
         doReturn(topIntroRoamingText).when(mContext.getResources()).getString(eq(resId));
+        doReturn(topIntroRoamingText).when(mContext.getResources()).getString(
+                eq(R.string.top_intro_roaming_text));
         setPreference(PREFERENCE_PUT_TYPE_STRING, ROAMING_OPERATOR_SUPPORTED, "XXX");
 
         CellBroadcastSettings settings = startActivity();
