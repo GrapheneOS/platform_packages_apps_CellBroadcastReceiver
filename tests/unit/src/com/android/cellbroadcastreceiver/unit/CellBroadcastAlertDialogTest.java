@@ -1069,6 +1069,83 @@ public class CellBroadcastAlertDialogTest extends
     }
 
     /**
+     * Tests that clicking the translate button while offline appends an error message
+     * and changes the button text to 'Try again'.
+     */
+    public void testOnTranslateClick_Offline_AppendsErrorAndChangesButtonText() throws Throwable {
+        if (mIsWatch) {
+            return;
+        }
+
+        doReturn(true)
+                .when(mContext.getResources())
+                .getBoolean(R.bool.enable_alert_language_translation);
+
+        SmsCbMessage message = createMessage("Original Message", "es");
+        TranslationTestSetupResult setup = setupActivityForTranslationTest(
+                message, true, true, true);
+        CellBroadcastAlertDialog activity = setup.dialog;
+
+        CellBroadcastAlertDialog.sIsLanguageTranslateFeatureEnabledForTest = true;
+        CellBroadcastAlertDialog.sIsInternetConnectedForTest = false;
+
+        // Mock Button Manager
+        CellBroadcastAlertButtonManager mockButtonManager =
+                mock(CellBroadcastAlertButtonManager.class);
+        activity.setButtonManagerForTest(mockButtonManager);
+
+        getInstrumentation().runOnMainSync(() -> {
+            activity.onTranslateClick();
+        });
+
+        // Verify TextView has the error message appended
+        TextView messageView = activity.findViewById(R.id.message);
+        String expectedErrorMessage = activity.getString(R.string.translation_no_internet_message);
+        assertTrue("Message should contain the offline error message",
+                messageView.getText().toString().contains(expectedErrorMessage));
+
+        // Verify Button text was changed to 'Try again'
+        verify(mockButtonManager, times(1)).setTranslateButtonText(
+                R.string.translate_button_try_again);
+
+        CellBroadcastAlertDialog.sIsLanguageTranslateFeatureEnabledForTest = null;
+        CellBroadcastAlertDialog.sIsInternetConnectedForTest = null;
+    }
+
+    /**
+     * Tests that updating the alert text (e.g., onNewIntent) resets the translate button text.
+     */
+    public void testUpdateAlertText_ResetsTranslateButtonText() throws Throwable {
+        if (mIsWatch) {
+            return;
+        }
+
+        SmsCbMessage message = createMessage("First Message", "es");
+        TranslationTestSetupResult setup = setupActivityForTranslationTest(
+                message, true, true, true);
+        CellBroadcastAlertDialog activity = setup.dialog;
+
+        CellBroadcastAlertButtonManager mockButtonManager =
+                mock(CellBroadcastAlertButtonManager.class);
+        activity.setButtonManagerForTest(mockButtonManager);
+
+        // Simulate receiving a new alert scenario
+        SmsCbMessage newMessage = createMessage("Second Message", "es");
+        Intent intent = new Intent(activity, CellBroadcastAlertDialog.class);
+        ArrayList<SmsCbMessage> messageList = new ArrayList<>();
+        messageList.add(newMessage);
+        intent.putParcelableArrayListExtra(CellBroadcastAlertService.SMS_CB_MESSAGE_EXTRA,
+                messageList);
+
+        getInstrumentation().runOnMainSync(() -> {
+            activity.onNewIntent(intent);
+        });
+
+        // Check if the button text is reset to the default at least once
+        verify(mockButtonManager, atLeastOnce()).setTranslateButtonText(R.string.button_translate);
+    }
+
+    /**
      * Tests that the translation button is not shown if the source and target languages are the
      * same.
      */

@@ -399,6 +399,10 @@
     <!-- WEA translation -->
     <string name="button_translate">Translate</string>
     <string name="translation_failed_toast">Translation unavailable</string>
+    <!-- WEA translation No Internet Connection Message -->
+    <string name="translation_no_internet_message">Connect to Wi-Fi or a mobile network to use translations</string>
+    <!-- Translation button retry text -->
+    <string name="translate_button_try_again">Try again</string>
     <!-- WEA translation Consent Dialog -->
     <string name="translation_consent_title">Turn on translations?</string>
     <string name="translation_consent_message">Translations are automated and may include mistakes. Data charges may apply</string>

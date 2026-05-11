@@ -765,6 +765,30 @@ public class CellBroadcastAlertDialog extends Activity implements
      */
     @Override
     public void onTranslateClick() {
+        if (isLanguageTranslateFeatureEnabled()) {
+            boolean isConnected = (sIsInternetConnectedForTest != null)
+                    ? sIsInternetConnectedForTest
+                    : CellBroadcastTranslateManager.isInternetConnected(this);
+
+            if (!isConnected) {
+                Log.d(TAG, "onTranslateClick: No internet connection.Showing 'Try again'.");
+                // If there is no internet connection, append error message to the original text.
+                SmsCbMessage message = getLatestMessage();
+                if (message != null && message.getMessageBody() != null) {
+                    String originalText = message.getMessageBody();
+                    String errorMessage = getString(R.string.translation_no_internet_message);
+                    String finalText = originalText + "\n\n" + errorMessage;
+                    setTextAndApplyLinks(mMessageView, finalText, message);
+                    // After displaying the error message, change 'Try again' button.
+                    if (getButtonManager() != null) {
+                        getButtonManager().setTranslateButtonText(
+                                R.string.translate_button_try_again);
+                    }
+                }
+                return;
+            }
+        }
+
         if (getButtonManager() != null) {
             getButtonManager().showTranslationInProgress(true);
         }
@@ -1454,6 +1478,11 @@ public class CellBroadcastAlertDialog extends Activity implements
         initTranslate(message);
         mMessageView = textView;
         mTranslateDone = false;
+
+        CellBroadcastAlertButtonManager buttonManager = getButtonManager();
+        if (buttonManager != null) {
+            buttonManager.setTranslateButtonText(R.string.button_translate);
+        }
     }
 
     /**
@@ -1488,17 +1517,9 @@ public class CellBroadcastAlertDialog extends Activity implements
 
         if (isLanguageTranslateFeatureEnabled()
                 && getTranslateManager().canHandleTranslationRequest(this)) {
-            boolean isConnected = (sIsInternetConnectedForTest != null)
-                    ? sIsInternetConnectedForTest
-                    : CellBroadcastTranslateManager.isInternetConnected(this);
-
-            if (isConnected) {
                 Log.d(TAG, "initTranslate: language translation is available.");
                 continueInitTranslate(message);
                 return;
-            } else {
-                Log.d(TAG, "initTranslate: No internet connection for language translation.");
-            }
         }
 
         boolean isTranslationManagerAvailable =

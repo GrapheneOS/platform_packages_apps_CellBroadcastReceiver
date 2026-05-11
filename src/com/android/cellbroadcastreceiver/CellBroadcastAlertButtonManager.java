@@ -198,6 +198,17 @@ public class CellBroadcastAlertButtonManager {
         configureButtons(false, showMap);
     }
 
+    /**
+     * Updates the text of the translate button.
+     *
+     * @param resId The string resource ID for the new button text.
+     */
+    public void setTranslateButtonText(int resId) {
+        if (mTranslateButton != null) {
+            mTranslateButton.setText(resId);
+        }
+    }
+
     /** Creates a new "Translate" button programmatically with the correct style. */
     private Button createTranslateButton() {
         Button button = new Button(mActivity, null, android.R.attr.buttonBarButtonStyle);
