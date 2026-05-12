@@ -28,3 +28,10 @@ flag {
     description: "If enabled, and the system language and alert language are different, the language translation will be provided to match the system language."
     bug: "496356701"
 }
+
+flag {
+    name: "enable_true_roaming_check"
+    namespace: "cellbroadcast"
+    description: "If enabled, triggers a roaming support check when the network and SIM operators mismatch, even if isNetworkRoaming() returns false."
+    bug: "495564130"
+}
