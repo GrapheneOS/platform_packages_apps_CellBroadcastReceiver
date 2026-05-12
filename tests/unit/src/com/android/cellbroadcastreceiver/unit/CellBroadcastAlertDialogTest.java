@@ -2369,4 +2369,75 @@ public class CellBroadcastAlertDialogTest extends
         verify(mMockCBTranslateManager, never()).resolveTargetLanguage(any(), any());
         assertTrue(getShouldOfferTranslation(activity));
     }
+
+    public void testSmartLinkify_doesNotOverwriteNewerMessage() throws Throwable {
+        if (mIsWatch) {
+            return;
+        }
+
+        doReturn("smart_linkify").when(mContext.getResources()).getString(R.string.link_method);
+
+        CellBroadcastAlertDialog activity = startActivity();
+
+        // Message A
+        SmsCbMessage messageA = invokeGetLatestMessage(activity);
+        String bodyA = messageA.getMessageBody();
+
+        TextView textView = activity.findViewById(R.id.message);
+        TextClassifier mockClassifier = mock(TextClassifier.class);
+        textView.setTextClassifier(mockClassifier);
+
+        // Message B
+        SmsCbMessage messageB = CellBroadcastAlertServiceTest.createMessage(222);
+        String bodyB = messageB.getMessageBody();
+        Intent intentB = createIntentWithMessage(messageB);
+
+        CountDownLatch generateLinksStartedLatch = new CountDownLatch(1);
+        CountDownLatch messageBProcessedLatch = new CountDownLatch(1);
+
+        doAnswer(invocation -> {
+            generateLinksStartedLatch.countDown();
+            // Wait until Message B is processed by onNewIntent
+            messageBProcessedLatch.await(5, TimeUnit.SECONDS);
+            return new TextLinks.Builder(bodyA).build();
+        }).when(mockClassifier).generateLinks(any(TextLinks.Request.class));
+
+        // Trigger smart linkify for Message A
+        runTestOnUiThread(() -> {
+            try {
+                invokeAddLinks(activity, textView, bodyA, 2);
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
+        });
+
+        assertTrue("generateLinks should be called",
+            generateLinksStartedLatch.await(2, TimeUnit.SECONDS));
+
+        runTestOnUiThread(() -> activity.onNewIntent(intentB));
+        messageBProcessedLatch.countDown();
+
+        waitUntilAssertPasses(() -> {
+            assertEquals("Text should be bodyB because Message A's update was skipped",
+                bodyB, textView.getText().toString());
+        }, 2000);
+
+        stopActivity();
+    }
+
+
+    private SmsCbMessage invokeGetLatestMessage(CellBroadcastAlertDialog activity)
+        throws Exception {
+        Method method = CellBroadcastAlertDialog.class.getDeclaredMethod("getLatestMessage");
+        method.setAccessible(true);
+        return (SmsCbMessage) method.invoke(activity);
+    }
+
+    private void invokeAddLinks(CellBroadcastAlertDialog activity, TextView textView,
+        String messageText, int linkMethod) throws Exception {
+        Method method = CellBroadcastAlertDialog.class.getDeclaredMethod("addLinks",
+            TextView.class, String.class, int.class);
+        method.setAccessible(true);
+        method.invoke(activity, textView, messageText, linkMethod);
+    }
 }
