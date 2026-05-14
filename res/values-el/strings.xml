@@ -177,6 +177,10 @@
     <string name="notification_cb_settings_changed_text" msgid="8722470940705858715">"Έγινε επαναφορά των ρυθμίσεων ασύρματων ειδοποιήσεων έκτακτης ανάγκης λόγω αλλαγής της SIM σας"</string>
     <string name="button_translate" msgid="905455737012993000">"Μετάφραση"</string>
     <string name="translation_failed_toast" msgid="2716408960127862588">"Δεν διατίθεται μετάφραση"</string>
+    <!-- no translation found for translation_no_internet_message (4804236926220494548) -->
+    <skip />
+    <!-- no translation found for translate_button_try_again (4562449661479576772) -->
+    <skip />
     <string name="translation_consent_title" msgid="2844204601896691006">"Ενεργοποίηση μεταφράσεων;"</string>
     <string name="translation_consent_message" msgid="4117748444806670994">"Οι μεταφράσεις είναι αυτοματοποιημένες και ενδέχεται να περιλαμβάνουν λάθη. Ενδέχεται να ισχύουν χρεώσεις δεδομένων"</string>
     <string name="translation_consent_positive_button" msgid="1610706966371761921">"Ενεργοποίηση"</string>

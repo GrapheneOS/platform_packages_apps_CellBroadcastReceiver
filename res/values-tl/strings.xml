@@ -177,6 +177,10 @@
     <string name="notification_cb_settings_changed_text" msgid="8722470940705858715">"Na-reset ang iyong mga setting sa mga wireless na alerto sa emergency dahil nagbago ang SIM mo"</string>
     <string name="button_translate" msgid="905455737012993000">"I-translate"</string>
     <string name="translation_failed_toast" msgid="2716408960127862588">"Hindi available ang translation"</string>
+    <!-- no translation found for translation_no_internet_message (4804236926220494548) -->
+    <skip />
+    <!-- no translation found for translate_button_try_again (4562449661479576772) -->
+    <skip />
     <string name="translation_consent_title" msgid="2844204601896691006">"I-on ang mga pag-translate?"</string>
     <string name="translation_consent_message" msgid="4117748444806670994">"Naka-automate ang mga pag-translate at posibleng may mga pagkakamali. Posibleng may mga singil sa data"</string>
     <string name="translation_consent_positive_button" msgid="1610706966371761921">"I-on"</string>

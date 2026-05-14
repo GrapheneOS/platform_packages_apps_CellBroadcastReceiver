@@ -177,6 +177,10 @@
     <string name="notification_cb_settings_changed_text" msgid="8722470940705858715">"Nastavenia bezdrôtových núdzových upozornení boli resetované, pretože bola vymenená SIM karta"</string>
     <string name="button_translate" msgid="905455737012993000">"Preložiť"</string>
     <string name="translation_failed_toast" msgid="2716408960127862588">"Preklad nie je k dispozícii"</string>
+    <!-- no translation found for translation_no_internet_message (4804236926220494548) -->
+    <skip />
+    <!-- no translation found for translate_button_try_again (4562449661479576772) -->
+    <skip />
     <string name="translation_consent_title" msgid="2844204601896691006">"Chcete zapnúť preklady?"</string>
     <string name="translation_consent_message" msgid="4117748444806670994">"Preklady sú automatické a môžu obsahovať chyby. Môžu sa účtovať poplatky za dáta."</string>
     <string name="translation_consent_positive_button" msgid="1610706966371761921">"Zapnúť"</string>
