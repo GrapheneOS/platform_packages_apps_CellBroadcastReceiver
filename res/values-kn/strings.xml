@@ -177,10 +177,8 @@
     <string name="notification_cb_settings_changed_text" msgid="8722470940705858715">"ನಿಮ್ಮ SIM ಬದಲಾಗಿರುವ ಕಾರಣ ವೈರ್‌ಲೆಸ್ ತುರ್ತು ಅಲರ್ಟ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ರೀಸೆಟ್ ಮಾಡಲಾಗಿದೆ"</string>
     <string name="button_translate" msgid="905455737012993000">"Translate"</string>
     <string name="translation_failed_toast" msgid="2716408960127862588">"ಅನುವಾದವು ಲಭ್ಯವಿಲ್ಲ"</string>
-    <!-- no translation found for translation_no_internet_message (4804236926220494548) -->
-    <skip />
-    <!-- no translation found for translate_button_try_again (4562449661479576772) -->
-    <skip />
+    <string name="translation_no_internet_message" msgid="4804236926220494548">"ಅನುವಾದಗಳನ್ನು ಬಳಸಲು ವೈ-ಫೈ ಅಥವಾ ಮೊಬೈಲ್ ನೆಟ್‌ವರ್ಕ್‌ಗೆ ಕನೆಕ್ಟ್ ಮಾಡಿ"</string>
+    <string name="translate_button_try_again" msgid="4562449661479576772">"ಪುನಃ ಪ್ರಯತ್ನಿಸಿ"</string>
     <string name="translation_consent_title" msgid="2844204601896691006">"ಅನುವಾದಗಳನ್ನು ಆನ್ ಮಾಡಬೇಕೇ?"</string>
     <string name="translation_consent_message" msgid="4117748444806670994">"ಅನುವಾದಗಳು ಸ್ವಯಂಚಾಲಿತವಾಗಿವೆ ಮತ್ತು ದೋಷಗಳಿರಬಹುದು. ಡೇಟಾ ಶುಲ್ಕಗಳು ಅನ್ವಯಿಸಬಹುದು"</string>
     <string name="translation_consent_positive_button" msgid="1610706966371761921">"ಆನ್ ಮಾಡಿ"</string>
