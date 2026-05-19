@@ -32,7 +32,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
-import android.content.pm.PackageManager;
 import android.content.res.AssetFileDescriptor;
 import android.content.res.Resources;
 import android.hardware.camera2.CameraAccessException;
@@ -532,7 +531,6 @@ public class CellBroadcastAlertAudio extends Service implements TextToSpeech.OnI
                     public void onCompletion(MediaPlayer mp) {
                         if (DBG) log("Audio playback complete.");
                         mHandler.sendMessage(mHandler.obtainMessage(ALERT_SOUND_FINISHED));
-                        return;
                     }
                 });
             }
