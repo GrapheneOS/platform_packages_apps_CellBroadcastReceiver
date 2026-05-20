@@ -35,3 +35,10 @@ flag {
     description: "If enabled, triggers a roaming support check when the network and SIM operators mismatch, even if isNetworkRoaming() returns false."
     bug: "495564130"
 }
+
+flag {
+    name: "enable_dynamic_config_update"
+    namespace: "cellbroadcast"
+    description: "If enabled, CellBroadcast configurations and strings are updated dynamically."
+    bug: "514858305"
+}
