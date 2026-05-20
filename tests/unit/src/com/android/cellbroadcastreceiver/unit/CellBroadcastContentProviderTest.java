@@ -21,6 +21,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import android.content.ContentProvider;
 import android.content.ContentValues;
@@ -45,9 +46,14 @@ import android.telephony.SubscriptionManager;
 import android.test.mock.MockContentResolver;
 import android.test.mock.MockContext;
 import android.util.Log;
+import android.os.Bundle;
+import androidx.preference.PreferenceManager;
+import androidx.test.InstrumentationRegistry;
+import android.content.SharedPreferences;
 
 import com.android.cellbroadcastreceiver.CbGeoUtils;
 import com.android.cellbroadcastreceiver.CellBroadcastDatabaseHelper;
+import com.android.cellbroadcastreceiver.R;
 import com.android.modules.utils.build.SdkLevel;
 
 import junit.framework.TestCase;
@@ -348,6 +354,58 @@ public class CellBroadcastContentProviderTest extends TestCase {
         cursor.close();
     }
 
+    @Test
+    public void testCallGetPreference_Enabled() {
+        when(mMockContext.getResources()).thenReturn(mMockResource);
+        when(mMockResource.getConfiguration()).thenReturn(new Configuration());
+        when(mMockResource.getBoolean(R.bool.show_main_switch_settings)).thenReturn(true);
+        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(
+                InstrumentationRegistry.getTargetContext());
+        sp.edit().putBoolean("enable_alerts_master_toggle", true).commit();
+
+        Bundle result = mContentResolver.call(CONTENT_URI,
+                "get_preference", "enable_alerts_master_toggle", null);
+        assertThat(result).isNotNull();
+        assertThat(result.getBoolean("enable_alerts_master_toggle")).isTrue();
+    }
+
+    @Test
+    public void testCallGetPreference_Disabled() {
+        when(mMockContext.getResources()).thenReturn(mMockResource);
+        when(mMockResource.getConfiguration()).thenReturn(new Configuration());
+        when(mMockResource.getBoolean(R.bool.show_main_switch_settings)).thenReturn(true);
+        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(
+                InstrumentationRegistry.getTargetContext());
+        sp.edit().putBoolean("enable_alerts_master_toggle", false).commit();
+
+        Bundle result = mContentResolver.call(CONTENT_URI,
+                "get_preference", "enable_alerts_master_toggle", null);
+        assertThat(result).isNotNull();
+        assertThat(result.getBoolean("enable_alerts_master_toggle")).isFalse();
+    }
+
+    @Test
+    public void testCallGetPreference_Unsupported() {
+        when(mMockContext.getResources()).thenReturn(mMockResource);
+        when(mMockResource.getConfiguration()).thenReturn(new Configuration());
+        when(mMockResource.getBoolean(R.bool.show_main_switch_settings)).thenReturn(false);
+        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(
+                InstrumentationRegistry.getTargetContext());
+        sp.edit().putBoolean("enable_alerts_master_toggle", true).commit();
+
+        Bundle result = mContentResolver.call(CONTENT_URI,
+                "get_preference", "enable_alerts_master_toggle", null);
+        assertThat(result).isNotNull();
+        assertThat(result.containsKey("enable_alerts_master_toggle")).isFalse();
+    }
+
+    @Test
+    public void testCallGetPreference_WrongName() {
+        Bundle result = mContentResolver.call(CONTENT_URI,
+                "get_preference", "wrong_preference_name", null);
+        assertThat(result).isNull();
+    }
+
     /**
      * This is used to give the CellBroadcastContentProviderTest a mocked context which takes a
      * CellBroadcastProvider and attaches it to the ContentResolver.
@@ -405,6 +463,21 @@ public class CellBroadcastContentProviderTest extends TestCase {
         @Override
         public int checkCallingOrSelfPermission(String permission) {
             return PackageManager.PERMISSION_GRANTED;
+        }
+
+        @Override
+        public void enforceCallingOrSelfPermission(String permission, String message) {
+            // do nothing
+        }
+
+        @Override
+        public String getPackageName() {
+            return InstrumentationRegistry.getTargetContext().getPackageName();
+        }
+
+        @Override
+        public SharedPreferences getSharedPreferences(String name, int mode) {
+            return InstrumentationRegistry.getTargetContext().getSharedPreferences(name, mode);
         }
     }
 
