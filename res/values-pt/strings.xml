@@ -177,10 +177,8 @@
     <string name="notification_cb_settings_changed_text" msgid="8722470940705858715">"As configurações de alertas de emergência sem fio foram redefinidas porque seu chip mudou"</string>
     <string name="button_translate" msgid="905455737012993000">"Tradutor"</string>
     <string name="translation_failed_toast" msgid="2716408960127862588">"Tradução indisponível"</string>
-    <!-- no translation found for translation_no_internet_message (4804236926220494548) -->
-    <skip />
-    <!-- no translation found for translate_button_try_again (4562449661479576772) -->
-    <skip />
+    <string name="translation_no_internet_message" msgid="4804236926220494548">"Conecte-se ao Wi-Fi ou a uma rede móvel para usar as traduções"</string>
+    <string name="translate_button_try_again" msgid="4562449661479576772">"Tentar de novo"</string>
     <string name="translation_consent_title" msgid="2844204601896691006">"Ativar as traduções?"</string>
     <string name="translation_consent_message" msgid="4117748444806670994">"As traduções são automatizadas e podem ter erros. Sujeitas a cobranças de dados"</string>
     <string name="translation_consent_positive_button" msgid="1610706966371761921">"Ativar"</string>

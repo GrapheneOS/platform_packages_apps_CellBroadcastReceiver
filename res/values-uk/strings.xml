@@ -177,10 +177,8 @@
     <string name="notification_cb_settings_changed_text" msgid="8722470940705858715">"Налаштування бездротових екстрених сповіщень скинуто, оскільки змінилася ваша SIM-карта"</string>
     <string name="button_translate" msgid="905455737012993000">"Перекласти"</string>
     <string name="translation_failed_toast" msgid="2716408960127862588">"Переклад недоступний"</string>
-    <!-- no translation found for translation_no_internet_message (4804236926220494548) -->
-    <skip />
-    <!-- no translation found for translate_button_try_again (4562449661479576772) -->
-    <skip />
+    <string name="translation_no_internet_message" msgid="4804236926220494548">"Щоб користуватися функцією перекладу, підключіться до Wi-Fi або мобільної мережі"</string>
+    <string name="translate_button_try_again" msgid="4562449661479576772">"Повторити спробу"</string>
     <string name="translation_consent_title" msgid="2844204601896691006">"Увімкнути переклади?"</string>
     <string name="translation_consent_message" msgid="4117748444806670994">"Переклади автоматизовані й можуть містити помилки. Може стягуватися плата за мобільний трафік"</string>
     <string name="translation_consent_positive_button" msgid="1610706966371761921">"Увімкнути"</string>

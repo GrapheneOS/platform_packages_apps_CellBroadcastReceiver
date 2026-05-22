@@ -177,10 +177,8 @@
     <string name="notification_cb_settings_changed_text" msgid="8722470940705858715">"‏تمت إعادة ضبط إعدادات تنبيهات الطوارئ على الأجهزة الجوّالة لأنه تم تغيير شريحة SIM في هاتفك"</string>
     <string name="button_translate" msgid="905455737012993000">"الترجمة"</string>
     <string name="translation_failed_toast" msgid="2716408960127862588">"الترجمة غير متوفرة"</string>
-    <!-- no translation found for translation_no_internet_message (4804236926220494548) -->
-    <skip />
-    <!-- no translation found for translate_button_try_again (4562449661479576772) -->
-    <skip />
+    <string name="translation_no_internet_message" msgid="4804236926220494548">"‏يجب الاتصال بشبكة Wi-Fi أو شبكة جوّال لاستخدام الترجمات"</string>
+    <string name="translate_button_try_again" msgid="4562449661479576772">"إعادة المحاولة"</string>
     <string name="translation_consent_title" msgid="2844204601896691006">"تفعيل الترجمة؟"</string>
     <string name="translation_consent_message" msgid="4117748444806670994">"تتم ترجمة النص تلقائيًا وقد تتضمّن أخطاءً. وقد يتم تحصيل رسوم نقل البيانات"</string>
     <string name="translation_consent_positive_button" msgid="1610706966371761921">"تفعيل"</string>

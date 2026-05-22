@@ -177,10 +177,8 @@
     <string name="notification_cb_settings_changed_text" msgid="8722470940705858715">"আপোনাৰ ছিমখন সলনি কৰা হৈছে বাবে অনাতাঁৰ জৰুৰীকালীন সতৰ্কবাৰ্তাৰ ছেটিং সলনি কৰা হৈছে"</string>
     <string name="button_translate" msgid="905455737012993000">"অনুবাদ কৰক"</string>
     <string name="translation_failed_toast" msgid="2716408960127862588">"অনুবাদ উপলব্ধ নহয়"</string>
-    <!-- no translation found for translation_no_internet_message (4804236926220494548) -->
-    <skip />
-    <!-- no translation found for translate_button_try_again (4562449661479576772) -->
-    <skip />
+    <string name="translation_no_internet_message" msgid="4804236926220494548">"অনুবাদ ব্যৱহাৰ কৰিবলৈ ৱাই-ফাই বা ম’বাইল নেটৱৰ্কৰ সৈতে সংযোগ কৰক"</string>
+    <string name="translate_button_try_again" msgid="4562449661479576772">"পুনৰ চেষ্টা কৰক"</string>
     <string name="translation_consent_title" msgid="2844204601896691006">"অনুবাদ অন কৰিব নেকি?"</string>
     <string name="translation_consent_message" msgid="4117748444806670994">"অনুবাদসমূহ স্বয়ংক্ৰিয়ভাৱে কৰা হয় আৰু তাত ভুল থাকিব পাৰে। ডেটাৰ মাচুল প্ৰযোজ্য হ’ব পাৰে"</string>
     <string name="translation_consent_positive_button" msgid="1610706966371761921">"অন কৰক"</string>
