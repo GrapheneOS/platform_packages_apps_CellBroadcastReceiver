@@ -178,6 +178,15 @@
             </intent-filter>
         </receiver>
 
+        <receiver android:name="com.android.cellbroadcastreceiver.CellBroadcastConfigReceiver"
+            android:permission="android.permission.MODIFY_PHONE_STATE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.telephony.action.CB_DYNAMIC_CONFIG_UPDATED" />
+                <data android:scheme="content" android:mimeType="*/*" />
+            </intent-filter>
+        </receiver>
+
         <receiver android:name="com.android.cellbroadcastreceiver.CellBroadcastInternalReceiver"
                   android:exported="false">
             <!-- No intent filter on purpose: this should only receive explicit intents -->

@@ -22,6 +22,7 @@ import static com.google.common.truth.TruthJUnit.assume;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assume.assumeTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -42,6 +43,7 @@ import android.content.IContentProvider;
 import android.app.job.JobInfo;
 import android.app.job.JobScheduler;
 import android.content.Intent;
+import androidx.test.platform.app.InstrumentationRegistry;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
@@ -80,11 +82,15 @@ import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
 import org.mockito.Mock;
 
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+import com.android.cellbroadcastreceiver.DynamicConfigManager;
 
 @RunWith(Parameterized.class)
 public class CellBroadcastReceiverTest extends CellBroadcastTest {
@@ -93,6 +99,9 @@ public class CellBroadcastReceiverTest extends CellBroadcastTest {
     private static final String[] MCC_TABLE = {
         "gr:202", "nL:204", "Be:206", "US:310"
     };
+
+    private static final String ACTION_CB_DYNAMIC_CONFIG_UPDATED =
+        "android.telephony.action.CB_DYNAMIC_CONFIG_UPDATED";
 
     @Rule
     public final SetFlagsRule mSetFlagsRule = new SetFlagsRule();
@@ -203,6 +212,10 @@ public class CellBroadcastReceiverTest extends CellBroadcastTest {
 
     @Test
     public void testOnReceive_actionCarrierConfigChanged() throws RemoteException {
+        doReturn(mPackageManager).when(mContext).getPackageManager();
+        doReturn(new ArrayList<>()).when(mPackageManager).queryIntentServices(any(), anyInt());
+        mSetFlagsRule.enableFlags(Flags.FLAG_ENABLE_DYNAMIC_CONFIG_UPDATE);
+        DynamicConfigManager.sIsCarrierConfigUpdated = false;
         doReturn(CarrierConfigManager.ACTION_CARRIER_CONFIG_CHANGED).when(mIntent).getAction();
         doNothing().when(mCellBroadcastReceiver).enableLauncher();
         mockDefaultSubId(1);
@@ -213,10 +226,35 @@ public class CellBroadcastReceiverTest extends CellBroadcastTest {
         verify(mCellBroadcastReceiver).startConfigServiceToEnableChannels();
         verify(mCellBroadcastReceiver).enableLauncher();
         verify(mCellBroadcastReceiver).resetCellBroadcastChannelRanges();
+
+        assertTrue("sIsCarrierConfigUpdated should be true when flag is enabled",
+                DynamicConfigManager.sIsCarrierConfigUpdated);
+        DynamicConfigManager.sIsCarrierConfigUpdated = false;
+    }
+
+    @Test
+    public void testOnReceive_actionCarrierConfigChanged_flagDisabled() {
+        mSetFlagsRule.disableFlags(Flags.FLAG_ENABLE_DYNAMIC_CONFIG_UPDATE);
+        DynamicConfigManager.sIsCarrierConfigUpdated = false;
+
+        doReturn(CarrierConfigManager.ACTION_CARRIER_CONFIG_CHANGED).when(mIntent).getAction();
+        doNothing().when(mCellBroadcastReceiver).enableLauncher();
+        mCellBroadcastReceiver.onReceive(mContext, mIntent);
+        verify(mCellBroadcastReceiver).initializeSharedPreference(any(), anyInt());
+        verify(mCellBroadcastReceiver).startConfigServiceToEnableChannels();
+        verify(mCellBroadcastReceiver).enableLauncher();
+        verify(mCellBroadcastReceiver).resetCellBroadcastChannelRanges();
+
+        assertFalse("sIsCarrierConfigUpdated should be false when flag is disabled",
+                DynamicConfigManager.sIsCarrierConfigUpdated);
     }
 
     @Test
     public void testOnReceive_actionCarrierConfigChangedOnRebroadcast() {
+        doReturn(mPackageManager).when(mContext).getPackageManager();
+        doReturn(new ArrayList<>()).when(mPackageManager).queryIntentServices(any(), anyInt());
+        mSetFlagsRule.enableFlags(Flags.FLAG_ENABLE_DYNAMIC_CONFIG_UPDATE);
+        DynamicConfigManager.sIsCarrierConfigUpdated = false;
         doReturn(CarrierConfigManager.ACTION_CARRIER_CONFIG_CHANGED).when(mIntent).getAction();
         doReturn(true).when(mIntent)
                 .getBooleanExtra("android.telephony.extra.REBROADCAST_ON_UNLOCK", false);
@@ -224,6 +262,9 @@ public class CellBroadcastReceiverTest extends CellBroadcastTest {
         verify(mCellBroadcastReceiver, never()).initializeSharedPreference(any(), anyInt());
         verify(mCellBroadcastReceiver, never()).startConfigServiceToEnableChannels();
         verify(mCellBroadcastReceiver, never()).enableLauncher();
+
+        assertFalse("sIsCarrierConfigUpdated should be false on rebroadcast",
+                DynamicConfigManager.sIsCarrierConfigUpdated);
     }
 
     @Test
@@ -1352,6 +1393,10 @@ public class CellBroadcastReceiverTest extends CellBroadcastTest {
         CellBroadcastReceiver.sActivityManagerProxy = mBackupActivityManagerProxy;
         CellBroadcastRestrictedModeHelper.sSettingsHelper =
                 new CellBroadcastRestrictedModeHelper.SettingsHelper();
+        Field field = DynamicConfigManager.class.getDeclaredField("sIsUpdating");
+        field.setAccessible(true);
+        ((AtomicBoolean) field.get(null)).set(false);
+        androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().waitForIdleSync();
         super.tearDown();
     }
 }

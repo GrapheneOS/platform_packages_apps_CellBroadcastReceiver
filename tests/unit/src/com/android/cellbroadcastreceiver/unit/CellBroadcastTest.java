@@ -58,12 +58,26 @@ public abstract class CellBroadcastTest {
     ISub.Stub mSubService;
     @Mock
     SharedPreferences mSharedPreferences;
+    @Mock
+    android.content.pm.PackageManager mPackageManager;
 
     protected void setUp(String tag) throws Exception {
         TAG = tag;
         MockitoAnnotations.initMocks(this);
         doReturn(mSharedPreferences).when(mContext).getSharedPreferences(anyString(), anyInt());
+        SharedPreferences.Editor mockEditor =
+                org.mockito.Mockito.mock(SharedPreferences.Editor.class);
+        doReturn(mockEditor).when(mSharedPreferences).edit();
+        doReturn(mockEditor).when(mockEditor).putInt(anyString(), anyInt());
+        doReturn(mockEditor).when(mockEditor).putString(anyString(), anyString());
+        doReturn(mockEditor).when(mockEditor).putBoolean(anyString(),
+                org.mockito.ArgumentMatchers.anyBoolean());
+        doReturn(mockEditor).when(mockEditor).remove(anyString());
         doReturn(null).when(mSharedPreferences).getString(anyString(), anyString());
+        doReturn(true).when(mSharedPreferences).getBoolean(
+                org.mockito.ArgumentMatchers.eq(
+                        androidx.preference.PreferenceManager.KEY_HAS_SET_DEFAULT_VALUES),
+                org.mockito.ArgumentMatchers.anyBoolean());
         // A hack to return mResources from static method
         // CellBroadcastSettings.getResources(context).
         doReturn(mSubService).when(mSubService).queryLocalInterface(anyString());
@@ -86,8 +100,50 @@ public abstract class CellBroadcastTest {
         doReturn(Context.TELEPHONY_SERVICE).when(mContext).getSystemServiceName(
                 TelephonyManager.class);
         doReturn(mTelephonyManager).when(mContext).getSystemService(Context.TELEPHONY_SERVICE);
+        doReturn(Context.TELEPHONY_SUBSCRIPTION_SERVICE).when(mContext).getSystemServiceName(
+                android.telephony.SubscriptionManager.class);
+        android.telephony.SubscriptionManager mSubscriptionManager =
+                org.mockito.Mockito.mock(android.telephony.SubscriptionManager.class);
+        doReturn(mSubscriptionManager).when(mContext).getSystemService(
+                Context.TELEPHONY_SUBSCRIPTION_SERVICE);
         doReturn(mResources).when(mContext).getResources();
+        doReturn(new android.content.res.Configuration()).when(mResources).getConfiguration();
+        android.content.res.XmlResourceParser mockXml =
+                org.mockito.Mockito.mock(android.content.res.XmlResourceParser.class);
+        try {
+            org.mockito.Mockito.doReturn(1).when(mockXml).next();
+        } catch (Exception ignored) { }
+        doReturn(mTelephonyManager).when(mTelephonyManager).createForSubscriptionId(
+                org.mockito.ArgumentMatchers.anyInt());
+        doReturn(TelephonyManager.UNKNOWN_CARRIER_ID).when(mTelephonyManager).getSimCarrierId();
+        doReturn(mockXml).when(mResources).getXml(anyInt());
         doReturn(mContext).when(mContext).getApplicationContext();
+        doReturn(mContext).when(mContext).createConfigurationContext(
+                org.mockito.ArgumentMatchers.any());
+
+        Context mockDeContext = org.mockito.Mockito.mock(Context.class);
+        doReturn(mockDeContext).when(mContext).createDeviceProtectedStorageContext();
+
+        doReturn(mPackageManager).when(mContext).getPackageManager();
+        doReturn(new java.util.ArrayList<>()).when(mPackageManager).queryBroadcastReceivers(
+                org.mockito.ArgumentMatchers.any(android.content.Intent.class),
+                org.mockito.ArgumentMatchers.anyInt());
+        doReturn(new java.util.ArrayList<>()).when(mPackageManager).queryIntentServices(
+                org.mockito.ArgumentMatchers.any(android.content.Intent.class),
+                org.mockito.ArgumentMatchers.anyInt());
+
+        java.io.File targetFilesDir = androidx.test.platform.app.InstrumentationRegistry
+                .getInstrumentation().getContext().getFilesDir();
+        java.io.File targetCacheDir = androidx.test.platform.app.InstrumentationRegistry
+                .getInstrumentation().getContext().getCacheDir();
+        doReturn(targetFilesDir).when(mContext).getFilesDir();
+        doReturn(targetCacheDir).when(mContext).getCacheDir();
+        doReturn(targetFilesDir).when(mockDeContext).getFilesDir();
+        doReturn(targetCacheDir).when(mockDeContext).getCacheDir();
+        doReturn(mSharedPreferences).when(mockDeContext).getSharedPreferences(anyString(),
+                anyInt());
+
+        doReturn("0").when(mResources).getString(anyInt());
         doReturn(new String[]{""}).when(mResources).getStringArray(anyInt());
     }
 
@@ -121,7 +177,9 @@ public abstract class CellBroadcastTest {
     }
 
     protected void tearDown() throws Exception {
-        mMockedServiceManager.restoreAllServices();
+        if (mMockedServiceManager != null) {
+            mMockedServiceManager.restoreAllServices();
+        }
         CellBroadcastChannelManager.clearAllCellBroadcastChannelRanges();
     }
 

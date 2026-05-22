@@ -28,6 +28,7 @@ import android.content.ComponentName;
 import android.content.ContentProviderClient;
 import android.content.Context;
 import android.content.Intent;
+import android.net.Uri;
 import android.content.SharedPreferences;
 import android.content.SharedPreferences.Editor;
 import android.content.pm.ActivityInfo;
@@ -157,6 +158,11 @@ public class CellBroadcastReceiver extends BroadcastReceiver {
             if (!intent.getBooleanExtra(
                     "android.telephony.extra.REBROADCAST_ON_UNLOCK", false)) {
                 CellBroadcastRestrictedModeHelper.syncRestrictedModePolicy(context);
+                if (Flags.enableDynamicConfigUpdate()) {
+                    DynamicConfigManager.sIsCarrierConfigUpdated = true;
+                    Log.d(TAG, "ACTION_CARRIER_CONFIG_CHANGED received. Carrier config updated "
+                            + "flag set.");
+                }
                 resetCellBroadcastChannelRanges();
                 int subId = intent.getIntExtra(CarrierConfigManager.EXTRA_SUBSCRIPTION_INDEX,
                         SubscriptionManager.INVALID_SUBSCRIPTION_ID);
@@ -237,6 +243,17 @@ public class CellBroadcastReceiver extends BroadcastReceiver {
                         provider.resyncToSmsInbox(mContext);
                         return true;
                     });
+            if (Flags.enableDynamicConfigUpdate()) {
+                if (DynamicConfigManager.getConfigState(context)
+                        == DynamicConfigManager.STATE_UNKNOWN) {
+                    Log.d(TAG, "Config state is UNKNOWN on boot. Requesting config from provider.");
+                    DynamicConfigManager.requestConfigFromProvider(context);
+                } else {
+                    Log.d(TAG, "Config state is not UNKNOWN ("
+                            + DynamicConfigManager.getConfigState(context)
+                            + "). Skipping boot recovery request.");
+                }
+            }
         } else if (ACTION_CELLBROADCAST_USER_SWITCHED.equals(intent.getAction())) {
             Log.d(TAG, "CELLBROADCAST_USER_SWITCHED is received");
             if (!isRepresentativeUser(context)) {
@@ -250,6 +267,7 @@ public class CellBroadcastReceiver extends BroadcastReceiver {
             Log.w(TAG, "onReceive() unexpected action " + action);
         }
     }
+
 
 
     /**
@@ -610,10 +628,40 @@ public class CellBroadcastReceiver extends BroadcastReceiver {
     }
 
     /**
+     * Verifies whether the given permission was requested by the preloaded
+     * version of the package, using the {@code MATCH_FACTORY_ONLY} flag.
+     */
+    static boolean isPermissionRequestedByPreload(Context context, String packageName,
+            String permissionName) {
+        try {
+            android.content.pm.PackageManager pm = context.getPackageManager();
+            android.content.pm.PackageInfo systemPackageInfo = pm.getPackageInfo(packageName,
+                    android.content.pm.PackageManager.GET_PERMISSIONS
+                            | android.content.pm.PackageManager.MATCH_FACTORY_ONLY);
+
+            if (systemPackageInfo != null && systemPackageInfo.requestedPermissions != null) {
+                for (String requested : systemPackageInfo.requestedPermissions) {
+                    if (permissionName.equals(requested)) {
+                        Log.d(TAG, "permission is requested by preload");
+                        return true;
+                    }
+                }
+            }
+        } catch (android.content.pm.PackageManager.NameNotFoundException e) {
+            Log.w(TAG, "Package not found for preload check: " + packageName);
+        } catch (Exception e) {
+            Log.e(TAG, "Unexpected error getting package info for " + packageName, e);
+        }
+        Log.d(TAG, "permission is not requested by preload");
+        return false;
+    }
+
+    /**
      * initialize shared preferences before starting services
      */
     @VisibleForTesting
     public void initializeSharedPreference(Context context, int subId) {
+        mContext = context.getApplicationContext();
         if (isRepresentativeUser(context)) {
             Log.d(TAG, "initializeSharedPreference");
 
@@ -800,7 +848,15 @@ public class CellBroadcastReceiver extends BroadcastReceiver {
      */
     @VisibleForTesting
     public void startConfigServiceToEnableChannels() {
-        startConfigService(mContext, CellBroadcastConfigService.ACTION_ENABLE_CHANNELS);
+        startConfigServiceToEnableChannels(mContext);
+    }
+
+    /**
+     * Trigger config service to enable channels.
+     * @param context Context
+     */
+    public static void startConfigServiceToEnableChannels(Context context) {
+        startConfigService(context, CellBroadcastConfigService.ACTION_ENABLE_CHANNELS);
     }
 
     /**
