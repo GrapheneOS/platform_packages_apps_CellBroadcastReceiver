@@ -177,10 +177,8 @@
     <string name="notification_cb_settings_changed_text" msgid="8722470940705858715">"Belaidžiu ryšiu siunčiamų kritinės padėties įspėjimų nustatymai buvo nustatyti iš naujo pakeitus SIM kortelę"</string>
     <string name="button_translate" msgid="905455737012993000">"Vertėjas"</string>
     <string name="translation_failed_toast" msgid="2716408960127862588">"Vertimas nepasiekiamas"</string>
-    <!-- no translation found for translation_no_internet_message (4804236926220494548) -->
-    <skip />
-    <!-- no translation found for translate_button_try_again (4562449661479576772) -->
-    <skip />
+    <string name="translation_no_internet_message" msgid="4804236926220494548">"Prisijunkite prie „Wi-Fi“ arba mobiliojo ryšio tinklo, kad galėtumėte naudoti vertimus"</string>
+    <string name="translate_button_try_again" msgid="4562449661479576772">"Bandyti dar kartą"</string>
     <string name="translation_consent_title" msgid="2844204601896691006">"Įjungti vertimus?"</string>
     <string name="translation_consent_message" msgid="4117748444806670994">"Vertimai automatizuoti ir juose gali būti klaidų. Gali būti taikomi duomenų mokesčiai"</string>
     <string name="translation_consent_positive_button" msgid="1610706966371761921">"Įjungti"</string>
