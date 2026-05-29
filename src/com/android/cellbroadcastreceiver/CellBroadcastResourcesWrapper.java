@@ -1,0 +1,287 @@
+/*
+ * Copyright (C) 2026 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.android.cellbroadcastreceiver;
+
+import android.annotation.NonNull;
+import android.content.Context;
+import android.content.res.Configuration;
+import android.content.res.Resources;
+import android.content.res.TypedArray;
+import android.util.Log;
+import android.util.TypedValue;
+import com.android.cellbroadcastreceiver.flags.Flags;
+import java.util.List;
+
+/**
+ * A wrapper for {@link Resources} that intercepts resource calls to provide
+ * dynamic overrides.
+ */
+public class CellBroadcastResourcesWrapper extends Resources {
+    private static final String TAG = "CBResourcesWrapper";
+    private final Resources mBaseResources;
+    private final DynamicConfigCache mCache;
+    private final int mBaseApexCookie;
+
+    public CellBroadcastResourcesWrapper(Resources base) {
+        super(getAssetsSafe(base), getDisplayMetricsSafe(base), getConfigurationSafe(base));
+        mBaseResources = base;
+        mCache = DynamicConfigCache.getInstance();
+        mBaseApexCookie = findBaseApexCookie();
+    }
+
+    private static android.content.res.AssetManager getAssetsSafe(Resources base) {
+        try {
+            android.content.res.AssetManager am = base.getAssets();
+            return am == null ? Resources.getSystem().getAssets() : am;
+        } catch (Exception e) {
+            return Resources.getSystem().getAssets();
+        }
+    }
+
+    private static android.util.DisplayMetrics getDisplayMetricsSafe(Resources base) {
+        try {
+            android.util.DisplayMetrics dm = base.getDisplayMetrics();
+            return dm == null ? Resources.getSystem().getDisplayMetrics() : dm;
+        } catch (Exception e) {
+            return Resources.getSystem().getDisplayMetrics();
+        }
+    }
+
+    private static android.content.res.Configuration getConfigurationSafe(Resources base) {
+        try {
+            android.content.res.Configuration config = base.getConfiguration();
+            return config == null ? Resources.getSystem().getConfiguration() : config;
+        } catch (Exception e) {
+            return Resources.getSystem().getConfiguration();
+        }
+    }
+
+    private int findBaseApexCookie() {
+        TypedValue tv = new TypedValue();
+        try {
+            mBaseResources.getValue(R.bool.master_toggle_enabled_default, tv, true);
+            Log.d(TAG, "findBaseApexCookie: baseline cookie=" + tv.assetCookie);
+            return tv.assetCookie;
+        } catch (NotFoundException e) {
+            return -1;
+        }
+    }
+
+    private boolean isOemRroActive(int id) {
+        if (mBaseApexCookie == -1)
+            return false;
+        TypedValue tv = new TypedValue();
+        int cookie = -1;
+        String entryName = "unknown";
+        try {
+            entryName = getResourceEntryName(id);
+        } catch (Exception e) {
+            Log.d(TAG, "isOemRroActive: getResourceEntryName failed for " + id, e);
+        }
+
+        try {
+            mBaseResources.getValue(id, tv, true);
+            cookie = tv.assetCookie;
+        } catch (NotFoundException e) {
+            try (TypedArray ta = mBaseResources.obtainTypedArray(id)) {
+                if (ta != null && ta.length() > 0) {
+                    ta.getValue(0, tv);
+                    cookie = tv.assetCookie;
+                }
+            } catch (Exception ex) {
+                Log.d(TAG, "isOemRroActive: fallback failed for " + entryName + ": "
+                        + ex.getMessage());
+            }
+        }
+
+        if (cookie == -1) {
+            return false;
+        }
+
+        boolean isActive = cookie != mBaseApexCookie;
+        Log.d(TAG, "isOemRroActive: " + (isActive ? "YES" : "NO") + " for " + entryName
+                + ", cookie=" + cookie + ", baseCookie=" + mBaseApexCookie);
+        return isActive;
+    }
+
+    private String getCurrentMccMnc() {
+        Configuration config = getConfiguration();
+        String mcc = String.format("%03d", config.mcc);
+        String mnc = (config.mnc == Configuration.MNC_ZERO)
+                ? "00"
+                : String.format("%02d", config.mnc);
+        return mcc + "-" + mnc;
+    }
+
+    private String getCurrentMcc() {
+        return String.format("%03d", getConfiguration().mcc);
+    }
+
+    @Override
+    public boolean getBoolean(int id) throws NotFoundException {
+        if (isOemRroActive(id)) {
+            return mBaseResources.getBoolean(id);
+        }
+
+        String entryName = mBaseResources.getResourceEntryName(id);
+        if (entryName == null) {
+            return mBaseResources.getBoolean(id);
+        }
+        String mccMnc = getCurrentMccMnc();
+        String mcc = getCurrentMcc();
+
+        Boolean override = mCache.getBoolean(mccMnc, entryName);
+        if (override == null) {
+            override = mCache.getBoolean(mcc, entryName);
+        }
+
+        if (override != null) {
+            return override;
+        }
+        return mBaseResources.getBoolean(id);
+    }
+
+    @NonNull
+    @Override
+    public String getString(int id) throws NotFoundException {
+        if (isOemRroActive(id)) {
+            return mBaseResources.getString(id);
+        }
+
+        String entryName = mBaseResources.getResourceEntryName(id);
+        if (entryName == null) {
+            return mBaseResources.getString(id);
+        }
+        String mccMnc = getCurrentMccMnc();
+        String mcc = getCurrentMcc();
+        Configuration config = getConfiguration();
+        String language = (config != null && config.locale != null)
+                ? config.locale.getLanguage() : "";
+
+        // 1. Check MCC-MNC-Language (e.g., "450-05-ko")
+        String override = mCache.getAnyStringOverride(mccMnc + "-" + language, entryName);
+
+        // 2. Check MCC-Language (e.g., "450-ko")
+        if (override == null) {
+            override = mCache.getAnyStringOverride(mcc + "-" + language, entryName);
+        }
+
+        // 3. Fallback to MCC-MNC
+        if (override == null) {
+            override = mCache.getAnyStringOverride(mccMnc, entryName);
+        }
+
+        // 4. Fallback to MCC
+        if (override == null) {
+            override = mCache.getAnyStringOverride(mcc, entryName);
+        }
+
+        if (override != null) {
+            return override;
+        }
+        return mBaseResources.getString(id);
+    }
+
+    @Override
+    public int getInteger(int id) throws NotFoundException {
+        if (isOemRroActive(id)) {
+            return mBaseResources.getInteger(id);
+        }
+
+        String entryName = mBaseResources.getResourceEntryName(id);
+        if (entryName == null) {
+            return mBaseResources.getInteger(id);
+        }
+        String mccMnc = getCurrentMccMnc();
+        String mcc = getCurrentMcc();
+
+        Integer override = mCache.getInt(mccMnc, entryName);
+        if (override == null) {
+            override = mCache.getInt(mcc, entryName);
+        }
+
+        if (override != null) {
+            return override;
+        }
+        return mBaseResources.getInteger(id);
+    }
+
+    @NonNull
+    @Override
+    public String[] getStringArray(int id) throws NotFoundException {
+        if (isOemRroActive(id)) {
+            return mBaseResources.getStringArray(id);
+        }
+
+        String entryName = mBaseResources.getResourceEntryName(id);
+        if (entryName == null) {
+            return mBaseResources.getStringArray(id);
+        }
+        String mccMnc = getCurrentMccMnc();
+        String mcc = getCurrentMcc();
+
+        List<String> override = mCache.getStringArray(mccMnc, entryName);
+        if (override == null) {
+            override = mCache.getStringArray(mcc, entryName);
+        }
+
+        if (override != null) {
+            return override.toArray(new String[0]);
+        }
+        return mBaseResources.getStringArray(id);
+    }
+
+    @NonNull
+    @Override
+    public CharSequence getText(int id) throws NotFoundException {
+        if (isOemRroActive(id)) {
+            return mBaseResources.getText(id);
+        }
+
+        String entryName = mBaseResources.getResourceEntryName(id);
+        if (entryName == null) {
+            return mBaseResources.getText(id);
+        }
+        String mccMnc = getCurrentMccMnc();
+        String mcc = getCurrentMcc();
+        Configuration config = getConfiguration();
+        String language = (config != null && config.locale != null)
+                ? config.locale.getLanguage() : "";
+
+        // Same fallback logic as getString
+        String override = mCache.getAnyStringOverride(mccMnc + "-" + language, entryName);
+        if (override == null) {
+            override = mCache.getAnyStringOverride(mcc + "-" + language, entryName);
+        }
+        if (override == null) {
+            override = mCache.getAnyStringOverride(mccMnc, entryName);
+        }
+        if (override == null) {
+            override = mCache.getAnyStringOverride(mcc, entryName);
+        }
+
+        if (override != null) {
+            return override;
+        }
+        return mBaseResources.getText(id);
+    }
+
+    @Override
+    public Configuration getConfiguration() {
+        return mBaseResources.getConfiguration();
+    }
+}

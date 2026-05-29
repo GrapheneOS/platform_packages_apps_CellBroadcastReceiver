@@ -141,8 +141,7 @@ public class DynamicConfigManager {
                     DynamicConfigSnapshot snapshot =
                             DynamicConfigSnapshot.parseFrom(baos.toByteArray());
                     if (validateApexVersion(context, snapshot)) {
-                        // TODO: Uncomment in next CL when DynamicConfigCache is available
-                        // DynamicConfigCache.getInstance().updateFromSnapshot(snapshot);
+                        DynamicConfigCache.getInstance().updateFromSnapshot(snapshot);
                         Log.d(TAG, "Successfully loaded config from disk cache.");
                         new Handler(Looper.getMainLooper()).post(() ->
                                 new DynamicConfigManager(context, false).refreshAppState());
@@ -344,8 +343,7 @@ public class DynamicConfigManager {
         }
 
         Log.d(TAG, "Successfully applied new config. Version: " + snapshot.getVersion());
-        // TODO: Uncomment in next CL when DynamicConfigCache is available
-        // DynamicConfigCache.getInstance().updateFromSnapshot(snapshot);
+        DynamicConfigCache.getInstance().updateFromSnapshot(snapshot);
         setConfigState(mContext, STATE_APPLIED);
 
         new Handler(Looper.getMainLooper()).post(this::refreshAppState);
@@ -366,8 +364,7 @@ public class DynamicConfigManager {
         if (file.exists()) {
             file.delete();
         }
-        // TODO: Uncomment in next CL when DynamicConfigCache is available
-        // DynamicConfigCache.getInstance().clear();
+        DynamicConfigCache.getInstance().clear();
         setConfigState(mContext, STATE_EMPTY);
         new Handler(Looper.getMainLooper()).post(this::refreshAppState);
     }
