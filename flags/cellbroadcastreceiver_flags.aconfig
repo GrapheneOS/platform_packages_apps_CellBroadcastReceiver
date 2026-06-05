@@ -44,6 +44,13 @@ flag {
 }
 
 flag {
+    name: "enable_wear_restricted_mode_alerts_defaults"
+    namespace: "cellbroadcast"
+    description: "If enabled, Wear OS restricted mode defaults master toggle to off dynamically."
+    bug: "518833540"
+}
+
+flag {
     name: "show_translate_target_language"
     namespace: "cellbroadcast"
     description: "If enabled, the target language name is displayed inside the translate button."
