@@ -7,3 +7,38 @@ flag {
     description: "Test flag for cellbroadcastreceiver"
     bug: "343345283"
 }
+
+flag {
+    name: "enable_cellbroadcast_map_viewer"
+    namespace: "cellbroadcast"
+    description: "If enabled, for alerts that include geolocation information, the warning area and my current location are displayed in a webview."
+    bug: "410738387"
+}
+
+flag {
+    name: "enable_cellbroadcast_translation"
+    namespace: "cellbroadcast"
+    description: "If enabled, and the system language and alert language are different, the translation will be provided to match the system language."
+    bug: "412566436"
+}
+
+flag {
+    name: "enable_cellbroadcast_language_translation"
+    namespace: "cellbroadcast"
+    description: "If enabled, and the system language and alert language are different, the language translation will be provided to match the system language."
+    bug: "496356701"
+}
+
+flag {
+    name: "enable_true_roaming_check"
+    namespace: "cellbroadcast"
+    description: "If enabled, triggers a roaming support check when the network and SIM operators mismatch, even if isNetworkRoaming() returns false."
+    bug: "495564130"
+}
+
+flag {
+    name: "enable_dynamic_config_update"
+    namespace: "cellbroadcast"
+    description: "If enabled, CellBroadcast configurations and strings are updated dynamically."
+    bug: "514858305"
+}

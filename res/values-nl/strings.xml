@@ -99,7 +99,7 @@
     <string name="enable_alert_vibrate_title" msgid="5421032189422312508">"Trillen"</string>
     <string name="enable_alert_vibrate_summary" msgid="4733669825477146614"></string>
     <string name="override_dnd_title" msgid="5120805993144214421">"Altijd melden op vol volume"</string>
-    <string name="override_dnd_summary" msgid="8760249766972256385">"Negeer Niet storen en andere volume-instellingen. De meest kritieke meldingen kun je nog steeds op volledig volume krijgen."</string>
+    <string name="override_dnd_summary" msgid="8760249766972256385">"Negeer Niet storen en andere volume-instellingen. Indien uit, klinken de meest kritieke meldingen alsnog op volledig volume."</string>
     <string name="enable_area_update_info_alerts_title" msgid="3442042268424617226">"Broadcasts met lokale informatie"</string>
     <string name="enable_area_update_info_alerts_summary" msgid="6437816607144264910">"Updategegevens tonen in simkaartstatus"</string>
     <string name="cmas_category_heading" msgid="3923503130776640717">"Meldingscategorie:"</string>
@@ -175,4 +175,17 @@
     <string name="top_intro_roaming_text" msgid="5250650823028195358">"Als je roaming gebruikt of geen actieve sim hebt, kun je bepaalde meldingen krijgen die niet bij deze instellingen staan"</string>
     <string name="notification_cb_settings_changed_title" msgid="8404224790323899805">"Je instellingen zijn gewijzigd"</string>
     <string name="notification_cb_settings_changed_text" msgid="8722470940705858715">"De instellingen voor mobiele noodmeldingen zijn gereset omdat je simkaart is gewijzigd"</string>
+    <string name="button_translate" msgid="905455737012993000">"Vertalen"</string>
+    <string name="translation_failed_toast" msgid="2716408960127862588">"Geen vertaling beschikbaar"</string>
+    <string name="translation_no_internet_message" msgid="4804236926220494548">"Maak verbinding met wifi of een mobiel netwerk om vertalingen te gebruiken"</string>
+    <string name="translate_button_try_again" msgid="4562449661479576772">"Opnieuw proberen"</string>
+    <string name="translation_consent_title" msgid="2844204601896691006">"Vertalingen aanzetten?"</string>
+    <string name="translation_consent_message" msgid="4117748444806670994">"Vertalingen zijn automatisch en kunnen fouten bevatten. Er kunnen datakosten in rekening worden gebracht."</string>
+    <string name="translation_consent_positive_button" msgid="1610706966371761921">"Aanzetten"</string>
+    <string name="translation_consent_negative_button" msgid="9145526759331800269">"Nee, bedankt"</string>
+    <string name="download_language_title" msgid="4970919897003512279">"Download vereist"</string>
+    <string name="download_language_message" msgid="417229699977464547">"Als je berichten wilt vertalen zonder internetverbinding, moet je een extra taalpakket downloaden in Instellingen"</string>
+    <string name="download_language_positive_button" msgid="3455605256671856458">"Instellingen"</string>
+    <string name="download_language_negative_button" msgid="1441855301756712618">"Niet nu"</string>
+    <string name="button_map" msgid="5182272283825950016">"Kaart"</string>
 </resources>

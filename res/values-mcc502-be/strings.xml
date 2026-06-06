@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--  Copyright (C) 2026 The Android Open Source Project
+
+     Licensed under the Apache License, Version 2.0 (the "License");
+     you may not use this file except in compliance with the License.
+     You may obtain a copy of the License at
+
+          http://www.apache.org/licenses/LICENSE-2.0
+
+     Unless required by applicable law or agreed to in writing, software
+     distributed under the License is distributed on an "AS IS" BASIS,
+     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+     See the License for the specific language governing permissions and
+     limitations under the License.
+ -->
+
+<resources xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="cmas_presidential_level_alert" msgid="5610139275710692028">"Дзяржаўная абвестка"</string>
+    <string name="cmas_extreme_alert" msgid="7336883784218232386">"Экстранная абвестка"</string>
+    <string name="cmas_severe_alert" msgid="2852282351105651563">"Абвестка пра сур’ёзную пагрозу"</string>
+    <string name="public_safety_message" msgid="3025916801808517733">"Абвестка пра стральбу"</string>
+    <string name="cmas_amber_alert" msgid="6119347421554018626">"Абвестка AMBER"</string>
+    <string name="cmas_required_monthly_test" msgid="2965693775402102618">"Тэставая абвестка"</string>
+    <string name="cmas_exercise_alert" msgid="583359811369082093">"Трэніровачная абвестка"</string>
+    <string name="cmas_operator_defined_alert" msgid="2501473864540078141">"Інфармацыйная абвестка \"Пагроза мінула\""</string>
+    <string name="enable_cmas_severe_threat_alerts_title" msgid="4109106111648231597">"Абвестка пра сур’ёзную пагрозу"</string>
+    <string name="enable_cmas_severe_threat_alerts_summary" msgid="4615225630510955156">"Сур’ёзныя пагрозы для жыцця і маёмасці"</string>
+    <string name="enable_public_safety_messages_title" msgid="8190819881630728221">"Абвестка пра стральбу"</string>
+    <string name="enable_public_safety_messages_summary" msgid="7026476502800125209">"Пагрозы стральбы"</string>
+    <string name="enable_cmas_amber_alerts_title" msgid="5572895157756882878">"Абвестка AMBER"</string>
+    <string name="enable_cmas_amber_alerts_summary" msgid="3931565492164292616">"Абвесткі пра зніклых людзей"</string>
+    <string name="enable_cmas_test_alerts_title" msgid="1256989500866465573">"Тэставая абвестка"</string>
+    <string name="enable_cmas_test_alerts_summary" msgid="5164811215615071778">"Атрымліваць тэставыя абвесткі ад аператараў і штомесячныя тэставыя абвесткі ад сістэмы экстраннага апавяшчэння"</string>
+    <string name="enable_exercise_test_alerts_title" msgid="3744893419310412619">"Трэніровачная абвестка"</string>
+    <string name="enable_exercise_test_alerts_summary" msgid="5471011131778687482">"Атрымліваць апавяшчэнні аб праведзеных трэніроўках"</string>
+    <string name="enable_operator_defined_test_alerts_title" msgid="1866637660549005771">"Інфармацыйная абвестка \"Пагроза мінула\""</string>
+    <string name="enable_operator_defined_test_alerts_summary" msgid="897691822813827407">"Атрымліваць абвесткі \"Пагроза мінула\""</string>
+</resources>

@@ -69,7 +69,7 @@
     <string name="enable_alert_speech_summary" msgid="2855629032890937297">"Gamitin ang text-to-speech para magsabi ng mga mensahe ng wireless na alerto sa emergency"</string>
     <string name="alert_reminder_dialog_title" msgid="2299010977651377315">"May magpe-play na tunog ng paalala sa regular na volume"</string>
     <string name="emergency_alert_history_title" msgid="8310173569237268431">"History ng alertong pang-emergency"</string>
-    <string name="alert_preferences_title" msgid="6001469026393248468">"Mga kagustuhan sa alerto"</string>
+    <string name="alert_preferences_title" msgid="6001469026393248468">"Mga preference sa alerto"</string>
     <string name="enable_etws_test_alerts_title" msgid="3593533226735441539">"Pansubok na broadcast ng ETWS"</string>
     <string name="enable_etws_test_alerts_summary" msgid="8746155402612927306">"Mga pansubok na broadcast ng Earthquake Tsunami Warning System"</string>
     <string name="enable_cmas_extreme_threat_alerts_title" msgid="5416260219062637770">"Pinakamatitinding banta"</string>
@@ -175,4 +175,17 @@
     <string name="top_intro_roaming_text" msgid="5250650823028195358">"Kapag naka-roaming ka o wala kang aktibong SIM, posible kang makakuha ng ilang alertong hindi kasama sa mga setting na ito"</string>
     <string name="notification_cb_settings_changed_title" msgid="8404224790323899805">"Nagbago ang iyong mga setting"</string>
     <string name="notification_cb_settings_changed_text" msgid="8722470940705858715">"Na-reset ang iyong mga setting sa mga wireless na alerto sa emergency dahil nagbago ang SIM mo"</string>
+    <string name="button_translate" msgid="905455737012993000">"I-translate"</string>
+    <string name="translation_failed_toast" msgid="2716408960127862588">"Hindi available ang translation"</string>
+    <string name="translation_no_internet_message" msgid="4804236926220494548">"Kumonekta sa Wi-Fi o mobile network para magamit ang pag-translate"</string>
+    <string name="translate_button_try_again" msgid="4562449661479576772">"Subukan ulit"</string>
+    <string name="translation_consent_title" msgid="2844204601896691006">"I-on ang mga pag-translate?"</string>
+    <string name="translation_consent_message" msgid="4117748444806670994">"Naka-automate ang mga pag-translate at posibleng may mga pagkakamali. Posibleng may mga singil sa data"</string>
+    <string name="translation_consent_positive_button" msgid="1610706966371761921">"I-on"</string>
+    <string name="translation_consent_negative_button" msgid="9145526759331800269">"Hindi, salamat na lang"</string>
+    <string name="download_language_title" msgid="4970919897003512279">"Kailangang i-download"</string>
+    <string name="download_language_message" msgid="417229699977464547">"Para mag-translate ng mga mensahe nang walang koneksyon sa internet, kakailanganin mong mag-download ng karagdagang package ng wika sa Mga Setting"</string>
+    <string name="download_language_positive_button" msgid="3455605256671856458">"Mga Setting"</string>
+    <string name="download_language_negative_button" msgid="1441855301756712618">"Hindi ngayon"</string>
+    <string name="button_map" msgid="5182272283825950016">"Mapa"</string>
 </resources>

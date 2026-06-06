@@ -89,7 +89,7 @@
     <string name="enable_emergency_alerts_message_title" msgid="661894007489847468">"इमरजेंसी के समय सूचनाएं"</string>
     <string name="enable_emergency_alerts_message_summary" msgid="7574617515441602546">"ऐसे मामलों के बारे में चेतावनी देना, जिनकी वजह से जान का खतरा हो सकता है"</string>
     <string name="enable_cmas_test_alerts_title" msgid="7194966927004755266">"टेस्ट अलर्ट"</string>
-    <string name="enable_cmas_test_alerts_summary" msgid="2083089933271720217">"सुरक्षा से जुड़ी चेतावनी वाले सिस्टम से हर महीने टेस्ट अलर्ट पाएं. साथ ही, मोबाइल और इंटरनेट कंपनी से टेस्ट अलर्ट पाएं"</string>
+    <string name="enable_cmas_test_alerts_summary" msgid="2083089933271720217">"सुरक्षा से जुड़ी चेतावनी वाले सिस्टम से हर महीने टेस्ट अलर्ट पाएं. साथ ही, मोबाइल और इंटरनेट कंपनी से भी टेस्ट अलर्ट पाएं"</string>
     <!-- no translation found for enable_exercise_test_alerts_title (6030780598569873865) -->
     <skip />
     <string name="enable_exercise_test_alerts_summary" msgid="4276766794979567304">"आपातकालीन स्थिति में चेतावनी पाएं: एक्सरसाइज़/ड्रिल करने के लिए मैसेज"</string>
@@ -98,8 +98,8 @@
     <string name="enable_operator_defined_test_alerts_summary" msgid="7856514354348843433">"आपातकालीन स्थिति के लिए चेतावनी पाएं: ऑपरेटर से जुड़ी चेतावनियां"</string>
     <string name="enable_alert_vibrate_title" msgid="5421032189422312508">"वाइब्रेशन"</string>
     <string name="enable_alert_vibrate_summary" msgid="4733669825477146614"></string>
-    <string name="override_dnd_title" msgid="5120805993144214421">"हमेशा सबसे तेज़ आवाज़ (फ़ुल वॉल्यूम) में सूचना दें"</string>
-    <string name="override_dnd_summary" msgid="8760249766972256385">"\'परेशान न करें\' मोड और आवाज़ की अन्य सेटिंग को अनदेखा करें. यह बंद होने पर भी, ज़रूरी सूचनाएं पूरी आवाज़ में सुनाई दे सकती हैं."</string>
+    <string name="override_dnd_title" msgid="5120805993144214421">"हमेशा फ़ुल वॉल्यूम में सूचना दें"</string>
+    <string name="override_dnd_summary" msgid="8760249766972256385">"\'परेशान न करें\' मोड और आवाज़ की अन्य सेटिंग को अनदेखा करें. यह सेटिंग बंद होने पर भी, ज़रूरी सूचनाएं फ़ुल वॉल्यूम में सुनाई दे सकती हैं."</string>
     <string name="enable_area_update_info_alerts_title" msgid="3442042268424617226">"मौजूदा इलाके की जानकारी से जुड़े ब्रॉडकास्ट"</string>
     <string name="enable_area_update_info_alerts_summary" msgid="6437816607144264910">"इलाके की जानकारी, सिम के स्टेटस में दिखाएं"</string>
     <string name="cmas_category_heading" msgid="3923503130776640717">"अलर्ट श्रेणी:"</string>
@@ -175,4 +175,17 @@
     <string name="top_intro_roaming_text" msgid="5250650823028195358">"रोमिंग में होने के दौरान या कोई चालू सिम न होने पर, आपको कुछ ऐसी चेतावनियां भी मिल सकती हैं जो इन सेटिंग में शामिल नहीं हैं"</string>
     <string name="notification_cb_settings_changed_title" msgid="8404224790323899805">"सेटिंग में बदलाव किया गया"</string>
     <string name="notification_cb_settings_changed_text" msgid="8722470940705858715">"सिम बदलने की वजह से, खतरे की चेतावनी देने वाली सेटिंग को रीसेट किया गया"</string>
+    <string name="button_translate" msgid="905455737012993000">"अनुवाद करें"</string>
+    <string name="translation_failed_toast" msgid="2716408960127862588">"अनुवाद उपलब्ध नहीं है"</string>
+    <string name="translation_no_internet_message" msgid="4804236926220494548">"अनुवाद करने की सुविधा इस्तेमाल करने के लिए, वाई-फ़ाई या मोबाइल नेटवर्क से कनेक्ट करें"</string>
+    <string name="translate_button_try_again" msgid="4562449661479576772">"फिर से कोशिश करें"</string>
+    <string name="translation_consent_title" msgid="2844204601896691006">"क्या आपको अनुवाद करने की सुविधा चालू करनी है?"</string>
+    <string name="translation_consent_message" msgid="4117748444806670994">"अनुवाद अपने-आप जनरेट होते हैं और उनमें गलतियां हो सकती हैं. डेटा इस्तेमाल करने के शुल्क लागू हो सकते हैं"</string>
+    <string name="translation_consent_positive_button" msgid="1610706966371761921">"चालू करें"</string>
+    <string name="translation_consent_negative_button" msgid="9145526759331800269">"रहने दें"</string>
+    <string name="download_language_title" msgid="4970919897003512279">"डाउनलोड करने की ज़रूरत है"</string>
+    <string name="download_language_message" msgid="417229699977464547">"इंटरनेट कनेक्शन के बिना मैसेज का अनुवाद पाने के लिए, आपको सेटिंग में जाकर एक अतिरिक्त भाषा पैकेज डाउनलोड करना होगा"</string>
+    <string name="download_language_positive_button" msgid="3455605256671856458">"सेटिंग"</string>
+    <string name="download_language_negative_button" msgid="1441855301756712618">"अभी नहीं"</string>
+    <string name="button_map" msgid="5182272283825950016">"मैप"</string>
 </resources>

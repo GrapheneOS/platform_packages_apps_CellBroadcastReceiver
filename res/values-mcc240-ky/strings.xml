@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--  Copyright (C) 2019 The Android Open Source Project
+
+     Licensed under the Apache License, Version 2.0 (the "License");
+     you may not use this file except in compliance with the License.
+     You may obtain a copy of the License at
+
+          http://www.apache.org/licenses/LICENSE-2.0
+
+     Unless required by applicable law or agreed to in writing, software
+     distributed under the License is distributed on an "AS IS" BASIS,
+     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+     See the License for the specific language governing permissions and
+     limitations under the License.
+ -->
+
+<resources xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="cmas_presidential_level_alert" msgid="5908216625686942592">"Аба чабуулу тууралуу эскертүү"</string>
+    <string name="cmas_extreme_alert" msgid="1395067675767337417">"Маанилүү эскертүү"</string>
+    <string name="cmas_severe_alert" msgid="8838419151979079110">"Үнсүз кабар берген маанилүү эскертүү"</string>
+    <string name="public_safety_message" msgid="6320149507255792487">"Баары жайында"</string>
+    <string name="cmas_amber_alert" msgid="5902527365936795042">"Маанилүү билдирүү"</string>
+    <string name="cmas_required_monthly_test" msgid="9154288729372928952">"Сыноо"</string>
+    <string name="cmas_exercise_alert" msgid="3099215961432495879">"Көнүгүү"</string>
+    <string name="enable_cmas_extreme_threat_alerts_title" msgid="6803748451063735007">"Маанилүү эскертүү"</string>
+    <string name="enable_cmas_extreme_threat_alerts_summary" msgid="8811307675762422278">"Түздөн-түз коркунуч туулдаганда маанилүү эскертүүлөр"</string>
+    <string name="enable_cmas_severe_threat_alerts_title" msgid="3373276744105343019">"Үнсүз кабар берген маанилүү эскертүү"</string>
+    <string name="enable_cmas_severe_threat_alerts_summary" msgid="1629237431465655656">"Түздөн-түз коркунуч туулдаганда үнсүз кабардар кылган маанилүү эскертүүлөр"</string>
+    <string name="enable_public_safety_messages_title" msgid="3887628836190215972">"Баары жайында"</string>
+    <string name="enable_public_safety_messages_summary" msgid="8360356465628778526">"Коркунуч жоюлганы тууралуу билдирүү"</string>
+    <string name="enable_cmas_amber_alerts_title" msgid="5578899855166418204">"Маанилүү билдирүү"</string>
+    <string name="enable_cmas_amber_alerts_summary" msgid="3947359874488675867">"Дароо коркунуч туудурбаган маанилүү эскертүүлөр"</string>
+    <string name="enable_cmas_test_alerts_title" msgid="2954856735202679988">"Сыноо"</string>
+    <string name="enable_cmas_test_alerts_summary" msgid="3903216138313641492">"Сыноо иретиндеги билдирүүлөр үчүн гана"</string>
+    <string name="enable_exercise_test_alerts_title" msgid="3537422434056886164">"Көнүгүү"</string>
+    <string name="enable_exercise_test_alerts_summary" msgid="3484053849067774764">"Машыгуу билдирүүлөрү үчүн гана"</string>
+</resources>

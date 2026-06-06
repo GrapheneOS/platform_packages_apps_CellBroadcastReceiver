@@ -26,6 +26,7 @@ import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.UriMatcher;
+import android.content.res.Resources;
 import android.database.Cursor;
 import android.database.SQLException;
 import android.database.sqlite.SQLiteDatabase;
@@ -35,6 +36,7 @@ import android.os.AsyncTask;
 import android.os.Bundle;
 import android.os.UserManager;
 import android.provider.Telephony;
+import android.telephony.CbGeoUtils.Geometry;
 import android.telephony.SmsCbCmasInfo;
 import android.telephony.SmsCbEtwsInfo;
 import android.telephony.SmsCbLocation;
@@ -45,7 +47,10 @@ import android.util.Log;
 import com.android.internal.annotations.VisibleForTesting;
 import com.android.modules.utils.build.SdkLevel;
 
+import java.util.List;
 import java.util.concurrent.CountDownLatch;
+import android.content.SharedPreferences;
+import androidx.preference.PreferenceManager;
 
 /**
  * ContentProvider for the database of received cell broadcasts.
@@ -252,9 +257,29 @@ public class CellBroadcastContentProvider extends ContentProvider {
                 + " method=" + method
                 + " name=" + name
                 + " args=" + args);
+
         // this is to handle a content-provider defined method: migration
         if (CALL_MIGRATION_METHOD.equals(method)) {
             mOpenHelper.migrateFromLegacyIfNeeded(awaitInitAndGetReadableDatabase());
+        } else if (Telephony.CellBroadcasts.CALL_METHOD_GET_PREFERENCE.equals(method)) {
+            Context context = getContext();
+            if (context == null) {
+                Log.e(TAG, "call: getContext() is null");
+                return null;
+            }
+            context.enforceCallingOrSelfPermission(
+                    "android.permission.READ_CELL_BROADCASTS",
+                    "CellBroadcastContentProvider");
+            Bundle result = new Bundle();
+            if (CellBroadcastSettings.KEY_ENABLE_ALERTS_MASTER_TOGGLE.equals(name)) {
+                Resources res = CellBroadcastSettings.getResourcesForDefaultSubId(context);
+                if (res != null && res.getBoolean(R.bool.show_main_switch_settings)) {
+                    SharedPreferences sp =
+                        PreferenceManager.getDefaultSharedPreferences(context);
+                    result.putBoolean(name, sp.getBoolean(name, true));
+                }
+                return result;
+            }
         }
         return null;
     }
@@ -292,6 +317,13 @@ public class CellBroadcastContentProvider extends ContentProvider {
             cv.put(Telephony.CellBroadcasts.CMAS_SEVERITY, cmasInfo.getSeverity());
             cv.put(Telephony.CellBroadcasts.CMAS_URGENCY, cmasInfo.getUrgency());
             cv.put(Telephony.CellBroadcasts.CMAS_CERTAINTY, cmasInfo.getCertainty());
+        }
+
+        List<Geometry> geometries = message.getGeometries();
+        if (geometries != null && !geometries.isEmpty()) {
+            String geometriesString = CbGeoUtils.encodeGeometriesToString(
+                geometries);
+            cv.put(Telephony.CellBroadcasts.GEOMETRIES, geometriesString);
         }
 
         return cv;
@@ -333,8 +365,8 @@ public class CellBroadcastContentProvider extends ContentProvider {
         SQLiteDatabase db = awaitInitAndGetWritableDatabase();
 
         int rowCount = db.delete(CellBroadcastDatabaseHelper.TABLE_NAME,
-                Telephony.CellBroadcasts._ID + "=?",
-                new String[]{Long.toString(rowId)});
+            Telephony.CellBroadcasts._ID + "=?",
+            new String[]{Long.toString(rowId)});
         if (rowCount != 0) {
             return true;
         } else {
@@ -381,7 +413,7 @@ public class CellBroadcastContentProvider extends ContentProvider {
             String[] whereArgs = new String[]{Long.toString(columnValue)};
 
             int rowCount = db.update(CellBroadcastDatabaseHelper.TABLE_NAME, cv, whereClause,
-                    whereArgs);
+                whereArgs);
 
             if (rowCount != 0) {
                 return true;
@@ -406,7 +438,7 @@ public class CellBroadcastContentProvider extends ContentProvider {
      */
     @VisibleForTesting
     public boolean markBroadcastSmsSyncPending(String columnName, long columnValue,
-            boolean isSmsSyncPending) {
+        boolean isSmsSyncPending) {
         try {
             SQLiteDatabase db = awaitInitAndGetWritableDatabase();
 
@@ -417,13 +449,13 @@ public class CellBroadcastContentProvider extends ContentProvider {
             String[] whereArgs = new String[]{Long.toString(columnValue)};
 
             int rowCount = db.update(CellBroadcastDatabaseHelper.TABLE_NAME, cv, whereClause,
-                    whereArgs);
+                whereArgs);
             if (rowCount != 0) {
                 return true;
             } else {
                 Log.e(TAG,
-                        "failed to mark broadcast pending for sms inbox sync:  " + isSmsSyncPending
-                                + " where: " + columnName + " = " + columnValue);
+                    "failed to mark broadcast pending for sms inbox sync:  " + isSmsSyncPending
+                        + " where: " + columnName + " = " + columnValue);
                 return false;
             }
         } catch (SQLException e) {
@@ -442,22 +474,22 @@ public class CellBroadcastContentProvider extends ContentProvider {
     public void resyncToSmsInbox(@NonNull Context context) {
         // query all messages currently marked as sms inbox sync pending
         try (Cursor cursor = query(
-                CellBroadcastContentProvider.CONTENT_URI,
-                CellBroadcastDatabaseHelper.QUERY_COLUMNS,
-                CellBroadcastDatabaseHelper.SMS_SYNC_PENDING + "=1",
-                null, null)) {
+            CellBroadcastContentProvider.CONTENT_URI,
+            CellBroadcastDatabaseHelper.QUERY_COLUMNS,
+            CellBroadcastDatabaseHelper.SMS_SYNC_PENDING + "=1",
+            null, null)) {
             if (cursor != null) {
                 while (cursor.moveToNext()) {
                     SmsCbMessage message = CellBroadcastCursorAdapter
-                            .createFromCursor(context, cursor);
+                        .createFromCursor(context, cursor);
                     if (message != null) {
                         Log.d(TAG, "handling message received pending for sms sync: "
-                                + message.toString());
+                            + message.toString());
                         writeMessageToSmsInbox(message, context);
                         // mark message received in direct mode was handled
                         markBroadcastSmsSyncPending(
-                                Telephony.CellBroadcasts.DELIVERY_TIME,
-                                message.getReceivedTime(), false);
+                            Telephony.CellBroadcasts.DELIVERY_TIME,
+                            message.getReceivedTime(), false);
                     }
                 }
             }
@@ -483,7 +515,7 @@ public class CellBroadcastContentProvider extends ContentProvider {
             Log.d(TAG, "ignoring writeMessageToSmsInbox due to direct boot mode");
             // need to retry after user unlock
             markBroadcastSmsSyncPending(Telephony.CellBroadcasts.DELIVERY_TIME,
-                        message.getReceivedTime(), true);
+                message.getReceivedTime(), true);
             return;
         }
         // composing SMS
@@ -492,14 +524,14 @@ public class CellBroadcastContentProvider extends ContentProvider {
         cv.put(Telephony.Sms.Inbox.DATE, message.getReceivedTime());
         cv.put(Telephony.Sms.Inbox.SUBSCRIPTION_ID, message.getSubscriptionId());
         cv.put(Telephony.Sms.Inbox.SUBJECT, context.getString(
-                CellBroadcastResources.getDialogTitleResource(context, message)));
+            CellBroadcastResources.getDialogTitleResource(context, message)));
         cv.put(Telephony.Sms.Inbox.ADDRESS,
-                CellBroadcastResources.getSmsSenderAddressResourceEnglishString(context, message));
+            CellBroadcastResources.getSmsSenderAddressResourceEnglishString(context, message));
         cv.put(Telephony.Sms.Inbox.THREAD_ID, Telephony.Threads.getOrCreateThreadId(context,
-                CellBroadcastResources.getSmsSenderAddressResourceEnglishString(context, message)));
+            CellBroadcastResources.getSmsSenderAddressResourceEnglishString(context, message)));
         if (CellBroadcastSettings.getResourcesByOperator(context, message.getSubscriptionId(),
-                        CellBroadcastReceiver.getRoamingOperatorSupported(context))
-                .getBoolean(R.bool.always_mark_sms_read)) {
+                CellBroadcastReceiver.getRoamingOperatorSupported(context))
+            .getBoolean(R.bool.always_mark_sms_read)) {
             // Always mark SMS message READ. End users expect when they read new CBS messages,
             // the unread alert count in the notification should be decreased, as they thought it
             // was coming from SMS. Now we are marking those SMS as read (SMS now serve as a message
@@ -546,9 +578,9 @@ public class CellBroadcastContentProvider extends ContentProvider {
         @Override
         protected Void doInBackground(CellBroadcastOperation... params) {
             ContentProviderClient cpc = mContentResolver.acquireContentProviderClient(
-                    CellBroadcastContentProvider.CB_AUTHORITY);
+                CellBroadcastContentProvider.CB_AUTHORITY);
             CellBroadcastContentProvider provider = (CellBroadcastContentProvider)
-                    cpc.getLocalContentProvider();
+                cpc.getLocalContentProvider();
 
             if (provider != null) {
                 try {

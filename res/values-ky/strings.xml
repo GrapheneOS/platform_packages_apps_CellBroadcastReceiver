@@ -175,4 +175,17 @@
     <string name="top_intro_roaming_text" msgid="5250650823028195358">"Роумингде же активдүү SIM картаңыз жок болгондо бул параметрлерде камтылбаган айрым эскертүүлөрдү алышыңыз мүмкүн"</string>
     <string name="notification_cb_settings_changed_title" msgid="8404224790323899805">"Параметрлериңиз өзгөртүлдү"</string>
     <string name="notification_cb_settings_changed_text" msgid="8722470940705858715">"SIM картаңыз өзгөртүлгөндүктөн, кырсыктар тууралуу шашылыш билдирүүлөрдүн параметрлери баштапкы абалга келтирилди"</string>
+    <string name="button_translate" msgid="905455737012993000">"Которуу"</string>
+    <string name="translation_failed_toast" msgid="2716408960127862588">"Котормо жеткиликсиз"</string>
+    <string name="translation_no_internet_message" msgid="4804236926220494548">"Котормолорду колдонуу үчүн Wi-Fi же мобилдик тармакка туташыңыз"</string>
+    <string name="translate_button_try_again" msgid="4562449661479576772">"Кайталоо"</string>
+    <string name="translation_consent_title" msgid="2844204601896691006">"Которуу функциясы күйгүзүлсүнбү?"</string>
+    <string name="translation_consent_message" msgid="4117748444806670994">"Котормолор автоматташтырылгандыктан, аларда каталар болушу мүмкүн. Трафик үчүн акы төлөп калышыңыз мүмкүн"</string>
+    <string name="translation_consent_positive_button" msgid="1610706966371761921">"Күйгүзүү"</string>
+    <string name="translation_consent_negative_button" msgid="9145526759331800269">"Жок, рахмат"</string>
+    <string name="download_language_title" msgid="4970919897003512279">"Жүктөп алуу талап кылынат"</string>
+    <string name="download_language_message" msgid="417229699977464547">"Билдирүүлөрдү Интернетке туташпастан которуу үчүн Параметрлерден кошумча тил топтомун жүктөп алышыңыз керек"</string>
+    <string name="download_language_positive_button" msgid="3455605256671856458">"Параметрлер"</string>
+    <string name="download_language_negative_button" msgid="1441855301756712618">"Азыр эмес"</string>
+    <string name="button_map" msgid="5182272283825950016">"Карта"</string>
 </resources>

@@ -64,7 +64,7 @@
     <string name="notification_channel_settings_updates" msgid="6779759372516475085">"Автоматические настройки экстренных оповещений по беспроводным сетям изменены согласно SIM-карте"</string>
     <string name="enable_alerts_master_toggle_title" msgid="1457904343636699446">"Разрешить оповещения"</string>
     <string name="enable_alerts_master_toggle_summary" msgid="5583168548073938617">"Уведомления об экстренных оповещениях по беспроводному каналу"</string>
-    <string name="alert_reminder_interval_title" msgid="3283595202268218149">"Напоминания"</string>
+    <string name="alert_reminder_interval_title" msgid="3283595202268218149">"Напоминания об оповещениях"</string>
     <string name="enable_alert_speech_title" msgid="8052104771053526941">"Произносить оповещения"</string>
     <string name="enable_alert_speech_summary" msgid="2855629032890937297">"Использовать озвучивание текста для чтения экстренных оповещений по беспроводным сетям"</string>
     <string name="alert_reminder_dialog_title" msgid="2299010977651377315">"Проигрывать звук напоминания на обычной громкости"</string>
@@ -175,4 +175,17 @@
     <string name="top_intro_roaming_text" msgid="5250650823028195358">"Если вы находитесь в роуминге или у вас нет активной SIM-карты, вам могут приходить оповещения, не указанные в этих настройках."</string>
     <string name="notification_cb_settings_changed_title" msgid="8404224790323899805">"Настройки были изменены"</string>
     <string name="notification_cb_settings_changed_text" msgid="8722470940705858715">"Настройки экстренных оповещений по беспроводному каналу были сброшены, так как установлена другая SIM-карта"</string>
+    <string name="button_translate" msgid="905455737012993000">"Перевести"</string>
+    <string name="translation_failed_toast" msgid="2716408960127862588">"Перевод недоступен"</string>
+    <string name="translation_no_internet_message" msgid="4804236926220494548">"Чтобы воспользоваться функцией перевода, подключитесь к Wi-Fi или мобильной сети."</string>
+    <string name="translate_button_try_again" msgid="4562449661479576772">"Повторить"</string>
+    <string name="translation_consent_title" msgid="2844204601896691006">"Включить автоматический перевод?"</string>
+    <string name="translation_consent_message" msgid="4117748444806670994">"Перевод выполняется автоматически и может содержать ошибки. Может взиматься плата за передачу данных"</string>
+    <string name="translation_consent_positive_button" msgid="1610706966371761921">"Включить"</string>
+    <string name="translation_consent_negative_button" msgid="9145526759331800269">"Нет, спасибо"</string>
+    <string name="download_language_title" msgid="4970919897003512279">"Необходимо скачать языковой пакет"</string>
+    <string name="download_language_message" msgid="417229699977464547">"Чтобы переводить сообщения без подключения к интернету, скачайте дополнительный языковой пакет в настройках."</string>
+    <string name="download_language_positive_button" msgid="3455605256671856458">"Настройки"</string>
+    <string name="download_language_negative_button" msgid="1441855301756712618">"Не сейчас"</string>
+    <string name="button_map" msgid="5182272283825950016">"Карта"</string>
 </resources>

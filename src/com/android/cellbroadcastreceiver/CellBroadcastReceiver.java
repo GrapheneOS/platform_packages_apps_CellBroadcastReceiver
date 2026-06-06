@@ -56,6 +56,7 @@ import android.widget.Toast;
 import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 import androidx.preference.PreferenceManager;
 
+import com.android.cellbroadcastreceiver.flags.Flags;
 import com.android.internal.annotations.VisibleForTesting;
 import com.android.modules.utils.build.SdkLevel;
 
@@ -273,8 +274,8 @@ public class CellBroadcastReceiver extends BroadcastReceiver {
                 String countryCode = null;
                 try {
                     countryCode = tm.getNetworkCountryIso();
-                } catch (IllegalArgumentException e) {
-                    loge("IllegalArgumentException while getting network country iso" + e);
+                } catch (IllegalArgumentException | IllegalStateException e) {
+                    loge("Exception while getting network country iso " + e);
                 }
                 if (mMccMap != null && !TextUtils.isEmpty(countryCode)) {
                     networkOperator = mMccMap.get(countryCode.toLowerCase(Locale.ROOT).trim());
@@ -283,13 +284,33 @@ public class CellBroadcastReceiver extends BroadcastReceiver {
                 }
             }
 
-            // check roaming config only if the network oprator is not empty as the config
+            // check roaming config only if the network operator is not empty as the config
             // is based on operator numeric
             if (!TextUtils.isEmpty(networkOperator)) {
                 // No roaming supported by default
                 roamingOperator = "";
-                if ((tm.isNetworkRoaming() || ss != ServiceState.STATE_IN_SERVICE)
-                        && !networkOperator.equals(tm.getSimOperator())) {
+
+                boolean isNetworkRoaming = tm.isNetworkRoaming();
+                boolean isReallyRoaming = false;
+                if (SdkLevel.isAtLeastS() && Flags.enableTrueRoamingCheck()) {
+                    try {
+                        isReallyRoaming = !tm.getEquivalentHomePlmns().contains(networkOperator);
+                    } catch (Exception e) {
+                        loge("Exception while getting equivalent home plmns " + e);
+                    }
+                }
+
+                logd("isNetworkRoaming: " + isNetworkRoaming + ", ss: " + ss
+                        + ", networkOperator: " + networkOperator
+                        + ", simOperator: " + tm.getSimOperator()
+                        + ", isReallyRoaming: " + isReallyRoaming
+                        + ", flag: " + Flags.enableTrueRoamingCheck());
+
+                // For some carriers like Google Fi, isNetworkRoaming() may return false even if
+                // the device is roaming.
+                if ((isNetworkRoaming || ss != ServiceState.STATE_IN_SERVICE
+                        || isReallyRoaming) && !networkOperator.equals(tm.getSimOperator())) {
+                    logd("Roaming/NoService/TrueRoaming detected, checking roaming support");
                     String propRoamingPlmn =
                             getSystemProperties(ROAMING_PLMN_SUPPORTED_PROPERTY_KEY);
                     String[] roamingNetworks = propRoamingPlmn.isEmpty() ? res.getStringArray(
@@ -318,6 +339,7 @@ public class CellBroadcastReceiver extends BroadcastReceiver {
                         }
                     }
                 }
+                logd("Final roamingOperator: " + roamingOperator);
             }
         }
 
@@ -517,6 +539,9 @@ public class CellBroadcastReceiver extends BroadcastReceiver {
      * @return the supported roaming operator
      */
     public static String getRoamingOperatorSupported(Context context) {
+        if (isMockModemBinded()) {
+            return "";
+        }
         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);
         return sp.getString(ROAMING_OPERATOR_SUPPORTED, "");
     }

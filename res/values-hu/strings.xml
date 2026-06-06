@@ -26,7 +26,7 @@
     <skip />
     <string name="cell_broadcast_settings_not_available" msgid="3908142962162375221">"A vezeték nélküli vészjelzések beállításai nem állnak rendelkezésre ennél a felhasználónál"</string>
     <string name="button_dismiss" msgid="1234221657930516287">"OK"</string>
-    <string name="no_cell_broadcasts" msgid="7554779730107421769">"Nincs korábbi értesítés"</string>
+    <string name="no_cell_broadcasts" msgid="7554779730107421769">"Nincs korábbi riasztás"</string>
     <string name="menu_preferences" msgid="3596514894131599202">"Beállítások"</string>
     <string name="menu_delete_all" msgid="3940997343921149800">"Adások törlése"</string>
     <string name="message_options" msgid="3178489901903589574">"Üzenetbeállítások"</string>
@@ -136,8 +136,8 @@
     <string name="delivery_time_heading" msgid="5980836543433619329">"Kézbesítve:"</string>
     <string name="notification_multiple" msgid="5121978148152124860">"<xliff:g id="COUNT">%s</xliff:g> olvasatlan értesítés."</string>
     <string name="notification_multiple_title" msgid="1523638925739947855">"Új értesítések"</string>
-    <string name="show_cmas_opt_out_summary" msgid="6926059266585295440">"Leiratkozási párbeszédpanel megjelenítése az első értesítés után (kivéve elnöki riasztások esetén)."</string>
-    <string name="show_cmas_opt_out_title" msgid="9182104842820171132">"Leiratkozási párbeszédpanel mutatása"</string>
+    <string name="show_cmas_opt_out_summary" msgid="6926059266585295440">"Leiratkozási opció megjelenítése az első értesítés után (kivéve elnöki riasztások esetén)."</string>
+    <string name="show_cmas_opt_out_title" msgid="9182104842820171132">"Leiratkozási opció mutatása"</string>
     <string name="cmas_opt_out_dialog_text" msgid="4820577535626084938">"Ön jelenleg fogad vezeték nélküli vészjelzéseket. Szeretné a továbbiakban is fogadni ezeket?"</string>
     <string name="cmas_opt_out_button_yes" msgid="7248930667195432936">"Igen"</string>
     <string name="cmas_opt_out_button_no" msgid="3110484064328538553">"Nem"</string>
@@ -175,4 +175,17 @@
     <string name="top_intro_roaming_text" msgid="5250650823028195358">"Amikor roamingol, vagy nincs aktív SIM-je, kaphat néhány olyan értesítést, amelyek nem találhatók meg ezekben a beállításokban"</string>
     <string name="notification_cb_settings_changed_title" msgid="8404224790323899805">"Módosultak a beállításai"</string>
     <string name="notification_cb_settings_changed_text" msgid="8722470940705858715">"A vezeték nélküli vészriasztások beállításai visszaállításra kerültek a SIM módosítása miatt"</string>
+    <string name="button_translate" msgid="905455737012993000">"Fordítás"</string>
+    <string name="translation_failed_toast" msgid="2716408960127862588">"A fordítás nem áll rendelkezésre."</string>
+    <string name="translation_no_internet_message" msgid="4804236926220494548">"A fordítás használatához csatlakozzon Wi-Fi- vagy mobilhálózathoz"</string>
+    <string name="translate_button_try_again" msgid="4562449661479576772">"Újra"</string>
+    <string name="translation_consent_title" msgid="2844204601896691006">"Bekapcsolja a fordításokat?"</string>
+    <string name="translation_consent_message" msgid="4117748444806670994">"A fordítások automatizáltak, és hibákat tartalmazhatnak. A szolgáltató adathasználati díjat számíthat fel."</string>
+    <string name="translation_consent_positive_button" msgid="1610706966371761921">"Bekapcsolás"</string>
+    <string name="translation_consent_negative_button" msgid="9145526759331800269">"Most nem"</string>
+    <string name="download_language_title" msgid="4970919897003512279">"Letöltés szükséges"</string>
+    <string name="download_language_message" msgid="417229699977464547">"Ha internetkapcsolat nélkül szeretne üzeneteket fordítani, a Beállításokban le kell töltenie egy további nyelvi csomagot"</string>
+    <string name="download_language_positive_button" msgid="3455605256671856458">"Beállítások"</string>
+    <string name="download_language_negative_button" msgid="1441855301756712618">"Most nem"</string>
+    <string name="button_map" msgid="5182272283825950016">"Térkép"</string>
 </resources>

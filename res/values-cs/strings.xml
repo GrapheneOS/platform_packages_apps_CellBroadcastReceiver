@@ -172,7 +172,20 @@
     <string name="seconds" msgid="141450721520515025">"sekundy"</string>
     <string name="message_copied" msgid="6922953753733166675">"Zpráva byla zkopírována"</string>
     <string name="top_intro_default_text" msgid="1922926733152511202"></string>
-    <string name="top_intro_roaming_text" msgid="5250650823028195358">"Když používáte roaming nebo nemáte aktivní SIM kartu, můžete dostávat i upozornění, která v těchto nastaveních nejsou zahrnuta"</string>
+    <string name="top_intro_roaming_text" msgid="5250650823028195358">"Když používáte roaming nebo nemáte aktivní SIM kartu, můžete dostávat i upozornění, která v těchto nastaveních nejsou zahrnuta."</string>
     <string name="notification_cb_settings_changed_title" msgid="8404224790323899805">"Vaše nastavení se změnilo"</string>
     <string name="notification_cb_settings_changed_text" msgid="8722470940705858715">"Nastavení bezdrátových výstražných zpráv byla resetována, protože se změnila vaše SIM karta"</string>
+    <string name="button_translate" msgid="905455737012993000">"Přeložit"</string>
+    <string name="translation_failed_toast" msgid="2716408960127862588">"Překlad není k dispozici"</string>
+    <string name="translation_no_internet_message" msgid="4804236926220494548">"Pokud chcete používat překlady, připojte se k Wi-Fi nebo mobilní síti"</string>
+    <string name="translate_button_try_again" msgid="4562449661479576772">"Zkusit znovu"</string>
+    <string name="translation_consent_title" msgid="2844204601896691006">"Zapnout překlady?"</string>
+    <string name="translation_consent_message" msgid="4117748444806670994">"Překlady jsou automatické a můžou obsahovat chyby. Můžou být účtovány poplatky za datový přenos."</string>
+    <string name="translation_consent_positive_button" msgid="1610706966371761921">"Zapnout"</string>
+    <string name="translation_consent_negative_button" msgid="9145526759331800269">"Ne, díky"</string>
+    <string name="download_language_title" msgid="4970919897003512279">"Je potřeba stáhnout"</string>
+    <string name="download_language_message" msgid="417229699977464547">"Pokud chcete překládat zprávy bez připojení k internetu, budete si muset v Nastavení stáhnout další jazykový balíček"</string>
+    <string name="download_language_positive_button" msgid="3455605256671856458">"Nastavení"</string>
+    <string name="download_language_negative_button" msgid="1441855301756712618">"Teď ne"</string>
+    <string name="button_map" msgid="5182272283825950016">"Mapa"</string>
 </resources>

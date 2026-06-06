@@ -16,7 +16,7 @@
 
 <resources xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <string name="cmas_presidential_level_alert" msgid="5649815444496135942">"Avviso di emergenza estrema"</string>
+    <string name="cmas_presidential_level_alert" msgid="5649815444496135942">"Allerta emergenza estrema"</string>
     <string name="emergency_alert" msgid="3311447424971987519">"Avviso di emergenza"</string>
     <string name="public_safety_message" msgid="909566512650220068">"Allerta sicurezza pubblica"</string>
     <string name="cmas_amber_alert" msgid="3379756389634116131">"Allerta AMBER"</string>

@@ -175,4 +175,17 @@
     <string name="top_intro_roaming_text" msgid="5250650823028195358">"Kai naudojate tarptinklinį ryšį arba neturite aktyvios SIM kortelės, galite gauti įspėjimų, kurie neįtraukti į šiuos nustatymus"</string>
     <string name="notification_cb_settings_changed_title" msgid="8404224790323899805">"Jūsų nustatymai pakeisti"</string>
     <string name="notification_cb_settings_changed_text" msgid="8722470940705858715">"Belaidžiu ryšiu siunčiamų kritinės padėties įspėjimų nustatymai buvo nustatyti iš naujo pakeitus SIM kortelę"</string>
+    <string name="button_translate" msgid="905455737012993000">"Vertėjas"</string>
+    <string name="translation_failed_toast" msgid="2716408960127862588">"Vertimas nepasiekiamas"</string>
+    <string name="translation_no_internet_message" msgid="4804236926220494548">"Prisijunkite prie „Wi-Fi“ arba mobiliojo ryšio tinklo, kad galėtumėte naudoti vertimus"</string>
+    <string name="translate_button_try_again" msgid="4562449661479576772">"Bandyti dar kartą"</string>
+    <string name="translation_consent_title" msgid="2844204601896691006">"Įjungti vertimus?"</string>
+    <string name="translation_consent_message" msgid="4117748444806670994">"Vertimai automatizuoti ir juose gali būti klaidų. Gali būti taikomi duomenų mokesčiai"</string>
+    <string name="translation_consent_positive_button" msgid="1610706966371761921">"Įjungti"</string>
+    <string name="translation_consent_negative_button" msgid="9145526759331800269">"Ne, ačiū"</string>
+    <string name="download_language_title" msgid="4970919897003512279">"Reikia atsisiųsti"</string>
+    <string name="download_language_message" msgid="417229699977464547">"Jei norite versti pranešimus be interneto ryšio, turite atsisiųsti papildomą kalbos paketą skiltyje „Nustatymai“"</string>
+    <string name="download_language_positive_button" msgid="3455605256671856458">"Nustatymai"</string>
+    <string name="download_language_negative_button" msgid="1441855301756712618">"Ne dabar"</string>
+    <string name="button_map" msgid="5182272283825950016">"Žemėlapis"</string>
 </resources>

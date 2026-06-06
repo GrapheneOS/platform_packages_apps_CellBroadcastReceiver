@@ -175,4 +175,17 @@
     <string name="top_intro_roaming_text" msgid="5250650823028195358">"Gdy korzystasz z roamingu lub nie masz aktywnej karty SIM, możesz otrzymywać alerty nieuwzględnione w tych ustawieniach"</string>
     <string name="notification_cb_settings_changed_title" msgid="8404224790323899805">"Ustawienia uległy zmianie"</string>
     <string name="notification_cb_settings_changed_text" msgid="8722470940705858715">"Ustawienia alertów o zagrożeniu zostały zresetowane z powodu zmiany karty SIM"</string>
+    <string name="button_translate" msgid="905455737012993000">"Tłumacz"</string>
+    <string name="translation_failed_toast" msgid="2716408960127862588">"Tłumaczenie niedostępne"</string>
+    <string name="translation_no_internet_message" msgid="4804236926220494548">"Aby korzystać z tłumaczeń, połącz się z Wi-Fi lub siecią komórkową"</string>
+    <string name="translate_button_try_again" msgid="4562449661479576772">"Spróbuj ponownie"</string>
+    <string name="translation_consent_title" msgid="2844204601896691006">"Włączyć tłumaczenia?"</string>
+    <string name="translation_consent_message" msgid="4117748444806670994">"Tłumaczenia są automatyczne i mogą zawierać błędy. Mogą obowiązywać opłaty za transmisję danych"</string>
+    <string name="translation_consent_positive_button" msgid="1610706966371761921">"Włącz"</string>
+    <string name="translation_consent_negative_button" msgid="9145526759331800269">"Nie, dziękuję"</string>
+    <string name="download_language_title" msgid="4970919897003512279">"Wymagane pobranie"</string>
+    <string name="download_language_message" msgid="417229699977464547">"Aby móc tłumaczyć wiadomości bez połączenia z internetem, musisz pobrać dodatkowy pakiet językowy w Ustawieniach"</string>
+    <string name="download_language_positive_button" msgid="3455605256671856458">"Ustawienia"</string>
+    <string name="download_language_negative_button" msgid="1441855301756712618">"Nie teraz"</string>
+    <string name="button_map" msgid="5182272283825950016">"Mapa"</string>
 </resources>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--  Copyright (C) 2026 The Android Open Source Project
+
+     Licensed under the Apache License, Version 2.0 (the "License");
+     you may not use this file except in compliance with the License.
+     You may obtain a copy of the License at
+
+          http://www.apache.org/licenses/LICENSE-2.0
+
+     Unless required by applicable law or agreed to in writing, software
+     distributed under the License is distributed on an "AS IS" BASIS,
+     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+     See the License for the specific language governing permissions and
+     limitations under the License.
+ -->
+
+<resources xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="cmas_presidential_level_alert" msgid="7892796988107903997">"Alerta presidencial"</string>
+    <string name="enable_cmas_presidential_alerts_title" msgid="5216091735266291090">"Alerta presidencial"</string>
+    <string name="cmas_extreme_alert" msgid="4681438810089422152">"Alerta extrema"</string>
+    <string name="enable_cmas_extreme_threat_alerts_title" msgid="1439814724915467350">"Alerta extrema"</string>
+    <string name="cmas_severe_alert" msgid="3326437696112355703">"Alerta severa"</string>
+    <string name="enable_cmas_severe_threat_alerts_title" msgid="5908399923984879532">"Alerta severa"</string>
+    <string name="public_safety_message" msgid="6871574218887952979">"Peligro"</string>
+    <string name="enable_public_safety_messages_title" msgid="8684998026409008126">"Peligro"</string>
+    <string name="state_local_test_alert" msgid="7884652737499752587">"Mensaje de prueba"</string>
+    <string name="enable_state_local_test_alerts_title" msgid="5398743991815765332">"Mensaje de prueba"</string>
+    <string name="cmas_required_monthly_test" msgid="1493717589830559247">"Alerta de prueba mensual"</string>
+    <string name="enable_cmas_test_alerts_title" msgid="1284975409855603690">"Alerta de prueba mensual"</string>
+    <string name="cmas_exercise_alert" msgid="6418616254388357187">"Alerta de prueba"</string>
+    <string name="enable_exercise_test_alerts_title" msgid="7945775129184075407">"Alerta de prueba"</string>
+    <string name="cmas_operator_defined_alert" msgid="8908196157869168081">"Reservado para la UE"</string>
+    <string name="enable_operator_defined_test_alerts_title" msgid="5934710001445401344">"Reservado para la UE"</string>
+</resources>

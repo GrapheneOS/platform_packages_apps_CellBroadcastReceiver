@@ -63,11 +63,11 @@
     <string name="notification_channel_broadcast_messages_in_voicecall" msgid="3291001780110813190">"Alertes d’urgence dans les appels vocaux"</string>
     <string name="notification_channel_settings_updates" msgid="6779759372516475085">"Changements automatiques aux paramètres WEA en fonction de la carte SIM"</string>
     <string name="enable_alerts_master_toggle_title" msgid="1457904343636699446">"Autoriser les alertes"</string>
-    <string name="enable_alerts_master_toggle_summary" msgid="5583168548073938617">"Recevoir les notifications d\'alerte d\'urgence sans fil"</string>
+    <string name="enable_alerts_master_toggle_summary" msgid="5583168548073938617">"Recevez les notifications d\'alerte d\'urgence sans fil"</string>
     <string name="alert_reminder_interval_title" msgid="3283595202268218149">"Rappel d\'alerte"</string>
     <string name="enable_alert_speech_title" msgid="8052104771053526941">"Énoncer le message d\'alerte"</string>
     <string name="enable_alert_speech_summary" msgid="2855629032890937297">"Utiliser la synthèse vocale pour énoncer les messages d\'alerte d\'urgence sans fil"</string>
-    <string name="alert_reminder_dialog_title" msgid="2299010977651377315">"Un son de rappel jouera à un volume régulier"</string>
+    <string name="alert_reminder_dialog_title" msgid="2299010977651377315">"Un son de rappel jouera à un volume normal"</string>
     <string name="emergency_alert_history_title" msgid="8310173569237268431">"Historique des alertes d\'urgence"</string>
     <string name="alert_preferences_title" msgid="6001469026393248468">"Préférences d\'alertes"</string>
     <string name="enable_etws_test_alerts_title" msgid="3593533226735441539">"Diffusions tests ETWS"</string>
@@ -99,7 +99,7 @@
     <string name="enable_alert_vibrate_title" msgid="5421032189422312508">"Vibration"</string>
     <string name="enable_alert_vibrate_summary" msgid="4733669825477146614"></string>
     <string name="override_dnd_title" msgid="5120805993144214421">"Toujours émettre les alertes au plein volume"</string>
-    <string name="override_dnd_summary" msgid="8760249766972256385">"Ignorez le mode Ne pas déranger et d\'autres paramètres de volume. Après la désactivation, les alertes critiques seront toujours émises."</string>
+    <string name="override_dnd_summary" msgid="8760249766972256385">"Ignorez le mode Ne pas déranger et d\'autres paramètres de volume. Après la désactivation, les alertes les plus critiques pourraient encore être émises au plein volume."</string>
     <string name="enable_area_update_info_alerts_title" msgid="3442042268424617226">"Diffusion de mises à jour régionales"</string>
     <string name="enable_area_update_info_alerts_summary" msgid="6437816607144264910">"Afficher les données de mise à jour dans l\'état de la carte SIM"</string>
     <string name="cmas_category_heading" msgid="3923503130776640717">"Catégorie d\'alerte :"</string>
@@ -175,4 +175,17 @@
     <string name="top_intro_roaming_text" msgid="5250650823028195358">"Lorsque vous êtes en itinérance ou que vous n\'avez pas de carte SIM active, vous pourriez recevoir des alertes qui ne sont pas incluses dans ces paramètres"</string>
     <string name="notification_cb_settings_changed_title" msgid="8404224790323899805">"Vos paramètres sont modifiés"</string>
     <string name="notification_cb_settings_changed_text" msgid="8722470940705858715">"Les paramètres des alertes d\'urgence sans fil ont été réinitialisés à la suite d\'un changement de carte SIM"</string>
+    <string name="button_translate" msgid="905455737012993000">"Traduire"</string>
+    <string name="translation_failed_toast" msgid="2716408960127862588">"La traduction n\'est pas offerte"</string>
+    <string name="translation_no_internet_message" msgid="4804236926220494548">"Connectez-vous au Wi-Fi ou à un réseau cellulaire pour utiliser les traductions"</string>
+    <string name="translate_button_try_again" msgid="4562449661479576772">"Réessayer"</string>
+    <string name="translation_consent_title" msgid="2844204601896691006">"Activer les traductions?"</string>
+    <string name="translation_consent_message" msgid="4117748444806670994">"Les traductions sont automatisées et peuvent contenir des erreurs. Des frais de données peuvent s\'appliquer"</string>
+    <string name="translation_consent_positive_button" msgid="1610706966371761921">"Activer"</string>
+    <string name="translation_consent_negative_button" msgid="9145526759331800269">"Non merci"</string>
+    <string name="download_language_title" msgid="4970919897003512279">"Téléchargement nécessaire"</string>
+    <string name="download_language_message" msgid="417229699977464547">"Pour traduire des messages sans connexion Internet, vous devez télécharger un module linguistique complémentaire dans les paramètres"</string>
+    <string name="download_language_positive_button" msgid="3455605256671856458">"Paramètres"</string>
+    <string name="download_language_negative_button" msgid="1441855301756712618">"Pas maintenant"</string>
+    <string name="button_map" msgid="5182272283825950016">"Carte"</string>
 </resources>

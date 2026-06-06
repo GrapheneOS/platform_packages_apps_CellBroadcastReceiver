@@ -175,4 +175,17 @@
     <string name="top_intro_roaming_text" msgid="5250650823028195358">"នៅពេលអ្នកកំពុងរ៉ូមីង ឬមិនមានស៊ីមសកម្មទេ អ្នកអាចនឹងទទួលបានការជូនដំណឹងមួយចំនួនដែលមិនរួមបញ្ចូលនៅក្នុងការកំណត់ទាំងនេះ"</string>
     <string name="notification_cb_settings_changed_title" msgid="8404224790323899805">"បានប្ដូរការ​កំណត់របស់អ្នក"</string>
     <string name="notification_cb_settings_changed_text" msgid="8722470940705858715">"ការ​កំណត់ការប្រកាសអាសន្នតាមប្រព័ន្ធឥតខ្សែត្រូវបានកំណត់​ឡើងវិញ ដោយសារអ្នកបានប្ដូរស៊ីម"</string>
+    <string name="button_translate" msgid="905455737012993000">"បកប្រែ"</string>
+    <string name="translation_failed_toast" msgid="2716408960127862588">"មិនអាចបកប្រែបានទេ"</string>
+    <string name="translation_no_internet_message" msgid="4804236926220494548">"ភ្ជាប់ទៅ Wi-Fi ឬបណ្ដាញ​ទូរសព្ទ​ចល័ត ដើម្បីប្រើការបកប្រែ"</string>
+    <string name="translate_button_try_again" msgid="4562449661479576772">"ព្យាយាមម្ដងទៀត"</string>
+    <string name="translation_consent_title" msgid="2844204601896691006">"បើកការបកប្រែឬ?"</string>
+    <string name="translation_consent_message" msgid="4117748444806670994">"ការបកប្រែត្រូវបានធ្វើស្វ័យប្រវត្តិកម្ម និងអាចមានកំហុស។ អាច​គិតថ្លៃ​លើការ​ប្រើប្រាស់​ទិន្នន័យ"</string>
+    <string name="translation_consent_positive_button" msgid="1610706966371761921">"បើក"</string>
+    <string name="translation_consent_negative_button" msgid="9145526759331800269">"ទេ អរគុណ"</string>
+    <string name="download_language_title" msgid="4970919897003512279">"ត្រូវការទាញយក"</string>
+    <string name="download_language_message" msgid="417229699977464547">"ដើម្បីបកប្រែសារដោយគ្មានការតភ្ជាប់អ៊ីនធឺណិត អ្នកនឹងត្រូវទាញយកកញ្ចប់ភាសាបន្ថែមនៅក្នុង \"ការកំណត់\""</string>
+    <string name="download_language_positive_button" msgid="3455605256671856458">"ការកំណត់"</string>
+    <string name="download_language_negative_button" msgid="1441855301756712618">"កុំទាន់"</string>
+    <string name="button_map" msgid="5182272283825950016">"ផែនទី"</string>
 </resources>

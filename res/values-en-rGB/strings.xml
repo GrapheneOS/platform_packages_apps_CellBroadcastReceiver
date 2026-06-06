@@ -175,4 +175,17 @@
     <string name="top_intro_roaming_text" msgid="5250650823028195358">"When you\'re roaming or don\'t have an active SIM, you may get some alerts that aren\'t included in these settings"</string>
     <string name="notification_cb_settings_changed_title" msgid="8404224790323899805">"Your settings have changed"</string>
     <string name="notification_cb_settings_changed_text" msgid="8722470940705858715">"Wireless emergency alert settings were reset because your SIM has been changed"</string>
+    <string name="button_translate" msgid="905455737012993000">"Translate"</string>
+    <string name="translation_failed_toast" msgid="2716408960127862588">"Translation unavailable"</string>
+    <string name="translation_no_internet_message" msgid="4804236926220494548">"Connect to Wi-Fi or a mobile network to use translations"</string>
+    <string name="translate_button_try_again" msgid="4562449661479576772">"Try again"</string>
+    <string name="translation_consent_title" msgid="2844204601896691006">"Turn on translations?"</string>
+    <string name="translation_consent_message" msgid="4117748444806670994">"Translations are automated and may include mistakes. Data charges may apply"</string>
+    <string name="translation_consent_positive_button" msgid="1610706966371761921">"Turn on"</string>
+    <string name="translation_consent_negative_button" msgid="9145526759331800269">"No, thanks"</string>
+    <string name="download_language_title" msgid="4970919897003512279">"Download needed"</string>
+    <string name="download_language_message" msgid="417229699977464547">"To translate messages without an Internet connection, you\'ll need to download an additional language package in Settings"</string>
+    <string name="download_language_positive_button" msgid="3455605256671856458">"Settings"</string>
+    <string name="download_language_negative_button" msgid="1441855301756712618">"Not now"</string>
+    <string name="button_map" msgid="5182272283825950016">"Map"</string>
 </resources>

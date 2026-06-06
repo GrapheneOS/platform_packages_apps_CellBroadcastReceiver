@@ -89,7 +89,7 @@
     <string name="enable_emergency_alerts_message_title" msgid="661894007489847468">"緊急警示"</string>
     <string name="enable_emergency_alerts_message_summary" msgid="7574617515441602546">"對威脅生命安全的事件發出警告"</string>
     <string name="enable_cmas_test_alerts_title" msgid="7194966927004755266">"測試警示"</string>
-    <string name="enable_cmas_test_alerts_summary" msgid="2083089933271720217">"從安全警示系統接收流動網絡供應商測試及每月測試"</string>
+    <string name="enable_cmas_test_alerts_summary" msgid="2083089933271720217">"接收流動網絡供應商測試訊息，以及安全警示系統的每月測試訊息"</string>
     <!-- no translation found for enable_exercise_test_alerts_title (6030780598569873865) -->
     <skip />
     <string name="enable_exercise_test_alerts_summary" msgid="4276766794979567304">"接收緊急警示：模擬/演習訊息"</string>
@@ -172,7 +172,20 @@
     <string name="seconds" msgid="141450721520515025">"秒"</string>
     <string name="message_copied" msgid="6922953753733166675">"已複製訊息"</string>
     <string name="top_intro_default_text" msgid="1922926733152511202"></string>
-    <string name="top_intro_roaming_text" msgid="5250650823028195358">"如果你正在漫遊或沒有使用中的 SIM 卡，可能會收到不屬於這些設定的警示"</string>
+    <string name="top_intro_roaming_text" msgid="5250650823028195358">"如果你正在漫遊或未有安裝有效的 SIM 卡，可能會收到不屬於下列設定的警示"</string>
     <string name="notification_cb_settings_changed_title" msgid="8404224790323899805">"設定已變更"</string>
     <string name="notification_cb_settings_changed_text" msgid="8722470940705858715">"由於 SIM 卡已變更，系統已重設無線緊急警示設定"</string>
+    <string name="button_translate" msgid="905455737012993000">"翻譯"</string>
+    <string name="translation_failed_toast" msgid="2716408960127862588">"無法自動翻譯"</string>
+    <string name="translation_no_internet_message" msgid="4804236926220494548">"連線至 Wi-Fi 或流動網絡，即可使用翻譯"</string>
+    <string name="translate_button_try_again" msgid="4562449661479576772">"再試一次"</string>
+    <string name="translation_consent_title" msgid="2844204601896691006">"要開啟翻譯功能嗎？"</string>
+    <string name="translation_consent_message" msgid="4117748444806670994">"翻譯由系統自動產生，可能包含錯誤。可能需支付數據費用"</string>
+    <string name="translation_consent_positive_button" msgid="1610706966371761921">"開啟"</string>
+    <string name="translation_consent_negative_button" msgid="9145526759331800269">"不用了，謝謝"</string>
+    <string name="download_language_title" msgid="4970919897003512279">"需要下載"</string>
+    <string name="download_language_message" msgid="417229699977464547">"如要在沒有互聯網連線的情況下翻譯訊息，你需要在「設定」下載其他語言套件"</string>
+    <string name="download_language_positive_button" msgid="3455605256671856458">"設定"</string>
+    <string name="download_language_negative_button" msgid="1441855301756712618">"暫時不要"</string>
+    <string name="button_map" msgid="5182272283825950016">"地圖"</string>
 </resources>

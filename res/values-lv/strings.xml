@@ -65,7 +65,7 @@
     <string name="enable_alerts_master_toggle_title" msgid="1457904343636699446">"Saņemt brīdinājumus"</string>
     <string name="enable_alerts_master_toggle_summary" msgid="5583168548073938617">"Saņemt bezvadu ārkārtas brīdinājumu paziņojumus"</string>
     <string name="alert_reminder_interval_title" msgid="3283595202268218149">"Atgādinājums ar signālu"</string>
-    <string name="enable_alert_speech_title" msgid="8052104771053526941">"Ierunāt brīdinājuma ziņojumu"</string>
+    <string name="enable_alert_speech_title" msgid="8052104771053526941">"Nolasīt brīdinājuma ziņojumu skaļi"</string>
     <string name="enable_alert_speech_summary" msgid="2855629032890937297">"Izmantot teksta pārvēršanu runā, lai izveidotu bezvadu ārkārtas brīdinājumu ziņojumus"</string>
     <string name="alert_reminder_dialog_title" msgid="2299010977651377315">"Atgādinājuma skaņas signāls tiks atskaņots parastā skaļumā"</string>
     <string name="emergency_alert_history_title" msgid="8310173569237268431">"Ārkārtas situāciju brīdinājumi"</string>
@@ -175,4 +175,17 @@
     <string name="top_intro_roaming_text" msgid="5250650823028195358">"Ja izmantojat viesabonēšanu vai ja jums nav aktīvas SIM kartes, var tikt rādīti daži brīdinājumi, kas nav iekļauti šajos iestatījumos."</string>
     <string name="notification_cb_settings_changed_title" msgid="8404224790323899805">"Jūsu iestatījumi tika mainīti"</string>
     <string name="notification_cb_settings_changed_text" msgid="8722470940705858715">"Bezvadu ārkārtas brīdinājumu iestatījumi tika atiestatīti, jo mainījās SIM karte"</string>
+    <string name="button_translate" msgid="905455737012993000">"Tulkot"</string>
+    <string name="translation_failed_toast" msgid="2716408960127862588">"Tulkojums nav pieejams"</string>
+    <string name="translation_no_internet_message" msgid="4804236926220494548">"Izveidojiet savienojumu ar Wi-Fi vai mobilo tīklu, lai izmantotu tulkojumus."</string>
+    <string name="translate_button_try_again" msgid="4562449661479576772">"Mēģināt vēlreiz"</string>
+    <string name="translation_consent_title" msgid="2844204601896691006">"Vai ieslēgt tulkojumus?"</string>
+    <string name="translation_consent_message" msgid="4117748444806670994">"Tulkojumi ir automātiski un var ietvert kļūdas. Var tikt piemērota maksa par datu pārraidi."</string>
+    <string name="translation_consent_positive_button" msgid="1610706966371761921">"Ieslēgt"</string>
+    <string name="translation_consent_negative_button" msgid="9145526759331800269">"Nē, paldies"</string>
+    <string name="download_language_title" msgid="4970919897003512279">"Nepieciešama lejupielāde"</string>
+    <string name="download_language_message" msgid="417229699977464547">"Lai tulkotu ziņojumus bez interneta savienojuma, iestatījumos būs jālejupielādē papildu valodas pakotne."</string>
+    <string name="download_language_positive_button" msgid="3455605256671856458">"Iestatījumi"</string>
+    <string name="download_language_negative_button" msgid="1441855301756712618">"Vēlāk"</string>
+    <string name="button_map" msgid="5182272283825950016">"Karte"</string>
 </resources>

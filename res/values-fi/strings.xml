@@ -98,7 +98,7 @@
     <string name="enable_operator_defined_test_alerts_summary" msgid="7856514354348843433">"Vastaanota vaaratiedote: operaattori määritetty"</string>
     <string name="enable_alert_vibrate_title" msgid="5421032189422312508">"Värinä"</string>
     <string name="enable_alert_vibrate_summary" msgid="4733669825477146614"></string>
-    <string name="override_dnd_title" msgid="5120805993144214421">"Soita ilmoitusääni täydellä äänenvoimakkuudella"</string>
+    <string name="override_dnd_title" msgid="5120805993144214421">"Hälytys aina täydellä äänenvoimakkuudella"</string>
     <string name="override_dnd_summary" msgid="8760249766972256385">"Ohita Älä häiritse ja vastaavat asetukset. Kun asetus on pois päältä, tärkeimmät voivat silti kuulua täydellä voimakkuudella."</string>
     <string name="enable_area_update_info_alerts_title" msgid="3442042268424617226">"Alueelliset ilmoitukset"</string>
     <string name="enable_area_update_info_alerts_summary" msgid="6437816607144264910">"Näytä päivitystiedot SIM-kortin tilassa."</string>
@@ -175,4 +175,17 @@
     <string name="top_intro_roaming_text" msgid="5250650823028195358">"Kun käytät roamingia tai sinulla ei ole aktiivista SIM-korttia, voit saada ilmoituksia, jotka eivät kuulu näihin asetuksiin"</string>
     <string name="notification_cb_settings_changed_title" msgid="8404224790323899805">"Asetuksia on muutettu"</string>
     <string name="notification_cb_settings_changed_text" msgid="8722470940705858715">"Langattomien hätätiedotteiden asetukset on nollattu, koska SIM-kortti on vaihdettu"</string>
+    <string name="button_translate" msgid="905455737012993000">"Käännä"</string>
+    <string name="translation_failed_toast" msgid="2716408960127862588">"Käännöstä ei saatavilla"</string>
+    <string name="translation_no_internet_message" msgid="4804236926220494548">"Yhdistä Wi-Fi- tai mobiiliverkkoon, niin voit käyttää käännöksiä"</string>
+    <string name="translate_button_try_again" msgid="4562449661479576772">"Yritä uudelleen"</string>
+    <string name="translation_consent_title" msgid="2844204601896691006">"Laitetaanko käännökset päälle?"</string>
+    <string name="translation_consent_message" msgid="4117748444806670994">"Käännökset ovat automaattisia, ja niissä voi olla virheitä. Datamaksut ovat mahdollisia."</string>
+    <string name="translation_consent_positive_button" msgid="1610706966371761921">"Laita päälle"</string>
+    <string name="translation_consent_negative_button" msgid="9145526759331800269">"Ei kiitos"</string>
+    <string name="download_language_title" msgid="4970919897003512279">"Lataus tarvitaan"</string>
+    <string name="download_language_message" msgid="417229699977464547">"Jos haluat kääntää viestejä ilman internetyhteyttä, sinun on ladattava lisäkielipaketti asetuksista"</string>
+    <string name="download_language_positive_button" msgid="3455605256671856458">"Asetukset"</string>
+    <string name="download_language_negative_button" msgid="1441855301756712618">"Ei nyt"</string>
+    <string name="button_map" msgid="5182272283825950016">"Kartta"</string>
 </resources>

@@ -25,8 +25,8 @@
     <!-- no translation found for sms_cb_sender_name_amber (9124939966591107501) -->
     <skip />
     <string name="cell_broadcast_settings_not_available" msgid="3908142962162375221">"Подешавања бежичних обавештења о хитним случајевима нису доступна за овог корисника"</string>
-    <string name="button_dismiss" msgid="1234221657930516287">"Потврди"</string>
-    <string name="no_cell_broadcasts" msgid="7554779730107421769">"Нема претходних обавештења"</string>
+    <string name="button_dismiss" msgid="1234221657930516287">"Важи"</string>
+    <string name="no_cell_broadcasts" msgid="7554779730107421769">"Нема претходних упозорења"</string>
     <string name="menu_preferences" msgid="3596514894131599202">"Подешавања"</string>
     <string name="menu_delete_all" msgid="3940997343921149800">"Избриши емитовања"</string>
     <string name="message_options" msgid="3178489901903589574">"Опције порука"</string>
@@ -62,13 +62,13 @@
     <string name="notification_channel_emergency_alerts_high_priority" msgid="3937475297436439073">"Непотврђена обавештења о хитним случајевима"</string>
     <string name="notification_channel_broadcast_messages_in_voicecall" msgid="3291001780110813190">"Обавештења у хитним случајевима током гласовног позива"</string>
     <string name="notification_channel_settings_updates" msgid="6779759372516475085">"Аутоматске промене подешавања бежичних упозорења о хитним случајевима на основу SIM-а"</string>
-    <string name="enable_alerts_master_toggle_title" msgid="1457904343636699446">"Дозволи обавештења"</string>
+    <string name="enable_alerts_master_toggle_title" msgid="1457904343636699446">"Дозволи упозорења"</string>
     <string name="enable_alerts_master_toggle_summary" msgid="5583168548073938617">"Шаљи ми обавештења о хитним случајевима преко мреже"</string>
     <string name="alert_reminder_interval_title" msgid="3283595202268218149">"Подсетник за обавештења"</string>
     <string name="enable_alert_speech_title" msgid="8052104771053526941">"Изговори поруку обавештења"</string>
     <string name="enable_alert_speech_summary" msgid="2855629032890937297">"Користи претварање текста у говор за изговарање порука бежичних обавештења о хитним случајевима"</string>
     <string name="alert_reminder_dialog_title" msgid="2299010977651377315">"Звук подсетника ће бити нормалне јачине"</string>
-    <string name="emergency_alert_history_title" msgid="8310173569237268431">"Историја хитних обавештења"</string>
+    <string name="emergency_alert_history_title" msgid="8310173569237268431">"Историја хитних упозорења"</string>
     <string name="alert_preferences_title" msgid="6001469026393248468">"Подешавања обавештења"</string>
     <string name="enable_etws_test_alerts_title" msgid="3593533226735441539">"ETWS пробна емитовања"</string>
     <string name="enable_etws_test_alerts_summary" msgid="8746155402612927306">"Пробна емитовања за систем упозорења о земљотресу и цунамију (ETWS)"</string>
@@ -99,7 +99,7 @@
     <string name="enable_alert_vibrate_title" msgid="5421032189422312508">"Вибрација"</string>
     <string name="enable_alert_vibrate_summary" msgid="4733669825477146614"></string>
     <string name="override_dnd_title" msgid="5120805993144214421">"Увек обавештавај пуном јачином звука"</string>
-    <string name="override_dnd_summary" msgid="8760249766972256385">"Игнорише Не узнемиравај и друга подешавања јачине звука. Када је искључено, најважнија обавештења и даље могу да се оглашавају највећом јачином."</string>
+    <string name="override_dnd_summary" msgid="8760249766972256385">"Игнорише Не узнемиравај и друга подешавања јачине звука. Када је искључено, најважнија упозорења и даље могу да се оглашавају највећом јачином."</string>
     <string name="enable_area_update_info_alerts_title" msgid="3442042268424617226">"Емитовања новости за подручје"</string>
     <string name="enable_area_update_info_alerts_summary" msgid="6437816607144264910">"Приказ најновијих информација у статусу SIM картице"</string>
     <string name="cmas_category_heading" msgid="3923503130776640717">"Категорија упозорења:"</string>
@@ -141,7 +141,7 @@
     <string name="cmas_opt_out_dialog_text" msgid="4820577535626084938">"Тренутно примате обавештењења о хитним случајевима преко мобилне мреже. Желите ли да наставите да их примате?"</string>
     <string name="cmas_opt_out_button_yes" msgid="7248930667195432936">"Да"</string>
     <string name="cmas_opt_out_button_no" msgid="3110484064328538553">"He"</string>
-    <string name="cb_list_activity_title" msgid="1433502151877791724">"Историја обавештења о хитним случајевима"</string>
+    <string name="cb_list_activity_title" msgid="1433502151877791724">"Историја хитних упозорења"</string>
     <string name="action_delete" msgid="7435661404543945861">"Избриши"</string>
     <string name="action_detail_info" msgid="8486524382178381810">"Прикажи детаље"</string>
   <string-array name="alert_reminder_interval_entries">
@@ -175,4 +175,17 @@
     <string name="top_intro_roaming_text" msgid="5250650823028195358">"Док сте у ромингу или када немате активан SIM, можете да добијате нека упозорења која нису обухваћена овим подешавањима"</string>
     <string name="notification_cb_settings_changed_title" msgid="8404224790323899805">"Подешавања су промењена"</string>
     <string name="notification_cb_settings_changed_text" msgid="8722470940705858715">"Подешавања мобилних упозорења о хитним случајевима су ресетована јер сте променили SIM"</string>
+    <string name="button_translate" msgid="905455737012993000">"Преведи"</string>
+    <string name="translation_failed_toast" msgid="2716408960127862588">"Превод није доступан"</string>
+    <string name="translation_no_internet_message" msgid="4804236926220494548">"Повежите се на WiFi или мобилну мрежу да бисте користили преводе"</string>
+    <string name="translate_button_try_again" msgid="4562449661479576772">"Пробај поново"</string>
+    <string name="translation_consent_title" msgid="2844204601896691006">"Желите да укључите преводе?"</string>
+    <string name="translation_consent_message" msgid="4117748444806670994">"Преводи су аутоматизовани и могу да садрже грешке. Могу да важе трошкови преноса података"</string>
+    <string name="translation_consent_positive_button" msgid="1610706966371761921">"Укључи"</string>
+    <string name="translation_consent_negative_button" msgid="9145526759331800269">"Не, хвала"</string>
+    <string name="download_language_title" msgid="4970919897003512279">"Потребно је преузимање"</string>
+    <string name="download_language_message" msgid="417229699977464547">"Да бисте преводили поруке без интернет везе, треба да преузмете додатни језички пакет у Подешавањима"</string>
+    <string name="download_language_positive_button" msgid="3455605256671856458">"Подешавања"</string>
+    <string name="download_language_negative_button" msgid="1441855301756712618">"Не сада"</string>
+    <string name="button_map" msgid="5182272283825950016">"Мапа"</string>
 </resources>

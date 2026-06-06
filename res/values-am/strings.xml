@@ -175,4 +175,17 @@
     <string name="top_intro_roaming_text" msgid="5250650823028195358">"በማዛወር ላይ ሲሆኑ ወይም ገቢር ሲም ከሌለዎት በእነዚህ ቅንብሮች ውስጥ ያልተካተቱ አንዳንድ ማንቂያዎችን ሊያገኙ ይችላሉ"</string>
     <string name="notification_cb_settings_changed_title" msgid="8404224790323899805">"ቅንብሮችዎ ተለውጠዋል"</string>
     <string name="notification_cb_settings_changed_text" msgid="8722470940705858715">"ሲምዎ ስለተለወጠ የገመድ-አልባ የአደጋ ጊዜ ማንቂያ ቅንብሮች ዳግም ተጀምረዋል"</string>
+    <string name="button_translate" msgid="905455737012993000">"ተርጉም"</string>
+    <string name="translation_failed_toast" msgid="2716408960127862588">"ትርጉም ማግኘት አይቻልም"</string>
+    <string name="translation_no_internet_message" msgid="4804236926220494548">"ትርጉሞችን ለመጠቀም ከWi-Fi ወይም ከተንቀሳቃሽ ስልክ አውታረ መረብ ጋር ይገናኙ"</string>
+    <string name="translate_button_try_again" msgid="4562449661479576772">"እንደገና ሞክር"</string>
+    <string name="translation_consent_title" msgid="2844204601896691006">"ትርጉሞች ይብሩ?"</string>
+    <string name="translation_consent_message" msgid="4117748444806670994">"ትርጉሞች ራስ-ሰር የተደረጉ ናቸው እና ስሕተቶችን ሊያካትቱ ይችላሉ። የውሂብ ክፍያዎች ሊተገበሩ ይችላሉ"</string>
+    <string name="translation_consent_positive_button" msgid="1610706966371761921">"አብራ"</string>
+    <string name="translation_consent_negative_button" msgid="9145526759331800269">"አይ፣ አመሰግናለሁ"</string>
+    <string name="download_language_title" msgid="4970919897003512279">"ማውረድ ያስፈልጋል"</string>
+    <string name="download_language_message" msgid="417229699977464547">"ያለ የበይነመረብ ግንኙነት መልዕክቶችን ለመተርጎም በቅንብሮች ውስጥ ተጨማሪ የቋንቋ ጥቅል ማውረድ ያስፈልግዎታል"</string>
+    <string name="download_language_positive_button" msgid="3455605256671856458">"ቅንብሮች"</string>
+    <string name="download_language_negative_button" msgid="1441855301756712618">"አሁን አይደለም"</string>
+    <string name="button_map" msgid="5182272283825950016">"ካርታ"</string>
 </resources>

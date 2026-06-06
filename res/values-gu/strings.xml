@@ -26,7 +26,7 @@
     <skip />
     <string name="cell_broadcast_settings_not_available" msgid="3908142962162375221">"આ વપરાશકર્તા માટે વાયરલેસ ઇમર્જન્સી અલર્ટના સેટિંગ ઉપલબ્ધ નથી"</string>
     <string name="button_dismiss" msgid="1234221657930516287">"ઓકે"</string>
-    <string name="no_cell_broadcasts" msgid="7554779730107421769">"કોઈ પાછલી અલર્ટ નથી"</string>
+    <string name="no_cell_broadcasts" msgid="7554779730107421769">"કોઈ પાછલું અલર્ટ નથી"</string>
     <string name="menu_preferences" msgid="3596514894131599202">"સેટિંગ"</string>
     <string name="menu_delete_all" msgid="3940997343921149800">"બ્રોડકાસ્ટ્સ કાઢી નાખો"</string>
     <string name="message_options" msgid="3178489901903589574">"મેસેજના વિકલ્પો"</string>
@@ -63,7 +63,7 @@
     <string name="notification_channel_broadcast_messages_in_voicecall" msgid="3291001780110813190">"વૉઇસ કૉલ દરમ્યાન ઇમર્જન્સી અલર્ટ"</string>
     <string name="notification_channel_settings_updates" msgid="6779759372516475085">"ઑટોમૅટિક WEAના સેટિંગ સિમના આધારે બદલાય છે"</string>
     <string name="enable_alerts_master_toggle_title" msgid="1457904343636699446">"અલર્ટને મંજૂરી આપો"</string>
-    <string name="enable_alerts_master_toggle_summary" msgid="5583168548073938617">"વાયરલેસ ઇમર્જન્સી અલર્ટના નોટિફિકેશન પ્રાપ્ત કરો"</string>
+    <string name="enable_alerts_master_toggle_summary" msgid="5583168548073938617">"વાયરલેસ ઇમર્જન્સી અલર્ટના નોટિફિકેશન મેળવો"</string>
     <string name="alert_reminder_interval_title" msgid="3283595202268218149">"અલર્ટ રિમાઇન્ડર"</string>
     <string name="enable_alert_speech_title" msgid="8052104771053526941">"ચેતવણી મેસેજ બોલો"</string>
     <string name="enable_alert_speech_summary" msgid="2855629032890937297">"વાયરલેસ ઇમર્જન્સી અલર્ટ મેસેજ બોલવા માટે ટેક્સ્ટ ટૂ સ્પીચનો ઉપયોગ કરો"</string>
@@ -89,7 +89,7 @@
     <string name="enable_emergency_alerts_message_title" msgid="661894007489847468">"કટોકટીની ચેતવણીઓ"</string>
     <string name="enable_emergency_alerts_message_summary" msgid="7574617515441602546">"જીવલેણ ઘટનાઓ વિશે ચેતવો"</string>
     <string name="enable_cmas_test_alerts_title" msgid="7194966927004755266">"પરીક્ષણના અલર્ટ"</string>
-    <string name="enable_cmas_test_alerts_summary" msgid="2083089933271720217">"સલામતી અલર્ટ સિસ્ટમમાંથી કૅરિઅરના પરીક્ષણો અને માસિક પરીક્ષણો મેળવો"</string>
+    <string name="enable_cmas_test_alerts_summary" msgid="2083089933271720217">"સલામતી અલર્ટ સિસ્ટમમાંથી મોબાઇલ ઑપરેટરના પરીક્ષણો અને માસિક પરીક્ષણો મેળવો"</string>
     <!-- no translation found for enable_exercise_test_alerts_title (6030780598569873865) -->
     <skip />
     <string name="enable_exercise_test_alerts_summary" msgid="4276766794979567304">"ઇમર્જન્સી માટે અલર્ટ મેળવો: અભ્યાસ/તાલીમ સંબંધિત મેસેજ"</string>
@@ -175,4 +175,17 @@
     <string name="top_intro_roaming_text" msgid="5250650823028195358">"જ્યારે તમે રોમિંગમાં હો અથવા તમારી પાસે કોઈ સક્રિય સિમ કાર્ડ ન હોય, ત્યારે તમને આ સેટિંગમાં સમાવેશ ન થયો હોય તેવા કેટલાક અલર્ટ મળે તેમ બની શકે"</string>
     <string name="notification_cb_settings_changed_title" msgid="8404224790323899805">"તમારા સેટિંગ બદલાઈ ગયા છે"</string>
     <string name="notification_cb_settings_changed_text" msgid="8722470940705858715">"તમારું સિમ કાર્ડ બદલાયું હોવાથી વાયરલેસ ઇમર્જન્સી અલર્ટના સેટિંગ રીસેટ કરવામાં આવ્યા છે"</string>
+    <string name="button_translate" msgid="905455737012993000">"અનુવાદ કરો"</string>
+    <string name="translation_failed_toast" msgid="2716408960127862588">"અનુવાદ અનુપલબ્ધ છે"</string>
+    <string name="translation_no_internet_message" msgid="4804236926220494548">"અનુવાદોનો ઉપયોગ કરવા માટે વાઇ-ફાઇ અથવા મોબાઇલ નેટવર્ક સાથે કનેક્ટ કરો"</string>
+    <string name="translate_button_try_again" msgid="4562449661479576772">"ફરી પ્રયાસ કરો"</string>
+    <string name="translation_consent_title" msgid="2844204601896691006">"અનુવાદો ચાલુ કરીએ?"</string>
+    <string name="translation_consent_message" msgid="4117748444806670994">"અનુવાદો ઑટોમૅટિક રીતે થાય છે અને તેમાં ભૂલો હોઈ શકે છે. ડેટા શુલ્ક લાગુ થઈ શકે છે"</string>
+    <string name="translation_consent_positive_button" msgid="1610706966371761921">"ચાલુ કરો"</string>
+    <string name="translation_consent_negative_button" msgid="9145526759331800269">"ના, આભાર"</string>
+    <string name="download_language_title" msgid="4970919897003512279">"ડાઉનલોડ કરવું જરૂરી છે"</string>
+    <string name="download_language_message" msgid="417229699977464547">"ઇન્ટરનેટ કનેક્શન વિના મેસેજનો અનુવાદ કરવા માટે, તમારે સેટિંગમાં જઈને વધારાનું ભાષા પૅકેજ ડાઉનલોડ કરવું પડશે"</string>
+    <string name="download_language_positive_button" msgid="3455605256671856458">"સેટિંગ"</string>
+    <string name="download_language_negative_button" msgid="1441855301756712618">"હમણાં નહીં"</string>
+    <string name="button_map" msgid="5182272283825950016">"નકશો"</string>
 </resources>

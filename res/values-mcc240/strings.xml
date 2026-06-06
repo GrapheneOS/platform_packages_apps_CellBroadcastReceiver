@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2019 The Android Open Source Project
+
+     Licensed under the Apache License, Version 2.0 (the "License");
+     you may not use this file except in compliance with the License.
+     You may obtain a copy of the License at
+
+          http://www.apache.org/licenses/LICENSE-2.0
+
+     Unless required by applicable law or agreed to in writing, software
+     distributed under the License is distributed on an "AS IS" BASIS,
+     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+     See the License for the specific language governing permissions and
+     limitations under the License.
+-->
+
+<resources xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+  <!-- CMAS dialog title for presidential level alert. [CHAR LIMIT=50] -->
+  <!-- Required Swedish (sv) translation for this message: "Flyglarm" -->
+  <string name="cmas_presidential_level_alert">Air Raid Alert</string>
+  <!-- CMAS dialog title for extreme alert. [CHAR LIMIT=50] -->
+  <!-- Required Swedish (sv) translation for this message: "Viktigt meddelande" -->
+  <string name="cmas_extreme_alert">Important Alert</string>
+  <!-- CMAS dialog title for severe alert. [CHAR LIMIT=50] -->
+  <!-- Required Swedish (sv) translation for this message: "Tyst Viktigt meddelande" -->
+  <string name="cmas_severe_alert">Silent Important Alert</string>
+  <!-- Dialog title for all public safety message broadcasts. [CHAR LIMIT=50] -->
+  <!-- Required Swedish (sv) translation for this message: "Faran över" -->
+  <string name="public_safety_message">All clear</string>
+  <!-- CMAS dialog title for child abduction emergency (Amber Alert). [CHAR LIMIT=50] -->
+  <!-- Required Swedish (sv) translation for this message: "Myndighetsmeddelande" -->
+  <string name="cmas_amber_alert">Important message</string>
+  <!-- CMAS dialog title for required monthly test. [CHAR LIMIT=50] -->
+  <!-- Required Swedish (sv) translation for this message: "Test" -->
+  <string name="cmas_required_monthly_test">Test</string>
+  <!-- CMAS dialog title for CMAS Exercise. [CHAR LIMIT=50] -->
+  <!-- Required Swedish (sv) translation for this message: "Övning" -->
+  <string name="cmas_exercise_alert">Exercise</string>
+
+  <!-- Preference title for enable CMAS extreme threat alerts checkbox. [CHAR LIMIT=50] -->
+  <!-- Required Swedish (sv) translation for this message: "Viktigt meddelande" -->
+  <string name="enable_cmas_extreme_threat_alerts_title">Important Alert</string>
+  <!-- Preference summary for enable CMAS extreme threat alerts checkbox. [CHAR LIMIT=100] -->
+  <!-- Required Swedish (sv) translation for this message: "Viktigt meddelande vid omedelbar fara" -->
+  <string name="enable_cmas_extreme_threat_alerts_summary">Important alerts for immediate threats</string>
+  <!-- Preference title for enable CMAS severe threat alerts checkbox. [CHAR LIMIT=50] -->
+  <!-- Required Swedish (sv) translation for this message: "Tyst Viktigt meddelande" -->
+  <string name="enable_cmas_severe_threat_alerts_title">Silent Important Alert</string>
+  <!-- Preference summary for enable CMAS severe threat alerts checkbox. [CHAR LIMIT=100] -->
+  <!-- Required Swedish (sv) translation for this message: "Viktigt meddelande utan ljudsignal vid omedelbar fara" -->
+  <string name="enable_cmas_severe_threat_alerts_summary">Important alerts for immediate threats with no notification</string>
+  <!-- Preference title for enable public safety messages checkbox. [CHAR LIMIT=100] -->
+  <!-- Required Swedish (sv) translation for this message: "Faran över" -->
+  <string name="enable_public_safety_messages_title">All clear</string>
+  <!-- Preference summary for enable public safety messages checkbox. [CHAR LIMIT=100] -->
+  <!-- Required Swedish (sv) translation for this message: "Meddelande om att faran är över" -->
+  <string name="enable_public_safety_messages_summary">All clear notification</string>
+  <!-- Preference title for enable CMAS amber alerts checkbox. [CHAR LIMIT=50] -->
+  <!-- Required Swedish (sv) translation for this message: "Myndighetsmeddelande" -->
+  <string name="enable_cmas_amber_alerts_title">Important message</string>
+  <!-- Preference summary for enable CMAS amber alerts checkbox. [CHAR LIMIT=100] -->
+  <!-- Required Swedish (sv) translation for this message: "Information från myndigheter där ingen omedelbar fara föreligger" -->
+  <string name="enable_cmas_amber_alerts_summary">Important messages for not immediate threats</string>
+  <!-- Preference title for other test alerts checkbox. [CHAR LIMIT=50] -->
+  <!-- Required Swedish (sv) translation for this message: "Test" -->
+  <string name="enable_cmas_test_alerts_title">Test</string>
+  <!-- Preference summary for other test alerts checkbox. [CHAR LIMIT=125] -->
+  <!-- Required Swedish (sv) translation for this message: "Endast för att ta emot testmeddelanden" -->
+  <string name="enable_cmas_test_alerts_summary">Only for test messages</string>
+  <!-- Preference title for exercise test alerts checkbox. [CHAR LIMIT=50] -->
+  <!-- Required Swedish (sv) translation for this message: "Övning" -->
+  <string name="enable_exercise_test_alerts_title">Exercise</string>
+  <!-- Preference summary for exercise test alerts checkbox. [CHAR LIMIT=125] -->
+  <!-- Required Swedish (sv) translation for this message: "Endast för att ta emot övningsmeddelanden" -->
+  <string name="enable_exercise_test_alerts_summary">Only for exercise messages</string>
+</resources>
