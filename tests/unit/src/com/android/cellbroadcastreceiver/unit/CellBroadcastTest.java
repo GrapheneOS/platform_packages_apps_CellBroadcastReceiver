@@ -106,8 +106,19 @@ public abstract class CellBroadcastTest {
                 org.mockito.Mockito.mock(android.telephony.SubscriptionManager.class);
         doReturn(mSubscriptionManager).when(mContext).getSystemService(
                 Context.TELEPHONY_SUBSCRIPTION_SERVICE);
+        android.telephony.SubscriptionInfo mSubInfo =
+                org.mockito.Mockito.mock(android.telephony.SubscriptionInfo.class);
+        doReturn(mSubInfo).when(mSubscriptionManager).getActiveSubscriptionInfo(anyInt());
         doReturn(mResources).when(mContext).getResources();
         doReturn(new android.content.res.Configuration()).when(mResources).getConfiguration();
+        doReturn(mContext).when(mContext)
+                .createConfigurationContext(org.mockito.ArgumentMatchers.any());
+        try {
+            doReturn(mContext).when(mContext).createPackageContextAsUser(
+                    org.mockito.ArgumentMatchers.anyString(),
+                    org.mockito.ArgumentMatchers.anyInt(),
+                    org.mockito.ArgumentMatchers.any());
+        } catch (android.content.pm.PackageManager.NameNotFoundException e) {}
         android.content.res.XmlResourceParser mockXml =
                 org.mockito.Mockito.mock(android.content.res.XmlResourceParser.class);
         try {

@@ -769,9 +769,11 @@ public class CellBroadcastAlertDialog extends Activity implements
     @Override
     public void onTranslateClick() {
         if (Flags.silenceAlertOnTranslate()
-                && getResources().getBoolean(R.bool.mute_by_physical_button)) {
+                && CellBroadcastSettings.getResourcesForDefaultSubId(this)
+                        .getBoolean(R.bool.mute_by_physical_button)) {
             stopService(new Intent(this, CellBroadcastAlertAudio.class));
         }
+
 
         if (getButtonManager() != null) {
             getButtonManager().showTranslationInProgress(true);
@@ -1106,7 +1108,8 @@ public class CellBroadcastAlertDialog extends Activity implements
     }
 
     private boolean isOnDeviceTranslateConfigurationEnabled() {
-        boolean isTranslateConfigEnabled = getResources().getBoolean(
+        boolean isTranslateConfigEnabled = CellBroadcastSettings.getResourcesForDefaultSubId(this)
+                .getBoolean(
                 R.bool.enable_alert_translation);
         Log.d(TAG, "isOnDeviceTranslateConfigurationEnabled: " + isTranslateConfigEnabled);
         return isTranslateConfigEnabled;
@@ -1149,7 +1152,8 @@ public class CellBroadcastAlertDialog extends Activity implements
         if (message == null) {
             Log.d(TAG, "isLanguageTranslateConfigurationEnabled: message is null, "
                     + "falling back to default resources.");
-            return getResources().getBoolean(R.bool.enable_alert_language_translation);
+            return CellBroadcastSettings.getResourcesForDefaultSubId(this)
+                    .getBoolean(R.bool.enable_alert_language_translation);
         }
 
         int subId = message.getSubscriptionId();
@@ -1218,7 +1222,8 @@ public class CellBroadcastAlertDialog extends Activity implements
      */
     @VisibleForTesting
     public static boolean isMapConfigEnabled(Context context) {
-        boolean isMapConfigEnabled = context.getResources().getBoolean(R.bool.enable_map);
+        boolean isMapConfigEnabled = CellBroadcastSettings.getResourcesForDefaultSubId(context)
+                .getBoolean(R.bool.enable_map);
         Log.d(TAG, "isMapConfigEnabled:" + isMapConfigEnabled);
         return isMapConfigEnabled;
     }
@@ -1241,7 +1246,8 @@ public class CellBroadcastAlertDialog extends Activity implements
     private void setWindowBottom() {
         // some OEMs require that the alert window is moved to the bottom of the screen to avoid
         // blocking other screen content
-        if (getResources().getBoolean(R.bool.alert_dialog_bottom)) {
+        if (CellBroadcastSettings.getResourcesForDefaultSubId(this)
+                .getBoolean(R.bool.alert_dialog_bottom)) {
             Window window = getWindow();
             WindowManager.LayoutParams params = window.getAttributes();
             params.height = WindowManager.LayoutParams.WRAP_CONTENT;
@@ -1455,7 +1461,9 @@ public class CellBroadcastAlertDialog extends Activity implements
         String messageText = message.getMessageBody();
         setTextAndApplyLinks(textView, messageText, message);
 
-        String dismissButtonText = getString(R.string.button_dismiss);
+        String dismissButtonText = CellBroadcastSettings
+                .getResourcesForDefaultSubId(this)
+                .getString(R.string.button_dismiss);
 
         if (mMessageList.size() > 1) {
             dismissButtonText += "  (1/" + mMessageList.size() + ")";

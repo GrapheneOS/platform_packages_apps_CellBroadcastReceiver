@@ -985,9 +985,12 @@ public class CellBroadcastAlertService extends Service {
         if (unreadCount > 1 || res.getBoolean(R.bool.disable_capture_alert_dialog)) {
             // use generic count of unread broadcasts if more than one unread
             if (res.getBoolean(R.bool.show_alert_title)) {
-                builder.setContentTitle(context.getString(R.string.notification_multiple_title));
+                builder.setContentTitle(CellBroadcastSettings
+                        .getResourcesForDefaultSubId(context)
+                        .getString(R.string.notification_multiple_title));
             }
-            builder.setContentText(context.getString(R.string.notification_multiple, unreadCount));
+            builder.setContentText(CellBroadcastSettings.getResourcesForDefaultSubId(context)
+                    .getString(R.string.notification_multiple, unreadCount));
         } else {
             if (res.getBoolean(R.bool.show_alert_title)) {
                 builder.setContentTitle(channelName);
@@ -1048,23 +1051,27 @@ public class CellBroadcastAlertService extends Service {
                 (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
         final NotificationChannel highPriorityEmergency = new NotificationChannel(
                 NOTIFICATION_CHANNEL_HIGH_PRIORITY_EMERGENCY_ALERTS,
-                context.getString(R.string.notification_channel_emergency_alerts_high_priority),
+                CellBroadcastSettings.getResourcesForDefaultSubId(context)
+                        .getString(R.string.notification_channel_emergency_alerts_high_priority),
                 NotificationManager.IMPORTANCE_HIGH);
 
         final NotificationChannel emergency = new NotificationChannel(
                 NOTIFICATION_CHANNEL_EMERGENCY_ALERTS,
-                context.getString(R.string.notification_channel_emergency_alerts),
+                CellBroadcastSettings.getResourcesForDefaultSubId(context)
+                        .getString(R.string.notification_channel_emergency_alerts),
                 NotificationManager.IMPORTANCE_LOW);
 
         final NotificationChannel nonEmergency = new NotificationChannel(
                 NOTIFICATION_CHANNEL_NON_EMERGENCY_ALERTS,
-                context.getString(R.string.notification_channel_broadcast_messages),
+                CellBroadcastSettings.getResourcesForDefaultSubId(context)
+                        .getString(R.string.notification_channel_broadcast_messages),
                 NotificationManager.IMPORTANCE_DEFAULT);
         nonEmergency.enableVibration(true);
 
         final NotificationChannel emergencyAlertInVoiceCall = new NotificationChannel(
             NOTIFICATION_CHANNEL_EMERGENCY_ALERTS_IN_VOICECALL,
-            context.getString(R.string.notification_channel_broadcast_messages_in_voicecall),
+            CellBroadcastSettings.getResourcesForDefaultSubId(context)
+                    .getString(R.string.notification_channel_broadcast_messages_in_voicecall),
             NotificationManager.IMPORTANCE_HIGH);
         emergencyAlertInVoiceCall.enableVibration(true);
 
@@ -1090,7 +1097,8 @@ public class CellBroadcastAlertService extends Service {
 
         final NotificationChannel settingsUpdate = new NotificationChannel(
                 NOTIFICATION_CHANNEL_SETTINGS_UPDATES,
-                context.getString(R.string.notification_channel_settings_updates),
+                CellBroadcastSettings.getResourcesForDefaultSubId(context)
+                        .getString(R.string.notification_channel_settings_updates),
                 NotificationManager.IMPORTANCE_DEFAULT);
         notificationManager.createNotificationChannel(settingsUpdate);
     }
@@ -1279,7 +1287,8 @@ public class CellBroadcastAlertService extends Service {
 
             builder.addAction(new Action.Builder(
                     android.R.drawable.ic_dialog_map,
-                    context.getString(R.string.button_map),
+                    CellBroadcastSettings.getResourcesForDefaultSubId(context)
+                            .getString(R.string.button_map),
                     pi).build());
 
             Log.d(TAG, "Map action successfully added to notification builder.");

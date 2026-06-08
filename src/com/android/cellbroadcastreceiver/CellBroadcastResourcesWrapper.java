@@ -25,6 +25,11 @@ import android.util.Log;
 import android.util.TypedValue;
 import com.android.cellbroadcastreceiver.flags.Flags;
 import java.util.List;
+import java.io.InputStream;
+import android.content.res.ColorStateList;
+import android.annotation.Nullable;
+import android.content.res.AssetFileDescriptor;
+import android.content.res.XmlResourceParser;
 
 /**
  * A wrapper for {@link Resources} that intercepts resource calls to provide
@@ -283,5 +288,137 @@ public class CellBroadcastResourcesWrapper extends Resources {
     @Override
     public Configuration getConfiguration() {
         return mBaseResources.getConfiguration();
+    }
+
+    // -------------------------------------------------------------
+    // Proxy methods for Resources to bypass fallback system assets.
+    // -------------------------------------------------------------
+
+    @NonNull
+    @Override
+    public int[] getIntArray(int id) throws NotFoundException {
+        return mBaseResources.getIntArray(id);
+    }
+
+    @Override
+    public int getColor(int id, @Nullable Theme theme) throws NotFoundException {
+        return mBaseResources.getColor(id, theme);
+    }
+
+    @NonNull
+    @Override
+    public ColorStateList getColorStateList(int id, @Nullable Theme theme)
+            throws NotFoundException {
+        return mBaseResources.getColorStateList(id, theme);
+    }
+
+    @Override
+    public float getDimension(int id) throws NotFoundException {
+        return mBaseResources.getDimension(id);
+    }
+
+    @Override
+    public int getDimensionPixelOffset(int id) throws NotFoundException {
+        return mBaseResources.getDimensionPixelOffset(id);
+    }
+
+    @Override
+    public int getDimensionPixelSize(int id) throws NotFoundException {
+        return mBaseResources.getDimensionPixelSize(id);
+    }
+
+    @Override
+    public float getFraction(int id, int base, int pbase) {
+        return mBaseResources.getFraction(id, base, pbase);
+    }
+
+    @NonNull
+    @Override
+    public InputStream openRawResource(int id, @Nullable TypedValue value)
+            throws NotFoundException {
+        return mBaseResources.openRawResource(id, value);
+    }
+
+    @Override
+    public void getValue(int id, TypedValue outValue, boolean resolveRefs)
+            throws NotFoundException {
+        mBaseResources.getValue(id, outValue, resolveRefs);
+    }
+
+    @Override
+    public AssetFileDescriptor openRawResourceFd(int id) throws NotFoundException {
+        return mBaseResources.openRawResourceFd(id);
+    }
+
+    @NonNull
+    @Override
+    public String getString(int id, Object... formatArgs) throws NotFoundException {
+        return mBaseResources.getString(id, formatArgs);
+    }
+
+    @NonNull
+    @Override
+    public String getQuantityString(int id, int quantity, Object... formatArgs)
+            throws NotFoundException {
+        return mBaseResources.getQuantityString(id, quantity, formatArgs);
+    }
+
+    @NonNull
+    @Override
+    public String getQuantityString(int id, int quantity) throws NotFoundException {
+        return mBaseResources.getQuantityString(id, quantity);
+    }
+
+    @NonNull
+    @Override
+    public CharSequence getQuantityText(int id, int quantity) throws NotFoundException {
+        return mBaseResources.getQuantityText(id, quantity);
+    }
+
+    @NonNull
+    @Override
+    public XmlResourceParser getLayout(int id) throws NotFoundException {
+        return mBaseResources.getLayout(id);
+    }
+
+    @NonNull
+    @Override
+    public XmlResourceParser getAnimation(int id) throws NotFoundException {
+        return mBaseResources.getAnimation(id);
+    }
+
+    @NonNull
+    @Override
+    public XmlResourceParser getXml(int id) throws NotFoundException {
+        return mBaseResources.getXml(id);
+    }
+
+    @Override
+    public int getIdentifier(String name, String defType, String defPackage) {
+        return mBaseResources.getIdentifier(name, defType, defPackage);
+    }
+
+    @NonNull
+    @Override
+    public String getResourceName(int id) throws NotFoundException {
+        return mBaseResources.getResourceName(id);
+    }
+
+    @NonNull
+    @Override
+    public String getResourcePackageName(int id) throws NotFoundException {
+        return mBaseResources.getResourcePackageName(id);
+    }
+
+    @NonNull
+    @Override
+    public String getResourceTypeName(int id) throws NotFoundException {
+        return mBaseResources.getResourceTypeName(id);
+    }
+
+    @NonNull
+    @Override
+    public String getResourceEntryName(int id) throws NotFoundException {
+        return mBaseResources.getResourceEntryName(id);
     }
 }

@@ -166,8 +166,10 @@ public class CellBroadcastConfigService extends IntentService {
                 Notification.Builder builder = new Notification.Builder(c,
                         CellBroadcastAlertService.NOTIFICATION_CHANNEL_SETTINGS_UPDATES)
                         .setCategory(Notification.CATEGORY_SYSTEM)
-                        .setContentTitle(c.getString(R.string.notification_cb_settings_changed_title))
-                        .setContentText(c.getString(R.string.notification_cb_settings_changed_text))
+                        .setContentTitle(CellBroadcastSettings.getResourcesForDefaultSubId(c)
+                                .getString(R.string.notification_cb_settings_changed_title))
+                        .setContentText(CellBroadcastSettings.getResourcesForDefaultSubId(c)
+                                .getString(R.string.notification_cb_settings_changed_text))
                         .setSmallIcon(R.drawable.ic_settings_gear_outline_24dp)
                         .setContentIntent(pi)
                         .setAutoCancel(true);

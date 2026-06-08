@@ -32,9 +32,12 @@ import android.os.Handler;
 import android.os.UserHandle;
 import android.test.ActivityUnitTestCase;
 import android.util.Log;
+import android.util.LruCache;
 import android.view.Display;
+import android.telephony.SubscriptionManager;
 
 import java.util.HashMap;
+import java.lang.reflect.Field;
 import java.util.Locale;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -60,6 +63,13 @@ public class CellBroadcastActivityTestCase<T extends Activity> extends ActivityU
     @Override
     protected void tearDown() throws Exception {
         super.tearDown();
+        try {
+            Field field = SubscriptionManager.class.getDeclaredField("sResourcesCache");
+            field.setAccessible(true);
+            ((LruCache<?, ?>) field.get(null)).evictAll();
+        } catch (Exception e) {
+            Log.w("CellBroadcastTest", "Failed to clear SubscriptionManager sResourcesCache", e);
+        }
     }
 
     protected T startActivity() throws Throwable {
@@ -138,7 +148,7 @@ public class CellBroadcastActivityTestCase<T extends Activity> extends ActivityU
         public TestContext(Context base) {
             super(base);
             mResources = spy(super.getResources());
-            Configuration configuration = new Configuration();
+            Configuration configuration = new Configuration(base.getResources().getConfiguration());
             configuration.setLocale(Locale.ROOT);
             doReturn(configuration).when(mResources).getConfiguration();
         }

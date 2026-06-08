@@ -1371,6 +1371,7 @@ public class CellBroadcastAlertDialogTest extends
 
         getInstrumentation().runOnMainSync(
                 () -> activity.onLanguageDetectionCompleted(Optional.of(detectedULocale)));
+        getInstrumentation().waitForIdleSync();
 
         verify(mMockCBTranslateManager, atLeastOnce()).initializeTranslator(eq(detectedULocale),
                 any());

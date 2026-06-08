@@ -62,7 +62,12 @@ public class CellBroadcastResourcesTest {
     @Before
     public void setUp() throws Exception {
         MockitoAnnotations.initMocks(this);
+        mockSubscriptionManager(mContext);
         doReturn(mResources).when(mContext).getResources();
+        android.content.res.Configuration config = new android.content.res.Configuration();
+        doReturn(config).when(mResources).getConfiguration();
+        doReturn(mContext).when(mContext).createConfigurationContext(any());
+        doReturn(mContext).when(mContext).createPackageContextAsUser(anyString(), anyInt(), any());
         String stringResultToReturn = "";
         doReturn(stringResultToReturn).when(mResources).getString(anyInt());
         CellBroadcastChannelManager.clearAllCellBroadcastChannelRanges();
@@ -110,8 +115,8 @@ public class CellBroadcastResourcesTest {
 
     @Test
     public void testGetDialogTitleResource() throws Exception {
-        mockSubscriptionManager();
         Context mockContext2 = mock(Context.class);
+        mockSubscriptionManager(mockContext2);
         doReturn(mResources).when(mockContext2).getResources();
         Configuration config = new Configuration();
         doReturn(config).when(mResources).getConfiguration();
@@ -204,7 +209,7 @@ public class CellBroadcastResourcesTest {
 
     @Test
     public void testGetSmsSenderAddressResource() throws Exception {
-        mockSubscriptionManager();
+        mockSubscriptionManager(null);
         mockTelephonyManager();
         setFakeSharedPreferences();
         doReturn(new Configuration()).when(mResources).getConfiguration();
@@ -251,18 +256,25 @@ public class CellBroadcastResourcesTest {
 
     @Test
     public void testGetDialogPictogramResource() throws Exception {
-        final int[] expectedResources = {R.drawable.pict_icon_earthquake,
-                R.drawable.pict_icon_earthquake, R.drawable.pict_icon_tsunami};
+        final String[] expectedResourceNames = {"pict_icon_earthquake",
+                "pict_icon_earthquake", "pict_icon_tsunami"};
         final int[] warningType = {SmsCbEtwsInfo.ETWS_WARNING_TYPE_EARTHQUAKE,
                 SmsCbEtwsInfo.ETWS_WARNING_TYPE_EARTHQUAKE_AND_TSUNAMI,
                 SmsCbEtwsInfo.ETWS_WARNING_TYPE_TSUNAMI};
+
+        Context targetContext =
+            androidx.test.platform.app.InstrumentationRegistry.
+                getInstrumentation().
+                getTargetContext();
 
         // when SmsCbEtwsInfo exist, check the drawable res id that matches the warningType
         for (int i = 0; i < warningType.length; i++) {
             SmsCbMessage message = new SmsCbMessage(0, 0, 0, null, 0, "", "", 0,
                     new SmsCbEtwsInfo(warningType[i], false, false, false, null),
                     null, 0, SubscriptionManager.DEFAULT_SUBSCRIPTION_ID);
-            assertEquals(expectedResources[i], getDialogPictogramResource(mContext, message));
+            int actualId = getDialogPictogramResource(mContext, message);
+            String actualName = targetContext.getResources().getResourceEntryName(actualId);
+            assertEquals(expectedResourceNames[i], actualName);
         }
 
         mockTelephonyManager();
@@ -273,14 +285,21 @@ public class CellBroadcastResourcesTest {
                         "0xAC00:type=other, emergency=true",
                         "0xA802:type=test, emergency=false"});
         // received an additional channel message, check the drawable res id matching alertType
-        final int[] expectedResources2 = {R.drawable.pict_icon_earthquake,
-                R.drawable.pict_icon_tsunami, -1, -1};
+        final String[] expectedResourceNames2 = {"pict_icon_earthquake",
+                "pict_icon_tsunami", null, null};
         final int[] serviceCategory = {0xA800, 0xAFEE, 0xAC00, 0xA802};
         for (int i = 0; i < serviceCategory.length; i++) {
             SmsCbMessage message = new SmsCbMessage(0, 0, 0, null,
                     serviceCategory[i], "", "", 0, null,
                     null, 0, SubscriptionManager.DEFAULT_SUBSCRIPTION_ID);
-            assertEquals(expectedResources2[i], getDialogPictogramResource(mContext, message));
+            int actualId = getDialogPictogramResource(mContext, message);
+            if (expectedResourceNames2[i] == null) {
+                assertEquals(-1, actualId);
+            } else {
+                String actualName =
+                    targetContext.getResources().getResourceEntryName(actualId);
+                assertEquals(expectedResourceNames2[i], actualName);
+            }
         }
     }
 
@@ -294,10 +313,16 @@ public class CellBroadcastResourcesTest {
                 .getBoolean(R.bool.override_alert_title_language_to_match_message_locale);
 
         Context mockContext2 = mock(Context.class);
+        mockSubscriptionManager(mockContext2);
         doReturn(mResources).when(mockContext2).getResources();
+        // Configuration config = new Configuration(); is redundant now because it's stubbed in
+        // setUp, but let's keep it if taking it out is annoying
         Configuration config = new Configuration();
         doReturn(config).when(mResources).getConfiguration();
         doReturn(mockContext2).when(mContext).createConfigurationContext(any());
+        doReturn(mockContext2).when(mockContext2).createConfigurationContext(any());
+        doReturn(mockContext2).when(mockContext2).createPackageContextAsUser(
+                anyString(), anyInt(), any());
 
         String strResult = CellBroadcastResources.overrideTranslation(mContext,
                 R.string.cmas_presidential_level_alert, mResources, "en");
@@ -403,10 +428,21 @@ public class CellBroadcastResourcesTest {
         doReturn(mFakeSharedPreferences).when(mContext).getSharedPreferences(anyString(), anyInt());
     }
 
-    private void mockSubscriptionManager() {
+    private void mockSubscriptionManager(Context mockContext2) {
         SubscriptionManager mockSubManager = mock(SubscriptionManager.class);
+        doReturn(Context.TELEPHONY_SUBSCRIPTION_SERVICE).when(mContext).getSystemServiceName(
+                SubscriptionManager.class);
         doReturn(mockSubManager).when(mContext).getSystemService(
                 eq(Context.TELEPHONY_SUBSCRIPTION_SERVICE));
+
+        if (mockContext2 != null) {
+            doReturn(Context.TELEPHONY_SUBSCRIPTION_SERVICE).when(mockContext2)
+                    .getSystemServiceName(
+                    SubscriptionManager.class);
+            doReturn(mockSubManager).when(mockContext2).getSystemService(
+                    eq(Context.TELEPHONY_SUBSCRIPTION_SERVICE));
+        }
+
         SubscriptionInfo mockSubInfo = mock(SubscriptionInfo.class);
         doReturn(mockSubInfo).when(mockSubManager).getActiveSubscriptionInfo(anyInt());
     }

@@ -55,11 +55,14 @@ import androidx.test.InstrumentationRegistry;
 import androidx.test.filters.FlakyTest;
 import androidx.test.uiautomator.UiDevice;
 
+import android.telephony.TelephonyManager;
 import com.android.cellbroadcastreceiver.CellBroadcastChannelManager;
 import com.android.cellbroadcastreceiver.CellBroadcastConfigService;
 import com.android.cellbroadcastreceiver.CellBroadcastReceiver;
 import com.android.cellbroadcastreceiver.CellBroadcastRestrictedModeHelper;
 import com.android.cellbroadcastreceiver.CellBroadcastSettings;
+import com.android.cellbroadcastreceiver.DynamicConfigCache;
+import com.android.cellbroadcastreceiver.flags.Flags;
 import com.android.cellbroadcastreceiver.R;
 import com.android.cellbroadcastreceiver.flags.Flags;
 import com.android.internal.telephony.CellBroadcastUtils;
@@ -110,6 +113,7 @@ public class CellBroadcastSettingsTest extends
     private Object mMockFeatureFlags;
     private Object mBackupFeatureFlags;
     private boolean mFlagValueForWearRestrictedMode = false;
+    private boolean mFlagValueForDynamicConfigUpdate = false;
 
     FakeSharedPreferences mFakeSharedPreferences = new FakeSharedPreferences();
 
@@ -135,6 +139,7 @@ public class CellBroadcastSettingsTest extends
         mTestActivityManagerProxy = mock(CellBroadcastReceiver.ActivityManagerProxy.class);
         CellBroadcastReceiver.sActivityManagerProxy = mTestActivityManagerProxy;
         CellBroadcastRestrictedModeHelper.sSettingsHelper = mMockSettingsHelper;
+        mContext.injectSharedPreferences(mFakeSharedPreferences);
         mBackupFeatureFlags = getFeatureFlags();
         try {
             setupMockFlags();
@@ -166,6 +171,9 @@ public class CellBroadcastSettingsTest extends
                 (proxy, method, args) -> {
                     if (method.getName().equals("enableWearRestrictedModeAlertsDefaults")) {
                         return mFlagValueForWearRestrictedMode;
+                    }
+                    if (method.getName().equals("enableDynamicConfigUpdate")) {
+                        return mFlagValueForDynamicConfigUpdate;
                     }
                     return false;
                 });
@@ -259,6 +267,219 @@ public class CellBroadcastSettingsTest extends
         assertTrue("enable_alert_vibrate was not reset to the default (true)",
                 PreferenceManager.getDefaultSharedPreferences(mContext)
                         .getBoolean(CellBroadcastSettings.KEY_ENABLE_ALERT_VIBRATE, false));
+    }
+
+    @Test
+    public void testResetAllPreferences_withDynamicOverrides() throws Throwable {
+        enableFeatureFlagsManually();
+        try {
+            Looper.prepare();
+            mContext.injectSharedPreferences(mFakeSharedPreferences);
+
+            TelephonyManager mockTm = mock(TelephonyManager.class);
+            TelephonyManager mockTmSub = mock(TelephonyManager.class);
+            injectSystemService(TelephonyManager.class, mockTm);
+            doReturn(mockTmSub).when(mockTm).createForSubscriptionId(anyInt());
+            doReturn("310260").when(mockTmSub).getSimOperator();
+
+            SubscriptionManager mockSm = mock(SubscriptionManager.class);
+            injectSystemService(SubscriptionManager.class, mockSm);
+            android.telephony.SubscriptionInfo mockSmInfo =
+                    mock(android.telephony.SubscriptionInfo.class);
+            doReturn(mockSmInfo).when(mockSm).getActiveSubscriptionInfo(anyInt());
+            doReturn(310).when(mockSmInfo).getMcc();
+            doReturn(260).when(mockSmInfo).getMnc();
+
+            // Populate cache
+            mContext.getResources().getConfiguration().mcc = 310;
+            mContext.getResources().getConfiguration().mnc = 260;
+            DynamicConfigCache cache = DynamicConfigCache.getInstance();
+            cache.clear();
+            com.android.cellbroadcastreceiver.CellBroadcastDynamicConfigProto
+                    .RegionalConfig config = com.android.cellbroadcastreceiver
+                    .CellBroadcastDynamicConfigProto.RegionalConfig.newBuilder()
+                    .setMcc("310")
+                    .putBoolConfigs("extreme_threat_alerts_enabled_default", false)
+                    .putBoolConfigs("amber_alerts_enabled_default", true)
+                    .putBoolConfigs("master_toggle_enabled_default", false)
+                    .putBoolConfigs("enable_alert_speech_default", false)
+                    .putBoolConfigs("area_update_info_alerts_enabled_default", true)
+                    .putBoolConfigs("test_exercise_alerts_enabled_default", true)
+                    .putBoolConfigs("test_operator_defined_alerts_enabled_default", true)
+                    .putBoolConfigs("public_safety_messages_full_screen_enabled_default", false)
+                    .putBoolConfigs("override_dnd_default", true)
+                    .putBoolConfigs("severe_threat_alerts_enabled_default", false)
+                    .putBoolConfigs("public_safety_messages_enabled_default", false)
+                    .putBoolConfigs("emergency_alerts_enabled_default", false)
+                    .putBoolConfigs("test_alerts_enabled_default", true)
+                    .putBoolConfigs("state_local_test_alerts_enabled_default", true)
+                    .putStringConfigs("alert_reminder_interval_in_min_default", "15")
+                    .build();
+            com.android.cellbroadcastreceiver.CellBroadcastDynamicConfigProto
+                    .DynamicConfigSnapshot snapshot = com.android.cellbroadcastreceiver
+                    .CellBroadcastDynamicConfigProto.DynamicConfigSnapshot.newBuilder()
+                    .addRegionalConfigs(config)
+                    .build();
+            cache.updateFromSnapshot(snapshot);
+
+            // Set some non-default preferences
+            PreferenceManager.getDefaultSharedPreferences(mContext).edit()
+                    .putBoolean(
+                            CellBroadcastSettings.KEY_ENABLE_CMAS_EXTREME_THREAT_ALERTS,
+                            true)
+                    .putBoolean(
+                            CellBroadcastSettings.KEY_ENABLE_CMAS_AMBER_ALERTS,
+                            false)
+                    .putBoolean(
+                            CellBroadcastSettings.KEY_ENABLE_ALERTS_MASTER_TOGGLE,
+                            true)
+                    .putBoolean(
+                            CellBroadcastSettings.KEY_ENABLE_ALERT_SPEECH,
+                            true)
+                    .putBoolean(
+                            CellBroadcastSettings.KEY_ENABLE_AREA_UPDATE_INFO_ALERTS,
+                            false)
+                    .putBoolean(
+                            CellBroadcastSettings.KEY_ENABLE_EXERCISE_ALERTS,
+                            false)
+                    .putBoolean(
+                            CellBroadcastSettings.KEY_OPERATOR_DEFINED_ALERTS,
+                            false)
+                    .putBoolean(
+                            CellBroadcastSettings.KEY_ENABLE_PUBLIC_SAFETY_MESSAGES_FULL_SCREEN,
+                            true)
+                    .putBoolean(
+                            CellBroadcastSettings.KEY_OVERRIDE_DND,
+                            false)
+                    .putBoolean(
+                            CellBroadcastSettings.KEY_RECEIVE_CMAS_IN_SECOND_LANGUAGE,
+                            false)
+                    .putBoolean(
+                            CellBroadcastSettings.KEY_ENABLE_ALERT_VIBRATE,
+                            true)
+                    .putBoolean(
+                            CellBroadcastSettings.KEY_ENABLE_CMAS_SEVERE_THREAT_ALERTS,
+                            true)
+                    .putBoolean(
+                            CellBroadcastSettings.KEY_ENABLE_PUBLIC_SAFETY_MESSAGES,
+                            true)
+                    .putBoolean(
+                            CellBroadcastSettings.KEY_ENABLE_EMERGENCY_ALERTS,
+                            true)
+                    .putBoolean(
+                            CellBroadcastSettings.KEY_ENABLE_TEST_ALERTS,
+                            false)
+                    .putBoolean(
+                            CellBroadcastSettings.KEY_ENABLE_STATE_LOCAL_TEST_ALERTS,
+                            false)
+                    .putString(
+                            CellBroadcastSettings.KEY_ALERT_REMINDER_INTERVAL,
+                            "0")
+                    .apply();
+
+            CellBroadcastSettings.resetAllPreferences(mContext);
+
+            assertFalse(
+                    "extreme_threat_alerts_enabled_default was not reset to dynamic override "
+                            + "(false)",
+                    PreferenceManager.getDefaultSharedPreferences(mContext)
+                            .getBoolean(CellBroadcastSettings
+                                    .KEY_ENABLE_CMAS_EXTREME_THREAT_ALERTS, true));
+
+            assertTrue(
+                    "amber_alerts_enabled_default was not reset to dynamic override (true)",
+                    PreferenceManager.getDefaultSharedPreferences(mContext)
+                            .getBoolean(CellBroadcastSettings
+                                    .KEY_ENABLE_CMAS_AMBER_ALERTS, false));
+
+            assertFalse(
+                    "master_toggle_enabled_default was not reset to dynamic override (false)",
+                    PreferenceManager.getDefaultSharedPreferences(mContext)
+                            .getBoolean(CellBroadcastSettings
+                                    .KEY_ENABLE_ALERTS_MASTER_TOGGLE, true));
+
+            assertFalse(
+                    "enable_alert_speech_default was not reset to dynamic override (false)",
+                    PreferenceManager.getDefaultSharedPreferences(mContext)
+                            .getBoolean(CellBroadcastSettings
+                                    .KEY_ENABLE_ALERT_SPEECH, true));
+
+            assertTrue(
+                    "area_update_info_alerts_enabled_default was not reset to dynamic override"
+                        + "(true)",
+                    PreferenceManager.getDefaultSharedPreferences(mContext)
+                            .getBoolean(CellBroadcastSettings
+                                    .KEY_ENABLE_AREA_UPDATE_INFO_ALERTS, false));
+
+            assertTrue(
+                    "test_exercise_alerts_enabled_default was not reset to dynamic override (true)",
+                    PreferenceManager.getDefaultSharedPreferences(mContext)
+                            .getBoolean(CellBroadcastSettings
+                                    .KEY_ENABLE_EXERCISE_ALERTS, false));
+
+            assertTrue(
+                    "test_operator_defined_alerts_enabled_default was not reset to dynamic override"
+                        + "(true)",
+                    PreferenceManager.getDefaultSharedPreferences(mContext)
+                            .getBoolean(CellBroadcastSettings
+                                    .KEY_OPERATOR_DEFINED_ALERTS, false));
+
+            assertFalse(
+                    "public_safety_messages_full_screen_enabled_default was not reset to dynamic"
+                        + "override (false)",
+                    PreferenceManager.getDefaultSharedPreferences(mContext)
+                            .getBoolean(CellBroadcastSettings
+                                    .KEY_ENABLE_PUBLIC_SAFETY_MESSAGES_FULL_SCREEN, true));
+
+            assertTrue(
+                    "override_dnd_default was not reset to dynamic override (true)",
+                    PreferenceManager.getDefaultSharedPreferences(mContext)
+                            .getBoolean(CellBroadcastSettings
+                                    .KEY_OVERRIDE_DND, false));
+
+            assertFalse(
+                    "severe_threat_alerts_enabled_default was not reset to dynamic override"
+                        + "(false)",
+                    PreferenceManager.getDefaultSharedPreferences(mContext)
+                            .getBoolean(CellBroadcastSettings
+                                    .KEY_ENABLE_CMAS_SEVERE_THREAT_ALERTS, true));
+
+            assertFalse(
+                    "public_safety_messages_enabled_default was not reset to dynamic override"
+                        + "(false)",
+                    PreferenceManager.getDefaultSharedPreferences(mContext)
+                            .getBoolean(CellBroadcastSettings
+                                    .KEY_ENABLE_PUBLIC_SAFETY_MESSAGES, true));
+
+            assertFalse(
+                    "emergency_alerts_enabled_default was not reset to dynamic override (false)",
+                    PreferenceManager.getDefaultSharedPreferences(mContext)
+                            .getBoolean(CellBroadcastSettings
+                                    .KEY_ENABLE_EMERGENCY_ALERTS, true));
+
+            assertTrue(
+                    "test_alerts_enabled_default was not reset to dynamic override (true)",
+                    PreferenceManager.getDefaultSharedPreferences(mContext)
+                            .getBoolean(CellBroadcastSettings
+                                    .KEY_ENABLE_TEST_ALERTS, false));
+
+            assertTrue(
+                    "state_local_test_alerts_enabled_default was not reset to dynamic override"
+                        + "(true)",
+                    PreferenceManager.getDefaultSharedPreferences(mContext)
+                            .getBoolean(CellBroadcastSettings
+                                    .KEY_ENABLE_STATE_LOCAL_TEST_ALERTS, false));
+
+            assertEquals(
+                    "alert_reminder_interval_in_min_default was not reset to dynamic override "
+                            + "(15)",
+                    "15",
+                    PreferenceManager.getDefaultSharedPreferences(mContext)
+                            .getString(CellBroadcastSettings.KEY_ALERT_REMINDER_INTERVAL, "0"));
+            cache.clear();
+        } finally {
+            restoreFeatureFlagsManually();
+        }
     }
 
     @Test
@@ -896,5 +1117,119 @@ public class CellBroadcastSettingsTest extends
             waitForMs(100);
         }
         return checkBox;
+    }
+
+    private Object mOriginalFeatureFlags;
+
+    private void enableFeatureFlagsManually() throws Exception {
+        Class<?> flagsClass = com.android.cellbroadcastreceiver.flags.Flags.class;
+        Field featureFlagsField = flagsClass.getDeclaredField("FEATURE_FLAGS");
+        featureFlagsField.setAccessible(true);
+        mOriginalFeatureFlags = featureFlagsField.get(null);
+
+        String packageName = flagsClass.getPackage().getName();
+        Class<?> fakeImplClass = Class.forName(
+                packageName + ".FakeFeatureFlagsImpl");
+        Class<?> interfaceClass = Class.forName(
+                packageName + ".FeatureFlags");
+
+        Object fakeFeatureFlags = fakeImplClass.getConstructor(interfaceClass)
+                .newInstance(mOriginalFeatureFlags);
+
+        fakeImplClass.getMethod("setFlag", String.class, boolean.class)
+                .invoke(fakeFeatureFlags,
+                        Flags.FLAG_ENABLE_DYNAMIC_CONFIG_UPDATE, true);
+
+        featureFlagsField.set(null, fakeFeatureFlags);
+    }
+
+    private void restoreFeatureFlagsManually() throws Exception {
+        if (mOriginalFeatureFlags != null) {
+            Class<?> flagsClass = com.android.cellbroadcastreceiver.flags.Flags.class;
+            Field featureFlagsField = flagsClass.getDeclaredField("FEATURE_FLAGS");
+            featureFlagsField.setAccessible(true);
+            featureFlagsField.set(null, mOriginalFeatureFlags);
+            mOriginalFeatureFlags = null;
+        }
+    }
+
+    @Test
+    public void testApplyDynamicConfigOverrides_flagEnabled() {
+        mFlagValueForDynamicConfigUpdate = true;
+
+        doReturn(1234).when(mContext.getResources())
+                .getIdentifier("amber_alerts_enabled_default", "bool", mContext.getPackageName());
+        doReturn("amber_alerts_enabled_default").when(mContext.getResources())
+                .getResourceEntryName(1234);
+        doReturn(false).when(mContext.getResources()).getBoolean(1234);
+
+        CellBroadcastSettings.resetAllPreferences(mContext);
+
+        assertFalse("Dynamic override should be applied when flag is enabled",
+                PreferenceManager.getDefaultSharedPreferences(mContext)
+                        .getBoolean(CellBroadcastSettings.KEY_ENABLE_CMAS_AMBER_ALERTS, true));
+    }
+
+    @Test
+    public void testApplyDynamicConfigOverrides_flagDisabled() {
+        mFlagValueForDynamicConfigUpdate = false;
+
+        doReturn(1234).when(mContext.getResources())
+                .getIdentifier("amber_alerts_enabled_default", "bool", mContext.getPackageName());
+        doReturn("amber_alerts_enabled_default").when(mContext.getResources())
+                .getResourceEntryName(1234);
+        doReturn(false).when(mContext.getResources()).getBoolean(1234);
+
+        CellBroadcastSettings.resetAllPreferences(mContext);
+
+        assertTrue("Dynamic override should NOT be applied when flag is disabled",
+                PreferenceManager.getDefaultSharedPreferences(mContext)
+                        .getBoolean(CellBroadcastSettings.KEY_ENABLE_CMAS_AMBER_ALERTS, true));
+    }
+
+    @Test
+    public void testApplyDynamicConfigOverrides_stringMapping_flagEnabled() throws Exception {
+        mFlagValueForDynamicConfigUpdate = true;
+
+        doReturn(5678).when(mContext.getResources()).getIdentifier(
+                "alert_reminder_interval_in_min_default", "string", mContext.getPackageName());
+        doReturn("alert_reminder_interval_in_min_default").when(mContext.getResources())
+                .getResourceEntryName(5678);
+        doReturn("15").when(mContext.getResources()).getString(5678);
+
+        CellBroadcastSettings.resetAllPreferences(mContext);
+
+        assertEquals("15", PreferenceManager.getDefaultSharedPreferences(mContext).getString(
+                CellBroadcastSettings.KEY_ALERT_REMINDER_INTERVAL, "0"));
+    }
+
+    @Test
+    public void testApplyDynamicConfigOverrides_stringMapping_flagDisabled() throws Exception {
+        mFlagValueForDynamicConfigUpdate = false;
+
+        doReturn(5678).when(mContext.getResources()).getIdentifier(
+                "alert_reminder_interval_in_min_default", "string", mContext.getPackageName());
+        doReturn("alert_reminder_interval_in_min_default").when(mContext.getResources())
+                .getResourceEntryName(5678);
+        doReturn("15").when(mContext.getResources()).getString(5678);
+
+        CellBroadcastSettings.resetAllPreferences(mContext);
+
+        String currentValue = PreferenceManager.getDefaultSharedPreferences(mContext).getString(
+                CellBroadcastSettings.KEY_ALERT_REMINDER_INTERVAL, "");
+        assertFalse("Dynamic override should NOT be applied when flag is disabled",
+                "15".equals(currentValue));
+    }
+
+    @Test
+    public void testApplyDynamicConfigOverrides_invalidId() throws Exception {
+        mFlagValueForDynamicConfigUpdate = true;
+
+        // Returns 0 implicitly via Mockito when getIdentifier is not mocked
+        CellBroadcastSettings.resetAllPreferences(mContext);
+
+        assertTrue("Dynamic override should NOT be applied for invalid resource IDs",
+                PreferenceManager.getDefaultSharedPreferences(mContext).getBoolean(
+                        CellBroadcastSettings.KEY_ENABLE_CMAS_AMBER_ALERTS, false));
     }
 }

@@ -320,4 +320,5 @@ public class CellBroadcastResourcesWrapperTest {
         // Verify it falls back to cache since OEM check failed gracefully
         assertTrue(mWrapper.getBoolean(resId));
     }
+
 }
