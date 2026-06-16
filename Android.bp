@@ -21,7 +21,6 @@ android_library {
     srcs: [
         "src/**/*.java",
         ":cellbroadcast-constants-shared-srcs",
-        ":statslog-cellbroadcast-module-java-gen",
     ],
     libs: [
         "framework-annotations-lib",
@@ -44,6 +43,7 @@ android_library {
         "cellbroadcast-java-proto-lite",
         "cellbroadcastreceiver_flags_lib",
         "SettingsLibZeroStatePreference",
+        "statslog-cellbroadcast-module",
     ],
     resource_dirs: ["res"],
     manifest: "AndroidManifest_Lib.xml",
