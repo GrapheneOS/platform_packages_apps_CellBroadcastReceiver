@@ -1070,17 +1070,14 @@ public class CellBroadcastAlertService extends Service {
         if (context.getPackageManager().hasSystemFeature(PackageManager.FEATURE_WATCH)) {
             highPriorityEmergency.setImportance(NotificationManager.IMPORTANCE_MAX);
             highPriorityEmergency.enableVibration(true);
-            highPriorityEmergency.setVibrationPattern(new long[]{0});
             highPriorityEmergency.setBypassDnd(true);
 
             emergency.setImportance(NotificationManager.IMPORTANCE_HIGH);
             emergency.enableVibration(true);
-            emergency.setVibrationPattern(new long[]{0});
             emergency.setBypassDnd(true);
 
             nonEmergency.setImportance(NotificationManager.IMPORTANCE_HIGH);
             nonEmergency.enableVibration(true);
-            nonEmergency.setVibrationPattern(new long[]{0});
 
             emergencyAlertInVoiceCall.setImportance(NotificationManager.IMPORTANCE_HIGH);
         }
