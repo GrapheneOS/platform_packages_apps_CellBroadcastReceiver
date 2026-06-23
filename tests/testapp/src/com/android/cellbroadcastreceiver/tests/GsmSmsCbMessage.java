@@ -23,7 +23,6 @@ import static android.telephony.SmsCbEtwsInfo.ETWS_WARNING_TYPE_TEST_MESSAGE;
 import static android.telephony.SmsCbEtwsInfo.ETWS_WARNING_TYPE_TSUNAMI;
 
 import android.content.Context;
-import android.content.res.Resources;
 import android.telephony.CbGeoUtils.Circle;
 import android.telephony.CbGeoUtils.Geometry;
 import android.telephony.CbGeoUtils.LatLng;
@@ -67,8 +66,7 @@ public class GsmSmsCbMessage {
      * @param category ETWS message category defined in SmsCbConstants
      * @return ETWS text message in string. Return an empty string if no match.
      */
-    private static String getEtwsPrimaryMessage(Context context, int category) {
-        final Resources r = context.getResources();
+    private static String getEtwsPrimaryMessage(int category) {
         switch (category) {
             case ETWS_WARNING_TYPE_EARTHQUAKE:
                 return "CBR test app string for earthquake";
@@ -118,7 +116,7 @@ public class GsmSmsCbMessage {
             // There is no field for the content/text so we get the text from the resources.
             return new SmsCbMessage(SmsCbMessage.MESSAGE_FORMAT_3GPP, header.getGeographicalScope(),
                     header.getSerialNumber(), location, header.getServiceCategory(), null, 0,
-                    getEtwsPrimaryMessage(context, header.getEtwsInfo().getWarningType()),
+                    getEtwsPrimaryMessage(header.getEtwsInfo().getWarningType()),
                     SmsCbMessage.MESSAGE_PRIORITY_EMERGENCY, header.getEtwsInfo(),
                     header.getCmasInfo(), 0, geometries, receivedTimeMillis, slotIndex,
                     subId);

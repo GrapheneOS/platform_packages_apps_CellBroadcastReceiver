@@ -350,7 +350,6 @@ public class CellBroadcastResources {
             }
         }
 
-        SmsCbCmasInfo cmasInfo = message.getCmasWarningInfo();
         int subId = message.getSubscriptionId();
         CellBroadcastChannelManager channelManager = new CellBroadcastChannelManager(
                 context, subId);
