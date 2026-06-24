@@ -881,11 +881,18 @@ public class CellBroadcastAlertDialog extends Activity implements
 
     @Override
     public void onLanguageDetectionCompleted(Optional<ULocale> detectedLocaleOptional) {
-        // Only call the translation offer logic if a detected language exists.
-        // If the Optional is empty, do nothing.
-        detectedLocaleOptional.ifPresent(sourceLocale -> {
-            offerTranslation(sourceLocale);
-        });
+        if (detectedLocaleOptional.isPresent()) {
+            offerTranslation(detectedLocaleOptional.get());
+        } else {
+            Log.e(TAG, "Language detection failed. Logging error metric.");
+            if (mMessageList != null && !mMessageList.isEmpty()) {
+                SmsCbMessage message = mMessageList.get(0);
+                boolean showMap = isMapFeatureEnabled(this, message);
+                logUxMetric(message, false /* showTranslate */, showMap,
+                        false /* isTranslateTriggered */,
+                        CellBroadcastMetrics.ERRTYPE_TRANSLATION_SOURCE_LANGUAGE_UNDETECTED);
+            }
+        }
     }
 
     /**
