@@ -217,6 +217,7 @@ public class CellBroadcastAlertDialog extends Activity implements
     public static Boolean sIsMapFeatureEnabledForTest = null;
     private boolean mShouldOfferTranslation = false;
     private boolean mTranslateDone = false;
+    private ULocale mTargetLocale = null;
     private Boolean mLastLoggedShowTranslate = null;
     private Boolean mLastLoggedShowMap = null;
     @VisibleForTesting public static Boolean sIsLanguageTranslateFeatureEnabledForTest = null;
@@ -731,6 +732,9 @@ public class CellBroadcastAlertDialog extends Activity implements
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
         setPictogramAreaLayout(newConfig.orientation);
+        if (Flags.showTranslateTargetLanguage()) {
+            updateButtons(getLatestMessage());
+        }
     }
 
     /**
@@ -933,6 +937,7 @@ public class CellBroadcastAlertDialog extends Activity implements
             shouldOffer = false;
         }
         mShouldOfferTranslation = shouldOffer;
+        mTargetLocale = targetLocale;
 
         SmsCbMessage message = getLatestMessage();
         if (shouldOffer) {
@@ -1058,7 +1063,9 @@ public class CellBroadcastAlertDialog extends Activity implements
             showTranslate = false;
         }
 
-        getButtonManager().configureButtons(showTranslate, showMap);
+        String targetLanguageName =
+                mTargetLocale != null ? mTargetLocale.getDisplayLanguage() : null;
+        getButtonManager().configureButtons(showTranslate, showMap, targetLanguageName);
         Log.d(TAG, "updateButtons: showTranslate=" + showTranslate + ",showMap=" + showMap);
         if (message != null) {
             boolean needToLog = (mLastLoggedShowTranslate == null)

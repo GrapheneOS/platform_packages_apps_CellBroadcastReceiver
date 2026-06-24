@@ -42,3 +42,10 @@ flag {
     description: "If enabled, CellBroadcast configurations and strings are updated dynamically."
     bug: "514858305"
 }
+
+flag {
+    name: "show_translate_target_language"
+    namespace: "cellbroadcast"
+    description: "If enabled, the target language name is displayed inside the translate button."
+    bug: "469932988"
+}
