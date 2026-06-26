@@ -76,7 +76,8 @@ public class SendGsmCmasMessages {
                 createCmasSmsMessage(
                         serviceCategory,
                         serialNumber,
-                        TextUtils.isEmpty(languageCode) ? "en" : languageCode,
+                        "null".equalsIgnoreCase(languageCode) ? null
+                        : (TextUtils.isEmpty(languageCode) ? "en" : languageCode),
                         TextUtils.isEmpty(messageBody) ? "This is an alert" : messageBody,
                         SmsCbCmasInfo.CMAS_SEVERITY_EXTREME,
                         SmsCbCmasInfo.CMAS_URGENCY_EXPECTED,
