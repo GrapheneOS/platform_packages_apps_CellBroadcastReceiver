@@ -57,7 +57,7 @@
     <string name="language_code_label" translatable="false">Language Code:</string>
     <string name="button_gsm_cmas_alert" translatable="false">Send GSM CMAS Alert \n with ServiceCategory, MessageBody</string>
     <string name="message_body_hint" translatable="false">default text will be used</string>
-    <string name="language_code_hint" translatable="false">by default, English/en will be used</string>
+    <string name="language_code_hint" translatable="false">by default, English/en will be used (enter \'null\' for no language code)</string>
     <string name="button_include_random_geo" translatable="false">Include Random Geo Info for GSM CMAS</string>
     <string name="translation_and_map_test_label" translatable="false">Translation and Map Test</string>
     <string name="main_app_label" translatable="false">Cell Broadcast Tests</string>
