@@ -1220,8 +1220,7 @@ public class CellBroadcastAlertDialog extends Activity implements
         if (sIsMapFeatureEnabledForTest != null) {
             return sIsMapFeatureEnabledForTest;
         }
-        Log.d(TAG, "isMapFlagEnabled:" + Flags.enableCellbroadcastMapViewer());
-        return Flags.enableCellbroadcastMapViewer();
+        return true;
     }
 
     /**

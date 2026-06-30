@@ -267,8 +267,6 @@ public class CellBroadcastUiTest extends CellBroadcastBaseTest {
             throws Throwable {
         logd("CellBroadcastUiTest#testAlertUiOnReceivedAlertWithGeo");
 
-        assumeTrue("Skipping test because Map flag is disabled",
-                Flags.enableCellbroadcastMapViewer());
         Intent mapIntent = new Intent(Intent.ACTION_VIEW, Uri.parse("cellbroadcastgeo:"));
         List<ResolveInfo> resolveInfoList = getContext().getPackageManager()
                 .queryIntentActivities(mapIntent, PackageManager.MATCH_SYSTEM_ONLY);
@@ -301,8 +299,6 @@ public class CellBroadcastUiTest extends CellBroadcastBaseTest {
             throws Throwable {
         logd("CellBroadcastUiTest#testAlertUiOnReceivedAlertWithoutGeo");
 
-        assumeTrue("Skipping test because Map flag is disabled",
-                Flags.enableCellbroadcastMapViewer());
         Intent mapIntent = new Intent(Intent.ACTION_VIEW, Uri.parse("cellbroadcastgeo:"));
         List<ResolveInfo> resolveInfoList = getContext().getPackageManager()
                 .queryIntentActivities(mapIntent, PackageManager.MATCH_SYSTEM_ONLY);

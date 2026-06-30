@@ -87,7 +87,6 @@ import com.android.cellbroadcastreceiver.CellBroadcastReceiverApp;
 import com.android.cellbroadcastreceiver.CellBroadcastSettings;
 import com.android.cellbroadcastreceiver.CellBroadcastTranslateManager;
 import com.android.cellbroadcastreceiver.R;
-import com.android.cellbroadcastreceiver.flags.Flags;
 import com.android.cellbroadcastservice.CellBroadcastMetrics;
 import com.android.internal.telephony.CellBroadcastUtils;
 import com.android.internal.telephony.gsm.SmsCbConstants;
@@ -1500,11 +1499,7 @@ public class CellBroadcastAlertDialogTest extends
         SmsCbMessage message = createSmsCbMessage(true);
         Intent intent = createIntentWithMessage(message);
         CellBroadcastAlertDialog activity = startActivitySetMock(intent);
-        if (Flags.enableCellbroadcastMapViewer()) {
-            assertTrue(activity.isMapFlagEnabled());
-        } else {
-            assertFalse(activity.isMapFlagEnabled());
-        }
+        assertTrue(activity.isMapFlagEnabled());
     }
 
     public void testIsMapFeatureEnabledAllConditionsMetReturnsTrue() throws Throwable {
