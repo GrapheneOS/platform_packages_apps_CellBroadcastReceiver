@@ -336,9 +336,6 @@ public class CellBroadcastUiTest extends CellBroadcastBaseTest {
             throws Throwable {
         logd("CellBroadcastUiTest#testAlertUiOnLanguageTranslatorFeature");
 
-        assumeTrue("Skipping test because Translation flag is disabled",
-                Flags.enableCellbroadcastLanguageTranslation());
-
         Intent intent = new Intent("android.telephony.action.CB_TRANSLATION_REQUEST");
         PackageManager pm = getContext().getPackageManager();
         List<ResolveInfo> receivers =

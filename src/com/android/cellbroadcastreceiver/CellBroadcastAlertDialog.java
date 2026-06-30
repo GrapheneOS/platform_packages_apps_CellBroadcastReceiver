@@ -1150,9 +1150,7 @@ public class CellBroadcastAlertDialog extends Activity implements
         if (sIsLanguageTranslateFeatureEnabledForTest != null) {
             return sIsLanguageTranslateFeatureEnabledForTest;
         }
-        Log.d(TAG, "isLanguageTranslateFlagEnabled:"
-                + Flags.enableCellbroadcastLanguageTranslation());
-        return Flags.enableCellbroadcastLanguageTranslation();
+        return true;
     }
 
     private boolean isLanguageTranslateConfigurationEnabled() {
