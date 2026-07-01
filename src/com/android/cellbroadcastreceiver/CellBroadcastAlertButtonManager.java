@@ -17,7 +17,9 @@
 package com.android.cellbroadcastreceiver;
 
 import android.app.Activity;
+import android.util.TypedValue;
 import android.util.Log;
+import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -26,6 +28,8 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 
+import com.android.internal.annotations.VisibleForTesting;
+
 /**
  * Manages the dynamic creation and layout of buttons in the CellBroadcastAlertDialog. This class
  * is responsible for adding a "Translate" button with a progress indicator, and a "Map" button,
@@ -33,6 +37,9 @@ import android.widget.ProgressBar;
  * The button order is Map, Translate, Dismiss.
  */
 public class CellBroadcastAlertButtonManager {
+    @VisibleForTesting
+    public static Boolean sIsShowTranslateTargetLanguageEnabledForTest = null;
+
     private static final String TAG = CellBroadcastAlertButtonManager.class.getSimpleName();
     private final Activity mActivity;
     private final LinearLayout mButtonBar;
@@ -85,6 +92,10 @@ public class CellBroadcastAlertButtonManager {
         mDismissButton = activity.findViewById(R.id.dismissButton);
 
         if (mDismissButton != null) {
+            if (isShowTranslateTargetLanguageEnabled()) {
+                mDismissButton.setSingleLine(true);
+                mDismissButton.setEllipsize(TextUtils.TruncateAt.END);
+            }
             mDismissOriginalPaddingStart = mDismissButton.getPaddingStart();
             mDismissOriginalPaddingEnd = mDismissButton.getPaddingEnd();
         } else {
@@ -99,14 +110,25 @@ public class CellBroadcastAlertButtonManager {
      *
      * @param showTranslate True to show the translate button.
      * @param showMap       True to show the map button.
+     * @param targetLanguageName The display name of the translation target language, or null.
      */
-    public void configureButtons(boolean showTranslate, boolean showMap) {
+    public void configureButtons(
+            boolean showTranslate, boolean showMap, String targetLanguageName) {
         if (mButtonBar == null || mDismissButton == null) {
             return;
         }
 
         if (showTranslate) {
             ensureTranslateButtonCreated();
+            Log.d(TAG, "targetLanguageName = " + targetLanguageName
+                    + ", flag = " + isShowTranslateTargetLanguageEnabled());
+            boolean isFlagEnabled = isShowTranslateTargetLanguageEnabled();
+            if (isFlagEnabled && targetLanguageName != null) {
+                mTranslateButton.setText(
+                        mActivity.getString(R.string.button_translate_to, targetLanguageName));
+            } else {
+                mTranslateButton.setText(mActivity.getString(R.string.button_translate));
+            }
             showTranslationInProgress(false);
         }
         if (mTranslateContainer != null) {
@@ -129,29 +151,125 @@ public class CellBroadcastAlertButtonManager {
         Log.d(TAG, "configureButtons: visibleButtonCount=" + visibleButtonCount + ", showTranslate="
                 + showTranslate + ", showMap=" + showMap);
 
-        if (visibleButtonCount > 1) {
-            mButtonBar.setGravity(Gravity.CENTER_VERTICAL);
-            float weight = 1.0f;
+        if (isShowTranslateTargetLanguageEnabled()) {
+            if (visibleButtonCount > 1) {
+                // Setup HORIZONTAL by default
+                mButtonBar.setOrientation(LinearLayout.HORIZONTAL);
+                mButtonBar.setMeasureWithLargestChildEnabled(false);
+                mButtonBar.setGravity(Gravity.CENTER_VERTICAL);
 
-            LinearLayout.LayoutParams buttonParams = new LinearLayout.LayoutParams(0,
-                    ViewGroup.LayoutParams.MATCH_PARENT, weight);
+                float weight = 1.0f;
+                LinearLayout.LayoutParams horizontalParams = new LinearLayout.LayoutParams(0,
+                        ViewGroup.LayoutParams.WRAP_CONTENT, weight);
 
-            if (showMap) mMapContainer.setLayoutParams(buttonParams);
-            if (showTranslate) mTranslateContainer.setLayoutParams(buttonParams);
+                if (showMap) mMapContainer.setLayoutParams(horizontalParams);
+                if (showTranslate) mTranslateContainer.setLayoutParams(horizontalParams);
 
-            mDismissButton.setLayoutParams(buttonParams);
-            mDismissButton.setPadding(0, mDismissButton.getPaddingTop(), 0,
-                    mDismissButton.getPaddingBottom());
+                LinearLayout.LayoutParams dismissParams = new LinearLayout.LayoutParams(0,
+                        ViewGroup.LayoutParams.WRAP_CONTENT, weight);
+                dismissParams.setMargins(0, 0, 0, 0);
+                mDismissButton.setLayoutParams(dismissParams);
+                mDismissButton.setPadding(0, mDismissButton.getPaddingTop(), 0,
+                        mDismissButton.getPaddingBottom());
+
+                mButtonBar.getViewTreeObserver().addOnPreDrawListener(
+                        new android.view.ViewTreeObserver.OnPreDrawListener() {
+                    @Override
+                    public boolean onPreDraw() {
+                        if (mButtonBar.getViewTreeObserver().isAlive()) {
+                            mButtonBar.getViewTreeObserver().removeOnPreDrawListener(this);
+                        }
+
+                        boolean needsStacking = false;
+                        if (showTranslate && mTranslateButton != null
+                                && mTranslateButton.getLayout() != null
+                                && mTranslateButton.getLayout().getEllipsisCount(0) > 0) {
+                            needsStacking = true;
+                        }
+                        if (showMap && mMapButton != null && mMapButton.getLayout() != null
+                                && mMapButton.getLayout().getEllipsisCount(0) > 0) {
+                            needsStacking = true;
+                        }
+                        if (mDismissButton != null && mDismissButton.getLayout() != null
+                                && mDismissButton.getLayout().getEllipsisCount(0) > 0) {
+                            needsStacking = true;
+                        }
+
+                        if (needsStacking
+                                && mButtonBar.getOrientation() == LinearLayout.HORIZONTAL) {
+                            mButtonBar.setOrientation(LinearLayout.VERTICAL);
+                            mButtonBar.setGravity(
+                                    Gravity.CENTER_HORIZONTAL | Gravity.CENTER_VERTICAL);
+
+                            int margin = (int) TypedValue.applyDimension(
+                                    TypedValue.COMPLEX_UNIT_DIP, 8,
+                                    mActivity.getResources().getDisplayMetrics());
+
+                            LinearLayout.LayoutParams verticalParams =
+                                    new LinearLayout.LayoutParams(
+                                            ViewGroup.LayoutParams.WRAP_CONTENT,
+                                            ViewGroup.LayoutParams.WRAP_CONTENT);
+                            verticalParams.setMargins(0, 0, 0, margin);
+
+                            if (showMap) mMapContainer.setLayoutParams(verticalParams);
+                            if (showTranslate) mTranslateContainer.setLayoutParams(verticalParams);
+
+                            LinearLayout.LayoutParams vDismissParams =
+                                    new LinearLayout.LayoutParams(
+                                            ViewGroup.LayoutParams.WRAP_CONTENT,
+                                            ViewGroup.LayoutParams.WRAP_CONTENT);
+                            vDismissParams.setMargins(0, 0, 0, 0);
+                            mDismissButton.setLayoutParams(vDismissParams);
+
+                            mDismissButton.setPaddingRelative(mDismissOriginalPaddingStart,
+                                    mDismissButton.getPaddingTop(), mDismissOriginalPaddingEnd,
+                                    mDismissButton.getPaddingBottom());
+
+                            return false; // Cancel this drawing pass and request layout
+                        }
+                        return true;
+                    }
+                });
+            } else {
+                mButtonBar.setOrientation(LinearLayout.HORIZONTAL);
+                mButtonBar.setMeasureWithLargestChildEnabled(true);
+                mButtonBar.setGravity(Gravity.CENTER_HORIZONTAL | Gravity.CENTER_VERTICAL);
+
+                LinearLayout.LayoutParams dismissParams =
+                        (LinearLayout.LayoutParams) mDismissButton.getLayoutParams();
+                dismissParams.width = ViewGroup.LayoutParams.WRAP_CONTENT;
+                dismissParams.height = ViewGroup.LayoutParams.WRAP_CONTENT;
+                dismissParams.weight = 0f;
+                dismissParams.setMargins(0, 0, 0, 0);
+                mDismissButton.setLayoutParams(dismissParams);
+
+                mDismissButton.setPaddingRelative(mDismissOriginalPaddingStart,
+                        mDismissButton.getPaddingTop(), mDismissOriginalPaddingEnd,
+                        mDismissButton.getPaddingBottom());
+            }
         } else {
-            mButtonBar.setGravity(Gravity.CENTER_HORIZONTAL | Gravity.CENTER_VERTICAL);
-            LinearLayout.LayoutParams dismissParams =
-                    (LinearLayout.LayoutParams) mDismissButton.getLayoutParams();
-            dismissParams.width = ViewGroup.LayoutParams.WRAP_CONTENT;
-            dismissParams.weight = 0f;
-            mDismissButton.setLayoutParams(dismissParams);
-            mDismissButton.setPaddingRelative(mDismissOriginalPaddingStart,
-                    mDismissButton.getPaddingTop(), mDismissOriginalPaddingEnd,
-                    mDismissButton.getPaddingBottom());
+            // Legacy behavior
+            if (visibleButtonCount > 1) {
+                mButtonBar.setGravity(Gravity.CENTER_VERTICAL);
+                float weight = 1.0f;
+                LinearLayout.LayoutParams buttonParams = new LinearLayout.LayoutParams(0,
+                        ViewGroup.LayoutParams.MATCH_PARENT, weight);
+
+                if (showMap) mMapContainer.setLayoutParams(buttonParams);
+                if (showTranslate) mTranslateContainer.setLayoutParams(buttonParams);
+
+                mDismissButton.setLayoutParams(buttonParams);
+            } else {
+                mButtonBar.setGravity(Gravity.CENTER_HORIZONTAL | Gravity.CENTER_VERTICAL);
+                LinearLayout.LayoutParams dismissParams =
+                        (LinearLayout.LayoutParams) mDismissButton.getLayoutParams();
+                dismissParams.width = ViewGroup.LayoutParams.WRAP_CONTENT;
+                dismissParams.weight = 0f;
+                mDismissButton.setLayoutParams(dismissParams);
+                mDismissButton.setPaddingRelative(mDismissOriginalPaddingStart,
+                        mDismissButton.getPaddingTop(), mDismissOriginalPaddingEnd,
+                        mDismissButton.getPaddingBottom());
+            }
         }
     }
 
@@ -195,7 +313,7 @@ public class CellBroadcastAlertButtonManager {
      */
     public void onTranslationCompleted() {
         boolean showMap = mMapContainer != null && mMapContainer.getVisibility() == View.VISIBLE;
-        configureButtons(false, showMap);
+        configureButtons(false, showMap, null);
     }
 
     /**
@@ -213,9 +331,19 @@ public class CellBroadcastAlertButtonManager {
     private Button createTranslateButton() {
         Button button = new Button(mActivity, null, android.R.attr.buttonBarButtonStyle);
         button.setText(R.string.button_translate);
-        button.setLayoutParams(
-                new FrameLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        if (isShowTranslateTargetLanguageEnabled()) {
+            button.setLayoutParams(
+                    new FrameLayout.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.WRAP_CONTENT));
+            button.setSingleLine(true);
+            button.setEllipsize(TextUtils.TruncateAt.END);
+        } else {
+            button.setLayoutParams(
+                    new FrameLayout.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.MATCH_PARENT));
+        }
         button.setOnClickListener(
                 v -> {
                     if (mTranslateListener != null) {
@@ -225,12 +353,26 @@ public class CellBroadcastAlertButtonManager {
         return button;
     }
 
+    private boolean isShowTranslateTargetLanguageEnabled() {
+        if (sIsShowTranslateTargetLanguageEnabledForTest != null) {
+            return sIsShowTranslateTargetLanguageEnabledForTest;
+        }
+        return com.android.cellbroadcastreceiver.flags.Flags.showTranslateTargetLanguage();
+    }
+
     /** Creates a new "Map" button programmatically with the correct style. */
     private Button createMapButton() {
         Button button = new Button(mActivity, null, android.R.attr.buttonBarButtonStyle);
         button.setText(R.string.button_map);
-        button.setLayoutParams(new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        if (isShowTranslateTargetLanguageEnabled()) {
+            button.setLayoutParams(new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            button.setSingleLine(true);
+            button.setEllipsize(TextUtils.TruncateAt.END);
+        } else {
+            button.setLayoutParams(new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        }
         button.setOnClickListener(v -> {
             if (mMapListener != null) {
                 mMapListener.onMapClick();
