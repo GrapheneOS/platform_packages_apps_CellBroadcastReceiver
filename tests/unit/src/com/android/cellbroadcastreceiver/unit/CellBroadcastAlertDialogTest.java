@@ -1176,7 +1176,8 @@ public class CellBroadcastAlertDialogTest extends
             activity.updateButtons(message);
         });
 
-        verify(mMockCBButtonManager, atLeastOnce()).configureButtons(eq(false), anyBoolean());
+        verify(mMockCBButtonManager, atLeastOnce())
+                .configureButtons(eq(false), anyBoolean(), any());
     }
 
     /**
@@ -1352,7 +1353,7 @@ public class CellBroadcastAlertDialogTest extends
                 any(), anyInt(), any(), anyInt(), anyInt(), anyInt(), any());
 
         assertFalse(getShouldOfferTranslation(spyActivity));
-        verify(mMockCBButtonManager).configureButtons(eq(false), anyBoolean());
+        verify(mMockCBButtonManager).configureButtons(eq(false), anyBoolean(), any());
     }
 
     public void testShowDownloadLanguageDialogSettingsIntentIsNullShowsToastAndHidesButton() {
@@ -1385,7 +1386,7 @@ public class CellBroadcastAlertDialogTest extends
         }
 
         assertFalse(getShouldOfferTranslation(activity));
-        verify(mMockCBButtonManager).configureButtons(eq(false), anyBoolean());
+        verify(mMockCBButtonManager).configureButtons(eq(false), anyBoolean(), any());
     }
 
     /**
@@ -1419,8 +1420,9 @@ public class CellBroadcastAlertDialogTest extends
 
         verify(mMockCBTranslateManager, atLeastOnce()).initializeTranslator(eq(detectedULocale),
                 any());
-        verify(mMockCBButtonManager, atLeast(1)).configureButtons(anyBoolean(), anyBoolean());
-        verify(mMockCBButtonManager, atLeast(1)).configureButtons(eq(true), anyBoolean());
+        verify(mMockCBButtonManager, atLeast(1))
+                .configureButtons(anyBoolean(), anyBoolean(), any());
+        verify(mMockCBButtonManager, atLeast(1)).configureButtons(eq(true), anyBoolean(), any());
     }
 
     // Helper method to create a real SmsCbMessage instance
@@ -1569,7 +1571,7 @@ public class CellBroadcastAlertDialogTest extends
         getInstrumentation().runOnMainSync(() -> activity.updateButtons(message));
         getInstrumentation().waitForIdleSync();
 
-        verify(mMockCBButtonManager).configureButtons(eq(true), eq(true));
+        verify(mMockCBButtonManager).configureButtons(eq(true), eq(true), any());
     }
 
     public void testUpdateButtonsTranslateTrueMapFalse() throws Throwable {
@@ -1590,7 +1592,7 @@ public class CellBroadcastAlertDialogTest extends
         getInstrumentation().runOnMainSync(() -> activity.updateButtons(message));
         getInstrumentation().waitForIdleSync();
 
-        verify(mMockCBButtonManager).configureButtons(eq(true), eq(false));
+        verify(mMockCBButtonManager).configureButtons(eq(true), eq(false), any());
     }
 
     public void testUpdateButtonsTranslateFalseMapTrue() throws Throwable {
@@ -1607,7 +1609,7 @@ public class CellBroadcastAlertDialogTest extends
         getInstrumentation().runOnMainSync(() -> activity.updateButtons(message));
         getInstrumentation().waitForIdleSync();
 
-        verify(mMockCBButtonManager).configureButtons(eq(false), eq(true));
+        verify(mMockCBButtonManager).configureButtons(eq(false), eq(true), any());
     }
 
     public void testUpdateButtonsTranslateFalseMapFalse() throws Throwable {
@@ -1622,7 +1624,7 @@ public class CellBroadcastAlertDialogTest extends
         getInstrumentation().runOnMainSync(() -> activity.updateButtons(message));
         getInstrumentation().waitForIdleSync();
 
-        verify(mMockCBButtonManager).configureButtons(eq(false), eq(false));
+        verify(mMockCBButtonManager).configureButtons(eq(false), eq(false), any());
     }
 
     public void testMapButtonVisibilityConfigDisabled() throws Throwable {
@@ -1635,8 +1637,7 @@ public class CellBroadcastAlertDialogTest extends
         getInstrumentation().runOnMainSync(() -> activity.onResume());
         getInstrumentation().waitForIdleSync();
 
-        verify(mMockCBButtonManager, times(1)).configureButtons(anyBoolean(),
-                eq(false));
+        verify(mMockCBButtonManager, times(1)).configureButtons(anyBoolean(), eq(false), any());
     }
 
     public void testMapButtonVisibilityFeatureFlagDisabled() throws Throwable {
@@ -1649,8 +1650,7 @@ public class CellBroadcastAlertDialogTest extends
         getInstrumentation().runOnMainSync(() -> activity.onResume());
         getInstrumentation().waitForIdleSync();
 
-        verify(mMockCBButtonManager, times(1)).configureButtons(anyBoolean(),
-                eq(false));
+        verify(mMockCBButtonManager, times(1)).configureButtons(anyBoolean(), eq(false), any());
     }
 
     public void testMapButtonVisibilityNoGeoInfo() throws Throwable {
@@ -1663,8 +1663,7 @@ public class CellBroadcastAlertDialogTest extends
         getInstrumentation().runOnMainSync(() -> activity.onResume());
         getInstrumentation().waitForIdleSync();
 
-        verify(mMockCBButtonManager, times(1)).configureButtons(anyBoolean(),
-                eq(false));
+        verify(mMockCBButtonManager, times(1)).configureButtons(anyBoolean(), eq(false), any());
     }
 
     public void testMapButtonVisibilityWithGeoInfo() throws Throwable {
@@ -1678,8 +1677,7 @@ public class CellBroadcastAlertDialogTest extends
         getInstrumentation().runOnMainSync(() -> activity.onResume());
         getInstrumentation().waitForIdleSync();
 
-        verify(mMockCBButtonManager, times(1)).configureButtons(anyBoolean(),
-                eq(true));
+        verify(mMockCBButtonManager, times(1)).configureButtons(anyBoolean(), eq(true), any());
     }
 
     public void testOnMapClickWithGeometries() throws Throwable {
@@ -1815,7 +1813,8 @@ public class CellBroadcastAlertDialogTest extends
 
         assertTrue("mTranslateDone should remain true after onResume",
                 getTranslateDone(setup.dialog));
-        verify(mMockCBButtonManager, atLeastOnce()).configureButtons(eq(false), anyBoolean());
+        verify(mMockCBButtonManager, atLeastOnce())
+                .configureButtons(eq(false), anyBoolean(), any());
     }
 
     /**
@@ -2097,7 +2096,7 @@ public class CellBroadcastAlertDialogTest extends
         CellBroadcastAlertDialog activity = startActivitySetMock(intent);
 
         getInstrumentation().runOnMainSync(() -> activity.updateButtons(msgWithGeo));
-        verify(mMockCBButtonManager, atLeastOnce()).configureButtons(anyBoolean(), eq(true));
+        verify(mMockCBButtonManager, atLeastOnce()).configureButtons(anyBoolean(), eq(true), any());
         clearInvocations(mMockCBButtonManager);
 
         getInstrumentation().runOnMainSync(() -> {
@@ -2105,7 +2104,8 @@ public class CellBroadcastAlertDialogTest extends
         });
         getInstrumentation().waitForIdleSync();
 
-        verify(mMockCBButtonManager, atLeastOnce()).configureButtons(anyBoolean(), eq(false));
+        verify(mMockCBButtonManager, atLeastOnce())
+                .configureButtons(anyBoolean(), eq(false), any());
     }
 
     public void testSmartLinkifyDisplaysTextImmediately() throws Throwable {
@@ -2423,7 +2423,8 @@ public class CellBroadcastAlertDialogTest extends
                             activity.updateButtons(message);
                         });
 
-        verify(mMockCBButtonManager, atLeastOnce()).configureButtons(eq(false), anyBoolean());
+        verify(mMockCBButtonManager, atLeastOnce())
+                .configureButtons(eq(false), anyBoolean(), any());
     }
 
     public void testOfferTranslationImmediateFallbackWhenOnDeviceDisabled() {
