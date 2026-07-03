@@ -99,7 +99,8 @@ public class CellBroadcastAlertButtonManagerTest
         super.setUp();
         MockitoAnnotations.initMocks(this);
 
-        CellBroadcastAlertDialog.sIsTranslateFeatureEnabledForTest = true;
+        CellBroadcastAlertDialog.sIsTranslateFeatureEnabledForTest = false;
+        CellBroadcastAlertDialog.sIsMapFeatureEnabledForTest = false;
         CellBroadcastAlertDialog.sIsWatchForTest = false;
         doReturn(true).when(mContext.getResources()).getBoolean(R.bool.enable_alert_translation);
         doReturn(true).when(mContext.getResources()).getBoolean(R.bool.enable_map);
@@ -122,6 +123,7 @@ public class CellBroadcastAlertButtonManagerTest
     public void tearDown() throws Exception {
         CellBroadcastAlertButtonManager.sIsShowTranslateTargetLanguageEnabledForTest = null;
         CellBroadcastAlertDialog.sIsTranslateFeatureEnabledForTest = null;
+        CellBroadcastAlertDialog.sIsMapFeatureEnabledForTest = null;
         super.tearDown();
     }
 
@@ -229,35 +231,6 @@ public class CellBroadcastAlertButtonManagerTest
                 (SmsCbCmasInfo) null, 0, 0);
     }
 
-    /**
-     * Helper to create an SmsCbMessage, optionally with geographical information.
-     */
-    private SmsCbMessage createSmsCbMessage(boolean withGeometries) {
-        int messageFormat = 1; // MESSAGE_FORMAT_3GPP
-        int geographicalScope = 0; // GEOGRAPHICAL_SCOPE_CELL_WIDE_IMMEDIATE
-        int serialNumber = 123;
-        SmsCbLocation location = new SmsCbLocation("310260");
-        int serviceCategory = 4370; // CMAS Presidential
-        String language = "en";
-        String body = "Test alert message";
-        int priority = 3; // MESSAGE_PRIORITY_EMERGENCY
-        SmsCbEtwsInfo etwsInfo = null;
-        SmsCbCmasInfo cmasInfo = new SmsCbCmasInfo(0, 0, 0, 0, 0, 0);
-        int slotIndex = 0;
-        int subId = 1;
-        long receivedTimeMillis = System.currentTimeMillis();
-        int maximumWaitTimeSec = 255; // MAXIMUM_WAIT_TIME_NOT_SET
-
-        List<Geometry> geometries = null;
-        if (withGeometries) {
-            geometries = new ArrayList<>();
-            geometries.add(new Circle(new LatLng(37.422, -122.084), 1000.0));
-        }
-
-        return new SmsCbMessage(messageFormat, geographicalScope, serialNumber, location,
-                serviceCategory, language, 0, body, priority, etwsInfo, cmasInfo,
-                maximumWaitTimeSec, geometries, receivedTimeMillis, slotIndex, subId);
-    }
 
     /**
      * Helper to create an Intent containing the given SmsCbMessage.
@@ -272,25 +245,17 @@ public class CellBroadcastAlertButtonManagerTest
     }
 
     /**
-     * Sets up the environment for tests focusing on the translate button.
+     * Sets up a basic test environment.
+     * We do not need complex messages because we manually call configureButtons().
      */
-    void prepareTranslateTestEnvironment() {
-        SmsCbMessage message = createMessage("Test Message", "invalid-lang");
-        Intent intent = createIntentWithMessage(message);
-        startActivityAndSetupButtonManager(intent);
-    }
-
-    /**
-     * Sets up the environment for tests focusing on the map button.
-     */
-    void prepareMapTestEnvironment() {
-        SmsCbMessage message = createSmsCbMessage(true);
+    void startBasicTestEnvironment() {
+        SmsCbMessage message = createMessage("Test Message", "en");
         Intent intent = createIntentWithMessage(message);
         startActivityAndSetupButtonManager(intent);
     }
 
     public void testConfigureButtonsShowDismissOnly() throws Throwable {
-        prepareTranslateTestEnvironment();
+        startBasicTestEnvironment();
 
         runTestOnUiThread(() -> mButtonManager.configureButtons(false, false, null));
         waitForUiThreadToSettle();
@@ -306,7 +271,7 @@ public class CellBroadcastAlertButtonManagerTest
     }
 
     public void testConfigureButtonsShowMapOnly() throws Throwable {
-        prepareMapTestEnvironment();
+        startBasicTestEnvironment();
         runTestOnUiThread(() -> mButtonManager.configureButtons(false, true, null));
         waitForUiThreadToSettle();
 
@@ -320,7 +285,7 @@ public class CellBroadcastAlertButtonManagerTest
     }
 
     public void testConfigureButtonsShowTranslateOnly() throws Throwable {
-        prepareTranslateTestEnvironment();
+        startBasicTestEnvironment();
         runTestOnUiThread(() -> mButtonManager.configureButtons(true, false, null));
         waitForUiThreadToSettle();
 
@@ -333,7 +298,7 @@ public class CellBroadcastAlertButtonManagerTest
     }
 
     public void testConfigureButtonsShowAll() throws Throwable {
-        prepareMapTestEnvironment();
+        startBasicTestEnvironment();
 
         runTestOnUiThread(() -> mButtonManager.configureButtons(true, true, null));
         waitForUiThreadToSettle();
@@ -356,7 +321,7 @@ public class CellBroadcastAlertButtonManagerTest
     }
 
     public void testMapButtonClick() throws Throwable {
-        prepareMapTestEnvironment();
+        startBasicTestEnvironment();
         runTestOnUiThread(() -> mButtonManager.configureButtons(false, true, null));
         waitForUiThreadToSettle();
 
@@ -369,7 +334,7 @@ public class CellBroadcastAlertButtonManagerTest
     }
 
     public void testTranslateButtonClick() throws Throwable {
-        prepareTranslateTestEnvironment();
+        startBasicTestEnvironment();
 
         runTestOnUiThread(() -> mButtonManager.configureButtons(true, false, null));
         getInstrumentation().waitForIdleSync();
@@ -384,7 +349,7 @@ public class CellBroadcastAlertButtonManagerTest
     }
 
     public void testShowTranslationInProgressTogglesVisibility() throws Throwable {
-        prepareTranslateTestEnvironment();
+        startBasicTestEnvironment();
         runTestOnUiThread(() -> mButtonManager.configureButtons(true, false, null));
         waitForUiThreadToSettle();
 
@@ -409,7 +374,7 @@ public class CellBroadcastAlertButtonManagerTest
     }
 
     public void testOnTranslationCompletedOnlyTranslateWasShown() throws Throwable {
-        prepareTranslateTestEnvironment();
+        startBasicTestEnvironment();
         runTestOnUiThread(() -> mButtonManager.configureButtons(true, false, null));
         waitForUiThreadToSettle();
         assertNotNull(findTranslateButton());
@@ -423,7 +388,7 @@ public class CellBroadcastAlertButtonManagerTest
     }
 
     public void testOnTranslationCompletedMapAndTranslateWereShown() throws Throwable {
-        prepareMapTestEnvironment();
+        startBasicTestEnvironment();
         runTestOnUiThread(() -> mButtonManager.configureButtons(true, true, null));
         waitForUiThreadToSettle();
 
@@ -436,36 +401,9 @@ public class CellBroadcastAlertButtonManagerTest
         assertNotNull("Dismiss button should be present", mDismissButton);
     }
 
-    /**
-     * Configures the test environment by simulating a "translation required" scenario
-     * based on the current system language, and includes location information for the Map button.
-     */
-    private void prepareMapAndTranslateTestEnvironment() {
-        Locale currentLocale = Locale.getDefault();
-        String systemLang = currentLocale.getLanguage();
-
-        String messageLang = "en".equals(systemLang) ? "es" : "en";
-        String messageBody = "Test Message in " + messageLang;
-
-        List<Geometry> geometries = new ArrayList<>();
-        geometries.add(new Circle(new LatLng(37.422, -122.084), 1000.0));
-
-        SmsCbMessage message = new SmsCbMessage(1, 0, 123, new SmsCbLocation("310260"),
-                4370, messageLang, 0, messageBody, 3, null, null,
-                255, geometries, System.currentTimeMillis(), 0, 1);
-
-        Intent intent = createIntentWithMessage(message);
-        startActivityAndSetupButtonManager(intent);
-
-        try {
-            doNothing().when(mMockTranslateManager).detectLanguage(anyString());
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
 
     public void testConfigureButtonsIdempotent() throws Throwable {
-        prepareMapAndTranslateTestEnvironment();
+        startBasicTestEnvironment();
 
         runTestOnUiThread(() -> mButtonManager.configureButtons(true, true, null));
         waitForUiThreadToSettle();
@@ -491,7 +429,7 @@ public class CellBroadcastAlertButtonManagerTest
 
     public void testConfigureButtonsWithTargetLanguageFlagEnabled() throws Throwable {
         CellBroadcastAlertButtonManager.sIsShowTranslateTargetLanguageEnabledForTest = true;
-        prepareMapAndTranslateTestEnvironment();
+        startBasicTestEnvironment();
 
         runTestOnUiThread(() -> mButtonManager.configureButtons(true, true, "Spanish"));
         waitForUiThreadToSettle();
@@ -504,7 +442,7 @@ public class CellBroadcastAlertButtonManagerTest
 
     public void testConfigureButtonsWithTargetLanguageFlagDisabled() throws Throwable {
         CellBroadcastAlertButtonManager.sIsShowTranslateTargetLanguageEnabledForTest = false;
-        prepareMapAndTranslateTestEnvironment();
+        startBasicTestEnvironment();
 
         runTestOnUiThread(() -> mButtonManager.configureButtons(true, true, "Spanish"));
         waitForUiThreadToSettle();
@@ -518,7 +456,7 @@ public class CellBroadcastAlertButtonManagerTest
 
     public void testConfigureButtonsVerticalStackingForLongText() throws Throwable {
         CellBroadcastAlertButtonManager.sIsShowTranslateTargetLanguageEnabledForTest = true;
-        prepareMapAndTranslateTestEnvironment();
+        startBasicTestEnvironment();
 
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < 50; i++) {
