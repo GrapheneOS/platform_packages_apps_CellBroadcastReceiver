@@ -176,6 +176,8 @@
     <string name="notification_cb_settings_changed_title" msgid="8404224790323899805">"បានប្ដូរការ​កំណត់របស់អ្នក"</string>
     <string name="notification_cb_settings_changed_text" msgid="8722470940705858715">"ការ​កំណត់ការប្រកាសអាសន្នតាមប្រព័ន្ធឥតខ្សែត្រូវបានកំណត់​ឡើងវិញ ដោយសារអ្នកបានប្ដូរស៊ីម"</string>
     <string name="button_translate" msgid="905455737012993000">"បកប្រែ"</string>
+    <!-- no translation found for button_translate_to (1000343923977931687) -->
+    <skip />
     <string name="translation_failed_toast" msgid="2716408960127862588">"មិនអាចបកប្រែបានទេ"</string>
     <string name="translation_no_internet_message" msgid="4804236926220494548">"ភ្ជាប់ទៅ Wi-Fi ឬបណ្ដាញ​ទូរសព្ទ​ចល័ត ដើម្បីប្រើការបកប្រែ"</string>
     <string name="translate_button_try_again" msgid="4562449661479576772">"ព្យាយាមម្ដងទៀត"</string>
