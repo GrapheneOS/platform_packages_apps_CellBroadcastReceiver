@@ -176,6 +176,8 @@
     <string name="notification_cb_settings_changed_title" msgid="8404224790323899805">"Je instellingen zijn gewijzigd"</string>
     <string name="notification_cb_settings_changed_text" msgid="8722470940705858715">"De instellingen voor mobiele noodmeldingen zijn gereset omdat je simkaart is gewijzigd"</string>
     <string name="button_translate" msgid="905455737012993000">"Vertalen"</string>
+    <!-- no translation found for button_translate_to (1000343923977931687) -->
+    <skip />
     <string name="translation_failed_toast" msgid="2716408960127862588">"Geen vertaling beschikbaar"</string>
     <string name="translation_no_internet_message" msgid="4804236926220494548">"Maak verbinding met wifi of een mobiel netwerk om vertalingen te gebruiken"</string>
     <string name="translate_button_try_again" msgid="4562449661479576772">"Opnieuw proberen"</string>

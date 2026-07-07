@@ -176,6 +176,8 @@
     <string name="notification_cb_settings_changed_title" msgid="8404224790323899805">"Jūsu iestatījumi tika mainīti"</string>
     <string name="notification_cb_settings_changed_text" msgid="8722470940705858715">"Bezvadu ārkārtas brīdinājumu iestatījumi tika atiestatīti, jo mainījās SIM karte"</string>
     <string name="button_translate" msgid="905455737012993000">"Tulkot"</string>
+    <!-- no translation found for button_translate_to (1000343923977931687) -->
+    <skip />
     <string name="translation_failed_toast" msgid="2716408960127862588">"Tulkojums nav pieejams"</string>
     <string name="translation_no_internet_message" msgid="4804236926220494548">"Izveidojiet savienojumu ar Wi-Fi vai mobilo tīklu, lai izmantotu tulkojumus."</string>
     <string name="translate_button_try_again" msgid="4562449661479576772">"Mēģināt vēlreiz"</string>

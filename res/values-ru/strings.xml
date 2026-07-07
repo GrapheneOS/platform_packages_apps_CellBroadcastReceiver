@@ -176,6 +176,7 @@
     <string name="notification_cb_settings_changed_title" msgid="8404224790323899805">"Настройки были изменены"</string>
     <string name="notification_cb_settings_changed_text" msgid="8722470940705858715">"Настройки экстренных оповещений по беспроводному каналу были сброшены, так как установлена другая SIM-карта"</string>
     <string name="button_translate" msgid="905455737012993000">"Перевести"</string>
+    <string name="button_translate_to" msgid="1000343923977931687">"Перевести (%1$s)"</string>
     <string name="translation_failed_toast" msgid="2716408960127862588">"Перевод недоступен"</string>
     <string name="translation_no_internet_message" msgid="4804236926220494548">"Чтобы воспользоваться функцией перевода, подключитесь к Wi-Fi или мобильной сети."</string>
     <string name="translate_button_try_again" msgid="4562449661479576772">"Повторить"</string>

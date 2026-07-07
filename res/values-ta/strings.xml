@@ -176,6 +176,8 @@
     <string name="notification_cb_settings_changed_title" msgid="8404224790323899805">"உங்கள் அமைப்புகள் மாற்றப்பட்டன"</string>
     <string name="notification_cb_settings_changed_text" msgid="8722470940705858715">"உங்கள் சிம் மாற்றப்பட்டதால் வயர்லெஸ் அவசரகால எச்சரிக்கைகளின் அமைப்புகள் மீட்டமைக்கப்பட்டன"</string>
     <string name="button_translate" msgid="905455737012993000">"மொழிபெயர்"</string>
+    <!-- no translation found for button_translate_to (1000343923977931687) -->
+    <skip />
     <string name="translation_failed_toast" msgid="2716408960127862588">"மொழிபெயர்ப்பு கிடைக்கவில்லை"</string>
     <string name="translation_no_internet_message" msgid="4804236926220494548">"மொழிபெயர்ப்புகளைப் பயன்படுத்த வைஃபை அல்லது மொபைல் நெட்வொர்க்குடன் இணையுங்கள்"</string>
     <string name="translate_button_try_again" msgid="4562449661479576772">"மீண்டும் முயல்க"</string>
