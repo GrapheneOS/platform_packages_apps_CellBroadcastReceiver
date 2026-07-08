@@ -25,6 +25,7 @@ import android.content.ContentProviderClient;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.content.UriMatcher;
 import android.content.res.Resources;
 import android.database.Cursor;
@@ -44,13 +45,13 @@ import android.telephony.SmsCbMessage;
 import android.text.TextUtils;
 import android.util.Log;
 
+import androidx.preference.PreferenceManager;
+
 import com.android.internal.annotations.VisibleForTesting;
 import com.android.modules.utils.build.SdkLevel;
 
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
-import android.content.SharedPreferences;
-import androidx.preference.PreferenceManager;
 
 /**
  * ContentProvider for the database of received cell broadcasts.
@@ -529,6 +530,9 @@ public class CellBroadcastContentProvider extends ContentProvider {
             CellBroadcastResources.getSmsSenderAddressResourceEnglishString(context, message));
         cv.put(Telephony.Sms.Inbox.THREAD_ID, Telephony.Threads.getOrCreateThreadId(context,
             CellBroadcastResources.getSmsSenderAddressResourceEnglishString(context, message)));
+        if (SdkLevel.isAtLeastC()) {
+            cv.put(Telephony.ReadRestriction.RESTRICTED, false);
+        }
         if (CellBroadcastSettings.getResourcesByOperator(context, message.getSubscriptionId(),
                 CellBroadcastReceiver.getRoamingOperatorSupported(context))
             .getBoolean(R.bool.always_mark_sms_read)) {
