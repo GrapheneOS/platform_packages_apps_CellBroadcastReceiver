@@ -769,6 +769,11 @@ public class CellBroadcastAlertDialog extends Activity implements
      */
     @Override
     public void onTranslateClick() {
+        if (Flags.silenceAlertOnTranslate()
+                && getResources().getBoolean(R.bool.mute_by_physical_button)) {
+            stopService(new Intent(this, CellBroadcastAlertAudio.class));
+        }
+
         if (isLanguageTranslateFeatureEnabled()) {
             boolean isConnected = (sIsInternetConnectedForTest != null)
                     ? sIsInternetConnectedForTest
