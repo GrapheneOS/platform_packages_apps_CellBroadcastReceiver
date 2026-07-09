@@ -183,7 +183,9 @@ public class CellBroadcastReceiver extends BroadcastReceiver {
             // configurations once moving back from APM. This should be fixed in lower layer
             // going forward.
             int ss = intent.getIntExtra(EXTRA_VOICE_REG_STATE, ServiceState.STATE_IN_SERVICE);
-            onServiceStateChanged(context, res, ss);
+            int subId = intent.getIntExtra(SubscriptionManager.EXTRA_SUBSCRIPTION_INDEX,
+                    SubscriptionManager.INVALID_SUBSCRIPTION_ID);
+            onServiceStateChanged(context, res, ss, subId);
         } else if (SubscriptionManager.ACTION_DEFAULT_SMS_SUBSCRIPTION_CHANGED.equals(action)) {
             if (!isMockModemRunning()) {
                 startConfigServiceToEnableChannels();
@@ -260,8 +262,19 @@ public class CellBroadcastReceiver extends BroadcastReceiver {
         return SystemProperties.get(key, "").trim();
     }
 
-    private void onServiceStateChanged(Context context, Resources res, int ss) {
-        logd("onServiceStateChanged, ss: " + ss);
+    private void onServiceStateChanged(Context context, Resources res, int ss, int subId) {
+        logd("onServiceStateChanged, ss: " + ss + " subId: " + subId);
+
+        // b/463219964: Only process service state changes for the default subscription.
+        // Non-default subscriptions should not affect the CBR's roaming operator state.
+        int defaultSubId = SubscriptionManager.getDefaultSubscriptionId();
+        if (defaultSubId != SubscriptionManager.INVALID_SUBSCRIPTION_ID
+                && subId != defaultSubId
+                && subId != SubscriptionManager.INVALID_SUBSCRIPTION_ID) {
+            logd("Skip onServiceStateChanged for non-default subId: " + subId);
+            return;
+        }
+
         // check whether to support roaming network
         String roamingOperator = null;
         if (ss != ServiceState.STATE_POWER_OFF) {
