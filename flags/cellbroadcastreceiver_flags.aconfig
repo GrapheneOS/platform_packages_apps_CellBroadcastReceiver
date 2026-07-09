@@ -49,3 +49,10 @@ flag {
     description: "If enabled, the target language name is displayed inside the translate button."
     bug: "469932988"
 }
+
+flag {
+    name: "silence_alert_on_translate"
+    namespace: "cellbroadcast"
+    description: "Silences the CellBroadcast alert audio and vibration immediately when the translate button is clicked."
+    bug: "500256164"
+}
