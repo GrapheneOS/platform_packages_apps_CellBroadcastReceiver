@@ -189,9 +189,12 @@ public class CellBroadcastReceiverTest extends CellBroadcastTest {
     }
 
     @Test
-    public void testOnReceive_actionCarrierConfigChanged() {
+    public void testOnReceive_actionCarrierConfigChanged() throws RemoteException {
         doReturn(CarrierConfigManager.ACTION_CARRIER_CONFIG_CHANGED).when(mIntent).getAction();
         doNothing().when(mCellBroadcastReceiver).enableLauncher();
+        mockDefaultSubId(1);
+        doReturn(1).when(mIntent).getIntExtra(
+                eq(CarrierConfigManager.EXTRA_SUBSCRIPTION_INDEX), anyInt());
         mCellBroadcastReceiver.onReceive(mContext, mIntent);
         verify(mCellBroadcastReceiver).initializeSharedPreference(any(), anyInt());
         verify(mCellBroadcastReceiver).startConfigServiceToEnableChannels();
@@ -574,12 +577,15 @@ public class CellBroadcastReceiverTest extends CellBroadcastTest {
     }
 
     @Test
-    public void testOnServiceStateChange() {
+    public void testOnServiceStateChange() throws RemoteException {
         mFakeSharedPreferences.putInt("service_state", ServiceState.STATE_OUT_OF_SERVICE);
         mFakeSharedPreferences.putString("roaming_operator_supported", "");
         mockTelephonyManager();
         doReturn("android.intent.action.SERVICE_STATE").when(mIntent).getAction();
         doReturn(ServiceState.STATE_IN_SERVICE).when(mIntent).getIntExtra(anyString(), anyInt());
+        mockDefaultSubId(1);
+        doReturn(1).when(mIntent).getIntExtra(
+                eq(SubscriptionManager.EXTRA_SUBSCRIPTION_INDEX), anyInt());
         doReturn(false).when(mMockTelephonyManager).isNetworkRoaming();
         doReturn("123456").when(mMockTelephonyManager).getNetworkOperator();
 
@@ -608,9 +614,28 @@ public class CellBroadcastReceiverTest extends CellBroadcastTest {
         verify(mCellBroadcastReceiver, times(2)).startConfigServiceToEnableChannels();
     }
 
+    @Test
+    public void testOnServiceStateChange_nonDefaultSubId_ignored() throws Exception {
+        mFakeSharedPreferences.putInt("service_state", ServiceState.STATE_OUT_OF_SERVICE);
+        mFakeSharedPreferences.putString("roaming_operator_supported", "");
+        mockTelephonyManager();
+        doReturn("android.intent.action.SERVICE_STATE").when(mIntent).getAction();
+        doReturn(ServiceState.STATE_IN_SERVICE).when(mIntent).getIntExtra(anyString(), anyInt());
+        mockDefaultSubId(1);
+        doReturn(2).when(mIntent).getIntExtra(
+                eq(SubscriptionManager.EXTRA_SUBSCRIPTION_INDEX), anyInt());
+        doReturn(false).when(mMockTelephonyManager).isNetworkRoaming();
+        doReturn("123456").when(mMockTelephonyManager).getNetworkOperator();
+
+        mCellBroadcastReceiver.onReceive(mContext, mIntent);
+
+        verify(mCellBroadcastReceiver, never()).startConfigServiceToEnableChannels();
+        assertThat(mFakeSharedPreferences.getInt("service_state", ServiceState.STATE_POWER_OFF))
+                .isEqualTo(ServiceState.STATE_OUT_OF_SERVICE);
+    }
 
     @Test
-    public void testOnNetworkRoamingChange() {
+    public void testOnNetworkRoamingChange() throws RemoteException {
         assume().that(mEnableRoamingMismatch).isFalse();
         doReturn("").when(mCellBroadcastReceiver).getSystemProperties(any());
 
@@ -619,6 +644,9 @@ public class CellBroadcastReceiverTest extends CellBroadcastTest {
         mockTelephonyManager();
         doReturn("android.intent.action.SERVICE_STATE").when(mIntent).getAction();
         doReturn(ServiceState.STATE_IN_SERVICE).when(mIntent).getIntExtra(anyString(), anyInt());
+        mockDefaultSubId(1);
+        doReturn(1).when(mIntent).getIntExtra(
+                eq(SubscriptionManager.EXTRA_SUBSCRIPTION_INDEX), anyInt());
         doReturn("123456").when(mMockTelephonyManager).getNetworkOperator();
 
         // not roaming, verify not to store the network operator, or call enable channel
@@ -720,7 +748,8 @@ public class CellBroadcastReceiverTest extends CellBroadcastTest {
     }
 
     @Test
-    public void testOnNetworkRoamingChange_enableRoamingMismatchFlagEnabled() {
+    public void testOnNetworkRoamingChange_enableRoamingMismatchFlagEnabled()
+        throws RemoteException {
         assume().that(mEnableRoamingMismatch).isTrue();
         doReturn(Arrays.asList("123456")).when(mMockTelephonyManager).getEquivalentHomePlmns();
         doReturn("").when(mCellBroadcastReceiver).getSystemProperties(any());
@@ -730,6 +759,9 @@ public class CellBroadcastReceiverTest extends CellBroadcastTest {
         mockTelephonyManager();
         doReturn("android.intent.action.SERVICE_STATE").when(mIntent).getAction();
         doReturn(ServiceState.STATE_IN_SERVICE).when(mIntent).getIntExtra(anyString(), anyInt());
+        mockDefaultSubId(1);
+        doReturn(1).when(mIntent).getIntExtra(
+                eq(SubscriptionManager.EXTRA_SUBSCRIPTION_INDEX), anyInt());
         doReturn("123456").when(mMockTelephonyManager).getNetworkOperator();
 
         // not roaming, verify not to store the network operator, or call enable channel
@@ -831,7 +863,7 @@ public class CellBroadcastReceiverTest extends CellBroadcastTest {
     }
 
     @Test
-    public void testOnSimlessChange() {
+    public void testOnSimlessChange() throws RemoteException {
         doReturn("").when(mCellBroadcastReceiver).getSystemProperties(any());
 
         mFakeSharedPreferences.putInt("service_state", ServiceState.STATE_IN_SERVICE);
@@ -841,6 +873,9 @@ public class CellBroadcastReceiverTest extends CellBroadcastTest {
         doReturn("android.intent.action.SERVICE_STATE").when(mIntent).getAction();
         doReturn(ServiceState.STATE_OUT_OF_SERVICE).when(mIntent)
                 .getIntExtra(anyString(), anyInt());
+        mockDefaultSubId(1);
+        doReturn(1).when(mIntent).getIntExtra(
+                eq(SubscriptionManager.EXTRA_SUBSCRIPTION_INDEX), anyInt());
         doReturn("").when(mMockTelephonyManager).getSimOperator();
         doReturn("").when(mMockTelephonyManager).getNetworkOperator();
         doReturn(false).when(mMockTelephonyManager).isNetworkRoaming();
@@ -871,6 +906,9 @@ public class CellBroadcastReceiverTest extends CellBroadcastTest {
 
         doReturn(ServiceState.STATE_OUT_OF_SERVICE).when(mIntent)
                 .getIntExtra(anyString(), anyInt());
+        mockDefaultSubId(1);
+        doReturn(1).when(mIntent).getIntExtra(
+                eq(SubscriptionManager.EXTRA_SUBSCRIPTION_INDEX), anyInt());
         doReturn("123456").when(mMockTelephonyManager).getSimOperator();
         doReturn("123456").when(mMockTelephonyManager).getNetworkOperator();
 
@@ -975,7 +1013,8 @@ public class CellBroadcastReceiverTest extends CellBroadcastTest {
     }
 
     @Test
-    public void testRoamingSupportNotTriggeredOnOperatorMismatch_GoogleFiCase_FlagDisabled() {
+    public void testRoamingSupportNotTriggeredOnOperatorMismatch_GoogleFiCase_FlagDisabled()
+        throws RemoteException {
         assume().that(mEnableRoamingMismatch).isFalse();
         mockTelephonyManager();
         mFakeSharedPreferences.putString("roaming_operator_supported", "");
@@ -988,6 +1027,9 @@ public class CellBroadcastReceiverTest extends CellBroadcastTest {
         doReturn(new String[] {"XXXXXX"}).when(mResources).getStringArray(anyInt());
         doReturn(CellBroadcastReceiver.ACTION_SERVICE_STATE).when(mIntent).getAction();
         doReturn(ServiceState.STATE_IN_SERVICE).when(mIntent).getIntExtra(anyString(), anyInt());
+        mockDefaultSubId(1);
+        doReturn(1).when(mIntent).getIntExtra(
+                eq(SubscriptionManager.EXTRA_SUBSCRIPTION_INDEX), anyInt());
 
         mCellBroadcastReceiver.onReceive(mContext, mIntent);
 
@@ -995,7 +1037,8 @@ public class CellBroadcastReceiverTest extends CellBroadcastTest {
     }
 
     @Test
-    public void testRoamingSupportTriggeredOnOperatorMismatch_GoogleFiCase_FlagEnabled() {
+    public void testRoamingSupportTriggeredOnOperatorMismatch_GoogleFiCase_FlagEnabled()
+        throws RemoteException {
         assume().that(mEnableRoamingMismatch).isTrue();
         mockTelephonyManager();
         mFakeSharedPreferences.putString("roaming_operator_supported", "");
@@ -1008,6 +1051,9 @@ public class CellBroadcastReceiverTest extends CellBroadcastTest {
         doReturn(new String[] {"XXXXXX"}).when(mResources).getStringArray(anyInt());
         doReturn(CellBroadcastReceiver.ACTION_SERVICE_STATE).when(mIntent).getAction();
         doReturn(ServiceState.STATE_IN_SERVICE).when(mIntent).getIntExtra(anyString(), anyInt());
+        mockDefaultSubId(1);
+        doReturn(1).when(mIntent).getIntExtra(
+                eq(SubscriptionManager.EXTRA_SUBSCRIPTION_INDEX), anyInt());
 
         mCellBroadcastReceiver.onReceive(mContext, mIntent);
 
@@ -1017,7 +1063,8 @@ public class CellBroadcastReceiverTest extends CellBroadcastTest {
     }
 
     @Test
-    public void testRoamingSupportNotTriggeredOnCountryIsoFallback_EmergencyMode_FlagDisabled() {
+    public void testRoamingSupportNotTriggeredOnCountryIsoFallback_EmergencyMode_FlagDisabled()
+        throws RemoteException {
         assume().that(mEnableRoamingMismatch).isFalse();
         mockTelephonyManager();
         mFakeSharedPreferences.putString("roaming_operator_supported", "");
@@ -1030,6 +1077,9 @@ public class CellBroadcastReceiverTest extends CellBroadcastTest {
         doReturn(new String[] {"XXXXXX"}).when(mResources).getStringArray(anyInt());
         doReturn(CellBroadcastReceiver.ACTION_SERVICE_STATE).when(mIntent).getAction();
         doReturn(ServiceState.STATE_IN_SERVICE).when(mIntent).getIntExtra(anyString(), anyInt());
+        mockDefaultSubId(1);
+        doReturn(1).when(mIntent).getIntExtra(
+                eq(SubscriptionManager.EXTRA_SUBSCRIPTION_INDEX), anyInt());
 
         mCellBroadcastReceiver.onReceive(mContext, mIntent);
 
@@ -1037,7 +1087,8 @@ public class CellBroadcastReceiverTest extends CellBroadcastTest {
     }
 
     @Test
-    public void testRoamingSupportTriggeredOnCountryIsoFallback_EmergencyMode_FlagEnabled() {
+    public void testRoamingSupportTriggeredOnCountryIsoFallback_EmergencyMode_FlagEnabled()
+        throws RemoteException {
         assume().that(mEnableRoamingMismatch).isTrue();
         mockTelephonyManager();
         mFakeSharedPreferences.putString("roaming_operator_supported", "");
@@ -1050,6 +1101,9 @@ public class CellBroadcastReceiverTest extends CellBroadcastTest {
         doReturn(new String[] {"XXXXXX"}).when(mResources).getStringArray(anyInt());
         doReturn(CellBroadcastReceiver.ACTION_SERVICE_STATE).when(mIntent).getAction();
         doReturn(ServiceState.STATE_IN_SERVICE).when(mIntent).getIntExtra(anyString(), anyInt());
+        mockDefaultSubId(1);
+        doReturn(1).when(mIntent).getIntExtra(
+                eq(SubscriptionManager.EXTRA_SUBSCRIPTION_INDEX), anyInt());
 
         mCellBroadcastReceiver.onReceive(mContext, mIntent);
 
@@ -1057,13 +1111,17 @@ public class CellBroadcastReceiverTest extends CellBroadcastTest {
     }
 
     @Test
-    public void testRoamingSupport_ExceptionGracefulFallback_FlagEnabled() {
+    public void testRoamingSupport_ExceptionGracefulFallback_FlagEnabled()
+        throws RemoteException {
         assume().that(mEnableRoamingMismatch).isTrue();
         mockTelephonyManager();
         mFakeSharedPreferences.putString("roaming_operator_supported", "");
 
         doReturn(CellBroadcastReceiver.ACTION_SERVICE_STATE).when(mIntent).getAction();
         doReturn(ServiceState.STATE_IN_SERVICE).when(mIntent).getIntExtra(anyString(), anyInt());
+        mockDefaultSubId(1);
+        doReturn(1).when(mIntent).getIntExtra(
+                eq(SubscriptionManager.EXTRA_SUBSCRIPTION_INDEX), anyInt());
         doReturn(false).when(mMockTelephonyManager).isNetworkRoaming();
         doReturn("40486").when(mMockTelephonyManager).getNetworkOperator();
         doReturn("23201").when(mMockTelephonyManager).getSimOperator();
