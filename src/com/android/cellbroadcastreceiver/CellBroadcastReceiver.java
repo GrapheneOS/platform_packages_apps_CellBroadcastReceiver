@@ -156,6 +156,7 @@ public class CellBroadcastReceiver extends BroadcastReceiver {
         } else if (CarrierConfigManager.ACTION_CARRIER_CONFIG_CHANGED.equals(action)) {
             if (!intent.getBooleanExtra(
                     "android.telephony.extra.REBROADCAST_ON_UNLOCK", false)) {
+                CellBroadcastRestrictedModeHelper.syncRestrictedModePolicy(context);
                 resetCellBroadcastChannelRanges();
                 int subId = intent.getIntExtra(CarrierConfigManager.EXTRA_SUBSCRIPTION_INDEX,
                         SubscriptionManager.INVALID_SUBSCRIPTION_ID);
@@ -634,6 +635,11 @@ public class CellBroadcastReceiver extends BroadcastReceiver {
                 // default.
                 if (ActivityManager.isRunningInUserTestHarness()) {
                     Log.d(TAG, "In test harness mode. Turn off emergency alert by default.");
+                    sp.edit().putBoolean(CellBroadcastSettings.KEY_ENABLE_ALERTS_MASTER_TOGGLE,
+                            false).apply();
+                }
+                if (CellBroadcastRestrictedModeHelper.isRestrictedMode(context)) {
+                    Log.d(TAG, "In restricted mode. Turn off emergency alert by default.");
                     sp.edit().putBoolean(CellBroadcastSettings.KEY_ENABLE_ALERTS_MASTER_TOGGLE,
                             false).apply();
                 }

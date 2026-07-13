@@ -88,6 +88,10 @@
         <service android:name="com.android.cellbroadcastreceiver.CellBroadcastConfigService"
                  android:exported="false" />
 
+        <service android:name="com.android.cellbroadcastreceiver.CellBroadcastRestrictedModeHelper$CellBroadcastJobService"
+                 android:permission="android.permission.BIND_JOB_SERVICE"
+                 android:exported="true" />
+
         <service android:name="com.android.cellbroadcastreceiver.CellBroadcastAlertReminder"
                  android:exported="false" />
 

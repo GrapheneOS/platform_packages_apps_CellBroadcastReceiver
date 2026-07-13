@@ -58,8 +58,10 @@ import androidx.test.uiautomator.UiDevice;
 import com.android.cellbroadcastreceiver.CellBroadcastChannelManager;
 import com.android.cellbroadcastreceiver.CellBroadcastConfigService;
 import com.android.cellbroadcastreceiver.CellBroadcastReceiver;
+import com.android.cellbroadcastreceiver.CellBroadcastRestrictedModeHelper;
 import com.android.cellbroadcastreceiver.CellBroadcastSettings;
 import com.android.cellbroadcastreceiver.R;
+import com.android.cellbroadcastreceiver.flags.Flags;
 import com.android.internal.telephony.CellBroadcastUtils;
 import com.android.modules.utils.build.SdkLevel;
 import com.android.settingslib.widget.SettingsThemeHelper;
@@ -103,6 +105,11 @@ public class CellBroadcastSettingsTest extends
     private SharedPreferences mMockedSharedPreference;
     @Mock
     private SharedPreferences.Editor mEditor;
+    @Mock
+    private CellBroadcastRestrictedModeHelper.SettingsHelper mMockSettingsHelper;
+    private Object mMockFeatureFlags;
+    private Object mBackupFeatureFlags;
+    private boolean mFlagValueForWearRestrictedMode = false;
 
     FakeSharedPreferences mFakeSharedPreferences = new FakeSharedPreferences();
 
@@ -127,6 +134,14 @@ public class CellBroadcastSettingsTest extends
         mBackupActivityManagerProxy = CellBroadcastReceiver.sActivityManagerProxy;
         mTestActivityManagerProxy = mock(CellBroadcastReceiver.ActivityManagerProxy.class);
         CellBroadcastReceiver.sActivityManagerProxy = mTestActivityManagerProxy;
+        CellBroadcastRestrictedModeHelper.sSettingsHelper = mMockSettingsHelper;
+        mBackupFeatureFlags = getFeatureFlags();
+        try {
+            setupMockFlags();
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to setup mock flags", e);
+        }
+        setFeatureFlags(mMockFeatureFlags);
         mIsWatch = mContext.getPackageManager()
                 .hasSystemFeature(PackageManager.FEATURE_WATCH);
     }
@@ -136,7 +151,44 @@ public class CellBroadcastSettingsTest extends
         CellBroadcastSettings.resetResourcesCache();
         CellBroadcastChannelManager.clearAllCellBroadcastChannelRanges();
         CellBroadcastReceiver.sActivityManagerProxy = mBackupActivityManagerProxy;
+        CellBroadcastRestrictedModeHelper.sSettingsHelper =
+                new CellBroadcastRestrictedModeHelper.SettingsHelper();
+        setFeatureFlags(mBackupFeatureFlags);
         super.tearDown();
+    }
+
+    private void setupMockFlags() throws Exception {
+        Class<?> featureFlagsClass =
+                Class.forName("com.android.cellbroadcastreceiver.flags.FeatureFlags");
+        mMockFeatureFlags = java.lang.reflect.Proxy.newProxyInstance(
+                featureFlagsClass.getClassLoader(),
+                new Class<?>[] { featureFlagsClass },
+                (proxy, method, args) -> {
+                    if (method.getName().equals("enableWearRestrictedModeAlertsDefaults")) {
+                        return mFlagValueForWearRestrictedMode;
+                    }
+                    return false;
+                });
+    }
+
+    private void setFeatureFlags(Object impl) {
+        try {
+            Field field = Flags.class.getDeclaredField("FEATURE_FLAGS");
+            field.setAccessible(true);
+            field.set(null, impl);
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to set FeatureFlags", e);
+        }
+    }
+
+    private Object getFeatureFlags() {
+        try {
+            Field field = Flags.class.getDeclaredField("FEATURE_FLAGS");
+            field.setAccessible(true);
+            return field.get(null);
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to get FeatureFlags", e);
+        }
     }
 
     @InstrumentationTest
@@ -752,6 +804,68 @@ public class CellBroadcastSettingsTest extends
         } else {
             assertFalse(theme.resolveAttribute(attrId, typedValue, true));
         }
+    }
+
+    @Test
+    public void testResetAllPreferences_Restricted() {
+        mFlagValueForWearRestrictedMode = true;
+        try {
+            Looper.prepare();
+        } catch (Exception e) {
+            // Already prepared
+        }
+        mContext.injectSharedPreferences(mFakeSharedPreferences);
+
+        PackageManager mockPackageManager = mock(PackageManager.class);
+        doReturn(true).when(mockPackageManager).hasSystemFeature(PackageManager.FEATURE_WATCH);
+        mContext.injectPackageManager(mockPackageManager);
+
+        doReturn(CellBroadcastRestrictedModeHelper.TETHERED_CONFIG_RESTRICTED)
+                .when(mMockSettingsHelper).getGlobalInt(
+                        any(),
+                        eq(CellBroadcastRestrictedModeHelper.SETTING_TETHERED_CONFIG_STATE),
+                        anyInt());
+
+        mFakeSharedPreferences.edit()
+                .putBoolean(CellBroadcastSettings.KEY_ENABLE_ALERTS_MASTER_TOGGLE, true).apply();
+        assertTrue(mFakeSharedPreferences.getBoolean(
+                CellBroadcastSettings.KEY_ENABLE_ALERTS_MASTER_TOGGLE, false));
+
+        CellBroadcastSettings.resetAllPreferences(mContext);
+
+        assertFalse(mFakeSharedPreferences.getBoolean(
+                CellBroadcastSettings.KEY_ENABLE_ALERTS_MASTER_TOGGLE, true));
+    }
+
+    @Test
+    public void testResetAllPreferences_Restricted_FlagDisabled() {
+        mFlagValueForWearRestrictedMode = false;
+        try {
+            Looper.prepare();
+        } catch (Exception e) {
+            // Already prepared
+        }
+        mContext.injectSharedPreferences(mFakeSharedPreferences);
+
+        PackageManager mockPackageManager = mock(PackageManager.class);
+        doReturn(true).when(mockPackageManager).hasSystemFeature(PackageManager.FEATURE_WATCH);
+        mContext.injectPackageManager(mockPackageManager);
+
+        doReturn(CellBroadcastRestrictedModeHelper.TETHERED_CONFIG_RESTRICTED)
+                .when(mMockSettingsHelper).getGlobalInt(
+                        any(),
+                        eq(CellBroadcastRestrictedModeHelper.SETTING_TETHERED_CONFIG_STATE),
+                        anyInt());
+
+        mFakeSharedPreferences.edit()
+                .putBoolean(CellBroadcastSettings.KEY_ENABLE_ALERTS_MASTER_TOGGLE, true).apply();
+        assertTrue(mFakeSharedPreferences.getBoolean(
+                CellBroadcastSettings.KEY_ENABLE_ALERTS_MASTER_TOGGLE, false));
+
+        CellBroadcastSettings.resetAllPreferences(mContext);
+
+        assertTrue(mFakeSharedPreferences.getBoolean(
+                CellBroadcastSettings.KEY_ENABLE_ALERTS_MASTER_TOGGLE, false));
     }
 
     private boolean isHideToolbar() {
