@@ -259,6 +259,8 @@ public class CellBroadcastAlertButtonManager {
                 if (showTranslate) mTranslateContainer.setLayoutParams(buttonParams);
 
                 mDismissButton.setLayoutParams(buttonParams);
+                mDismissButton.setPadding(0, mDismissButton.getPaddingTop(), 0,
+                        mDismissButton.getPaddingBottom());
             } else {
                 mButtonBar.setGravity(Gravity.CENTER_HORIZONTAL | Gravity.CENTER_VERTICAL);
                 LinearLayout.LayoutParams dismissParams =
