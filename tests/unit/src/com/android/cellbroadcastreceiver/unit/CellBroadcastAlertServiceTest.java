@@ -485,6 +485,49 @@ public class CellBroadcastAlertServiceTest extends
                 CellBroadcastAlertAudio.ALERT_AUDIO_OVERRIDE_DND_EXTRA, false));
     }
 
+    public void testAudioIntentWithOverrideDndDefault() {
+        doReturn(new String[]{
+                "0x1113:rat=gsm, emergency=true"
+                }).when(mResources).getStringArray(
+                eq(com.android.cellbroadcastreceiver.R.array
+                        .additional_cbs_channels_strings));
+        doReturn(false).when(mResources).getBoolean(
+                eq(com.android.cellbroadcastreceiver.R.bool.override_dnd));
+        doReturn(true).when(mResources).getBoolean(
+                eq(com.android.cellbroadcastreceiver.R.bool.show_override_dnd_settings));
+        doReturn(true).when(mResources).getBoolean(
+                eq(com.android.cellbroadcastreceiver.R.bool.override_dnd_default));
+
+        // Simulate SharedPreferences not containing KEY_OVERRIDE_DND by returning the default value
+        when(mMockedSharedPreferences.getBoolean(
+                eq(CellBroadcastSettings.KEY_OVERRIDE_DND), anyBoolean()))
+                .thenAnswer(invocation -> invocation.getArgument(1));
+
+        Intent intent = new Intent(mContext, CellBroadcastAlertService.class);
+        intent.setAction(SHOW_NEW_ALERT_ACTION);
+
+        SmsCbMessage message = createMessageForCmasMessageClass(13788634, 0x1113, 0x1113);
+        intent.putExtra("message", message);
+        startService(intent);
+        waitForServiceIntent();
+
+        // Verify that ALERT_AUDIO_OVERRIDE_DND_EXTRA is true because of override_dnd_default
+        assertTrue(mServiceIntentToVerify.getBooleanExtra(
+                CellBroadcastAlertAudio.ALERT_AUDIO_OVERRIDE_DND_EXTRA, false));
+
+        // Now test with override_dnd_default = false
+        doReturn(false).when(mResources).getBoolean(
+                eq(com.android.cellbroadcastreceiver.R.bool.override_dnd_default));
+
+        mServiceIntentToVerify = null;
+        startService(intent);
+        waitForServiceIntent();
+
+        // Verify that ALERT_AUDIO_OVERRIDE_DND_EXTRA is false because of override_dnd_default
+        assertFalse(mServiceIntentToVerify.getBooleanExtra(
+                CellBroadcastAlertAudio.ALERT_AUDIO_OVERRIDE_DND_EXTRA, false));
+    }
+
     public void testShowNewAlertWithNotificationInRoaming() {
         if (!SdkLevel.isAtLeastS() || mIsWatch) {
             return;

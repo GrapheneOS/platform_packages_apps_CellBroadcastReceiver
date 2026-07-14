@@ -779,7 +779,8 @@ public class CellBroadcastAlertService extends Service {
         boolean isWatch = getPackageManager().hasSystemFeature(PackageManager.FEATURE_WATCH);
         boolean isOverallEnabledOverrideDnD =
                 (res.getBoolean(R.bool.show_override_dnd_settings)
-                && prefs.getBoolean(CellBroadcastSettings.KEY_OVERRIDE_DND, false))
+                && prefs.getBoolean(CellBroadcastSettings.KEY_OVERRIDE_DND,
+                        res.getBoolean(R.bool.override_dnd_default)))
                 || resByOperator.getBoolean(R.bool.override_dnd);
         if (isOverallEnabledOverrideDnD || (range != null && range.mOverrideDnd)) {
             audioIntent.putExtra(CellBroadcastAlertAudio.ALERT_AUDIO_OVERRIDE_DND_EXTRA, true);
