@@ -308,6 +308,11 @@ public class CellBroadcastSettings extends CollapsingToolbarBaseActivity {
         } else {
             PreferenceManager.setDefaultValues(c, R.xml.preferences, true);
         }
+        if (CellBroadcastRestrictedModeHelper.isRestrictedMode(c)) {
+            Log.d(TAG, "In restricted mode. Turn off emergency alert by default on reset.");
+            PreferenceManager.getDefaultSharedPreferences(c).edit()
+                    .putBoolean(KEY_ENABLE_ALERTS_MASTER_TOGGLE, false).apply();
+        }
         setPreferenceChanged(c, false);
     }
 
@@ -324,6 +329,19 @@ public class CellBroadcastSettings extends CollapsingToolbarBaseActivity {
     private static void setPreferenceChanged(Context c, boolean changed) {
         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(c);
         sp.edit().putBoolean(ANY_PREFERENCE_CHANGED_BY_USER, changed).apply();
+    }
+
+    /**
+     * Notify the system that area info updates are enabled/disabled.
+     * @param context the application context
+     * @param enabled whether area info updates are enabled
+     */
+    public static void notifyAreaInfoUpdate(Context context, boolean enabled) {
+        Intent areaInfoIntent = new Intent(AREA_INFO_UPDATE_ACTION);
+        areaInfoIntent.putExtra(AREA_INFO_UPDATE_ENABLED_EXTRA, enabled);
+        // sending broadcast protected by the permission which is only
+        // granted for CBR mainline module.
+        context.sendBroadcastAsUser(areaInfoIntent, UserHandle.SYSTEM, CBR_MODULE_PERMISSION);
     }
 
     /**
@@ -483,7 +501,8 @@ public class CellBroadcastSettings extends CollapsingToolbarBaseActivity {
                             // check if area update was disabled
                             if (pref.getKey().equals(KEY_ENABLE_AREA_UPDATE_INFO_ALERTS)) {
                                 boolean isEnabledAlert = (Boolean) newValue;
-                                notifyAreaInfoUpdate(isEnabledAlert);
+                                CellBroadcastSettings.notifyAreaInfoUpdate(
+                                        getContext(), isEnabledAlert);
                             }
 
                             onPreferenceChangedByUser(getContext(), true);
@@ -880,8 +899,9 @@ public class CellBroadcastSettings extends CollapsingToolbarBaseActivity {
                 mAreaUpdateInfoCheckBox.setChecked(
                         resetCarrierDefault ? alertsEnabled && res.getBoolean(
                                 R.bool.area_update_info_alerts_enabled_default) : alertsEnabled);
-                notifyAreaInfoUpdate(resetCarrierDefault ? alertsEnabled && res.getBoolean(
-                        R.bool.area_update_info_alerts_enabled_default) : alertsEnabled);
+                CellBroadcastSettings.notifyAreaInfoUpdate(getContext(),
+                        resetCarrierDefault ? alertsEnabled && res.getBoolean(
+                                R.bool.area_update_info_alerts_enabled_default) : alertsEnabled);
             }
             if (mEmergencyAlertsCheckBox != null) {
                 mEmergencyAlertsCheckBox.setEnabled(alertsEnabled);
@@ -920,16 +940,6 @@ public class CellBroadcastSettings extends CollapsingToolbarBaseActivity {
                                 : alertsEnabled);
             }
         }
-
-        private void notifyAreaInfoUpdate(boolean enabled) {
-            Intent areaInfoIntent = new Intent(AREA_INFO_UPDATE_ACTION);
-            areaInfoIntent.putExtra(AREA_INFO_UPDATE_ENABLED_EXTRA, enabled);
-            // sending broadcast protected by the permission which is only
-            // granted for CBR mainline module.
-            getContext().sendBroadcastAsUser(areaInfoIntent, UserHandle.SYSTEM,
-                    CBR_MODULE_PERMISSION);
-        }
-
 
         @Override
         public void onResume() {
@@ -1118,7 +1128,8 @@ public class CellBroadcastSettings extends CollapsingToolbarBaseActivity {
                             // check if area update was disabled
                             if (pref.getKey().equals(KEY_ENABLE_AREA_UPDATE_INFO_ALERTS)) {
                                 boolean isEnabledAlert = (Boolean) newValue;
-                                notifyAreaInfoUpdate(isEnabledAlert);
+                                CellBroadcastSettings.notifyAreaInfoUpdate(
+                                        getContext(), isEnabledAlert);
                             }
 
                             onPreferenceChangedByUser(getContext(), true);
@@ -1515,8 +1526,9 @@ public class CellBroadcastSettings extends CollapsingToolbarBaseActivity {
                 mAreaUpdateInfoCheckBox.setChecked(
                         resetCarrierDefault ? alertsEnabled && res.getBoolean(
                                 R.bool.area_update_info_alerts_enabled_default) : alertsEnabled);
-                notifyAreaInfoUpdate(resetCarrierDefault ? alertsEnabled && res.getBoolean(
-                        R.bool.area_update_info_alerts_enabled_default) : alertsEnabled);
+                CellBroadcastSettings.notifyAreaInfoUpdate(getContext(),
+                        resetCarrierDefault ? alertsEnabled && res.getBoolean(
+                                R.bool.area_update_info_alerts_enabled_default) : alertsEnabled);
             }
             if (mEmergencyAlertsCheckBox != null) {
                 mEmergencyAlertsCheckBox.setEnabled(alertsEnabled);
@@ -1555,16 +1567,6 @@ public class CellBroadcastSettings extends CollapsingToolbarBaseActivity {
                                 : alertsEnabled);
             }
         }
-
-        private void notifyAreaInfoUpdate(boolean enabled) {
-            Intent areaInfoIntent = new Intent(AREA_INFO_UPDATE_ACTION);
-            areaInfoIntent.putExtra(AREA_INFO_UPDATE_ENABLED_EXTRA, enabled);
-            // sending broadcast protected by the permission which is only
-            // granted for CBR mainline module.
-            getContext().sendBroadcastAsUser(areaInfoIntent, UserHandle.SYSTEM,
-                    CBR_MODULE_PERMISSION);
-        }
-
 
         @Override
         public void onResume() {

@@ -26,44 +26,44 @@
 
     <!-- 4370, 4383: Very severe alert -->
     <string-array name="cmas_presidential_alerts_channels_range_strings" translatable="false">
-        <item>0x1112:rat=gsm, emergency=true, alert_duration=31500, always_on=true, override_dnd=true, vibration=0|500|500|500|500|500|500|1000|500|1000|500|1000|500|500|500|500|500|500|500, pulsation=0xffffffff|31500</item>
+        <item>0x1112:rat=gsm, emergency=true, alert_duration=31500, always_on=true, override_dnd=true, vibration=0|500|500|500|500|500|500|1000|500|1000|500|1000|500|500|500|500|500|500|500</item>
         <!-- additional language -->
-        <item>0x111F:rat=gsm, emergency=true, alert_duration=31500, always_on=true, override_dnd=true, vibration=0|500|500|500|500|500|500|1000|500|1000|500|1000|500|500|500|500|500|500|500, pulsation=0xffffffff|31500, filter_language=true</item>
+        <item>0x111F:rat=gsm, emergency=true, alert_duration=31500, always_on=true, override_dnd=true, vibration=0|500|500|500|500|500|500|1000|500|1000|500|1000|500|500|500|500|500|500|500, filter_language=true</item>
     </string-array>
 
     <!-- 4371, 4384: Severe alert -->
     <string-array name="cmas_alert_extreme_channels_range_strings" translatable="false">
-        <item>0x1113:rat=gsm, emergency=true, alert_duration=31500, override_dnd=true, vibration=0|500|500|500|500|500|500|1000|500|1000|500|1000|500|500|500|500|500|500|500, pulsation=0xffffffff|31500</item>
+        <item>0x1113:rat=gsm, emergency=true, alert_duration=31500, override_dnd=true, vibration=0|500|500|500|500|500|500|1000|500|1000|500|1000|500|500|500|500|500|500|500</item>
         <!-- additional language -->
-        <item>0x1120:rat=gsm, emergency=true, alert_duration=31500, override_dnd=true, vibration=0|500|500|500|500|500|500|1000|500|1000|500|1000|500|500|500|500|500|500|500, pulsation=0xffffffff|31500, filter_language=true</item>
+        <item>0x1120:rat=gsm, emergency=true, alert_duration=31500, override_dnd=true, vibration=0|500|500|500|500|500|500|1000|500|1000|500|1000|500|500|500|500|500|500|500, filter_language=true</item>
     </string-array>
 
     <!-- 4375, 4388: Very important alert -->
     <string-array name="cmas_alerts_severe_range_strings" translatable="false">
-        <item>0x1117:rat=gsm, emergency=true, alert_duration=31500, override_dnd=true, vibration=0|500|500|500|500|500|500|1000|500|1000|500|1000|500|500|500|500|500|500|500, pulsation=0xffffffff|31500</item>
+        <item>0x1117:rat=gsm, emergency=true, alert_duration=31500, override_dnd=true, vibration=0|500|500|500|500|500|500|1000|500|1000|500|1000|500|500|500|500|500|500|500</item>
         <!-- additional language -->
-        <item>0x1124:rat=gsm, emergency=true, alert_duration=31500, override_dnd=true, vibration=0|500|500|500|500|500|500|1000|500|1000|500|1000|500|500|500|500|500|500|500, pulsation=0xffffffff|31500, filter_language=true</item>
+        <item>0x1124:rat=gsm, emergency=true, alert_duration=31500, override_dnd=true, vibration=0|500|500|500|500|500|500|1000|500|1000|500|1000|500|500|500|500|500|500|500, filter_language=true</item>
     </string-array>
 
     <!-- 4396, 4397: Important alert -->
     <string-array name="public_safety_messages_channels_range_strings" translatable="false">
-        <item>0x112C:rat=gsm, emergency=true, alert_duration=31500, override_dnd=true, vibration=0|500|500|500|500|500|500|1000|500|1000|500|1000|500|500|500|500|500|500|500, pulsation=0xffffffff|31500</item>
+        <item>0x112C:rat=gsm, emergency=true, alert_duration=31500, override_dnd=true, vibration=0|500|500|500|500|500|500|1000|500|1000|500|1000|500|500|500|500|500|500|500</item>
         <!-- additional language -->
-        <item>0x112D:rat=gsm, emergency=true, alert_duration=31500, override_dnd=true, vibration=0|500|500|500|500|500|500|1000|500|1000|500|1000|500|500|500|500|500|500|500, pulsation=0xffffffff|31500, filter_language=true</item>
+        <item>0x112D:rat=gsm, emergency=true, alert_duration=31500, override_dnd=true, vibration=0|500|500|500|500|500|500|1000|500|1000|500|1000|500|500|500|500|500|500|500, filter_language=true</item>
     </string-array>
 
     <!-- 4379, 4392: Alert -->
     <string-array name="cmas_amber_alerts_channels_range_strings" translatable="false">
-        <item>0x111B:rat=gsm, emergency=true, alert_duration=31500, override_dnd=true, vibration=0|500|500|500|500|500|500|1000|500|1000|500|1000|500|500|500|500|500|500|500, pulsation=0xffffffff|31500</item>
+        <item>0x111B:rat=gsm, emergency=true, alert_duration=31500, override_dnd=true, vibration=0|500|500|500|500|500|500|1000|500|1000|500|1000|500|500|500|500|500|500|500</item>
         <!-- additional language -->
-        <item>0x1128:rat=gsm, emergency=true, alert_duration=31500, override_dnd=true, vibration=0|500|500|500|500|500|500|1000|500|1000|500|1000|500|500|500|500|500|500|500, pulsation=0xffffffff|31500, filter_language=true</item>
+        <item>0x1128:rat=gsm, emergency=true, alert_duration=31500, override_dnd=true, vibration=0|500|500|500|500|500|500|1000|500|1000|500|1000|500|500|500|500|500|500|500, filter_language=true</item>
     </string-array>
 
     <!-- 4380, 4393: Test alert -->
     <string-array name="required_monthly_test_range_strings" translatable="false">
-        <item>0x111C:rat=gsm, emergency=true, alert_duration=31500, override_dnd=true, vibration=0|500|500|500|500|500|500|1000|500|1000|500|1000|500|500|500|500|500|500|500, pulsation=0xffffffff|31500</item>
+        <item>0x111C:rat=gsm, emergency=true, alert_duration=31500, override_dnd=true, vibration=0|500|500|500|500|500|500|1000|500|1000|500|1000|500|500|500|500|500|500|500</item>
         <!-- additional language -->
-        <item>0x1129:rat=gsm, emergency=true, alert_duration=31500, override_dnd=true, vibration=0|500|500|500|500|500|500|1000|500|1000|500|1000|500|500|500|500|500|500|500, pulsation=0xffffffff|31500, filter_language=true</item>
+        <item>0x1129:rat=gsm, emergency=true, alert_duration=31500, override_dnd=true, vibration=0|500|500|500|500|500|500|1000|500|1000|500|1000|500|500|500|500|500|500|500, filter_language=true</item>
     </string-array>
 
     <string-array name="exercise_alert_range_strings" translatable="false" />

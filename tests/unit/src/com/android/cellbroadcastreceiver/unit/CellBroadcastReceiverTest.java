@@ -39,6 +39,8 @@ import static org.mockito.Mockito.verify;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.content.IContentProvider;
+import android.app.job.JobInfo;
+import android.app.job.JobScheduler;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageInfo;
@@ -49,6 +51,8 @@ import android.media.AudioDeviceInfo;
 import android.os.RemoteException;
 import android.os.UserHandle;
 import android.os.UserManager;
+import android.platform.test.annotations.DisableFlags;
+import android.platform.test.annotations.EnableFlags;
 import android.platform.test.flag.junit.SetFlagsRule;
 import android.provider.Telephony;
 import android.telephony.CarrierConfigManager;
@@ -61,6 +65,7 @@ import android.telephony.cdma.CdmaSmsCbProgramData;
 import com.android.cellbroadcastreceiver.CellBroadcastAlertService;
 import com.android.cellbroadcastreceiver.CellBroadcastListActivity;
 import com.android.cellbroadcastreceiver.CellBroadcastReceiver;
+import com.android.cellbroadcastreceiver.CellBroadcastRestrictedModeHelper;
 import com.android.cellbroadcastreceiver.CellBroadcastSettings;
 import com.android.cellbroadcastreceiver.R;
 import com.android.cellbroadcastreceiver.flags.Flags;
@@ -117,9 +122,13 @@ public class CellBroadcastReceiverTest extends CellBroadcastTest {
     @Mock
     IContentProvider mContentProviderClient;
     @Mock
+    CellBroadcastRestrictedModeHelper.SettingsHelper mMockSettingsHelper;
+    @Mock
     TelephonyManager mMockTelephonyManager;
     @Mock
     SubscriptionManager mSubscriptionManager;
+    @Mock
+    JobScheduler mJobScheduler;
     FakeSharedPreferences mFakeSharedPreferences = new FakeSharedPreferences();
 
     CellBroadcastReceiver.ActivityManagerProxy mTestActivityManagerProxy;
@@ -172,9 +181,13 @@ public class CellBroadcastReceiverTest extends CellBroadcastTest {
         doReturn(mPackageName).when(mContext).getPackageName();
         doReturn(mFakeSharedPreferences).when(mContext).getSharedPreferences(anyString(), anyInt());
         doReturn(mUserManager).when(mContext).getSystemService(Context.USER_SERVICE);
+        doReturn(Context.JOB_SCHEDULER_SERVICE)
+                .when(mContext).getSystemServiceName(JobScheduler.class);
+        doReturn(mJobScheduler).when(mContext).getSystemService(Context.JOB_SCHEDULER_SERVICE);
         mBackupActivityManagerProxy = CellBroadcastReceiver.sActivityManagerProxy;
         mTestActivityManagerProxy = mock(CellBroadcastReceiver.ActivityManagerProxy.class);
         CellBroadcastReceiver.sActivityManagerProxy = mTestActivityManagerProxy;
+        CellBroadcastRestrictedModeHelper.sSettingsHelper = mMockSettingsHelper;
         setCurrentUser(false);
         setContext();
     }
@@ -1133,9 +1146,165 @@ public class CellBroadcastReceiverTest extends CellBroadcastTest {
         verify(mCellBroadcastReceiver, never()).startConfigServiceToEnableChannels();
     }
 
+    @Test
+    @EnableFlags(Flags.FLAG_ENABLE_WEAR_RESTRICTED_MODE_ALERTS_DEFAULTS)
+    public void testIsRestrictedMode_NotWatch() {
+        doReturn(mPackageManager).when(mContext).getPackageManager();
+        doReturn(false).when(mPackageManager).hasSystemFeature(PackageManager.FEATURE_WATCH);
+        assertFalse(CellBroadcastRestrictedModeHelper.isRestrictedMode(mContext));
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_ENABLE_WEAR_RESTRICTED_MODE_ALERTS_DEFAULTS)
+    public void testIsRestrictedMode_WatchNotRestricted() {
+        doReturn(mPackageManager).when(mContext).getPackageManager();
+        doReturn(true).when(mPackageManager).hasSystemFeature(PackageManager.FEATURE_WATCH);
+        doReturn(mContentResolver).when(mContext).getContentResolver();
+
+        doReturn(CellBroadcastRestrictedModeHelper.TETHERED_CONFIG_UNKNOWN)
+                .when(mMockSettingsHelper).getGlobalInt(
+                        eq(mContentResolver),
+                        eq(CellBroadcastRestrictedModeHelper.SETTING_TETHERED_CONFIG_STATE),
+                        anyInt());
+
+        assertFalse(CellBroadcastRestrictedModeHelper.isRestrictedMode(mContext));
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_ENABLE_WEAR_RESTRICTED_MODE_ALERTS_DEFAULTS)
+    public void testIsRestrictedMode_WatchRestricted() {
+        doReturn(mPackageManager).when(mContext).getPackageManager();
+        doReturn(true).when(mPackageManager).hasSystemFeature(PackageManager.FEATURE_WATCH);
+        doReturn(mContentResolver).when(mContext).getContentResolver();
+
+        doReturn(CellBroadcastRestrictedModeHelper.TETHERED_CONFIG_RESTRICTED)
+                .when(mMockSettingsHelper).getGlobalInt(
+                        eq(mContentResolver),
+                        eq(CellBroadcastRestrictedModeHelper.SETTING_TETHERED_CONFIG_STATE),
+                        anyInt());
+
+        assertTrue(CellBroadcastRestrictedModeHelper.isRestrictedMode(mContext));
+    }
+
+    @Test
+    @DisableFlags(Flags.FLAG_ENABLE_WEAR_RESTRICTED_MODE_ALERTS_DEFAULTS)
+    public void testIsRestrictedMode_WatchRestricted_FlagDisabled() {
+        doReturn(mPackageManager).when(mContext).getPackageManager();
+        doReturn(true).when(mPackageManager).hasSystemFeature(PackageManager.FEATURE_WATCH);
+        doReturn(mContentResolver).when(mContext).getContentResolver();
+
+        doReturn(CellBroadcastRestrictedModeHelper.TETHERED_CONFIG_RESTRICTED)
+                .when(mMockSettingsHelper).getGlobalInt(
+                        eq(mContentResolver),
+                        eq(CellBroadcastRestrictedModeHelper.SETTING_TETHERED_CONFIG_STATE),
+                        anyInt());
+
+        assertFalse(CellBroadcastRestrictedModeHelper.isRestrictedMode(mContext));
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_ENABLE_WEAR_RESTRICTED_MODE_ALERTS_DEFAULTS)
+    public void testOnReceive_actionCarrierConfigChanged_notRestricted() {
+        doReturn(mPackageManager).when(mContext).getPackageManager();
+        doReturn(true).when(mPackageManager).hasSystemFeature(PackageManager.FEATURE_WATCH);
+        doReturn(mContentResolver).when(mContext).getContentResolver();
+        doReturn(CellBroadcastRestrictedModeHelper.TETHERED_CONFIG_UNKNOWN)
+                .when(mMockSettingsHelper).getGlobalInt(
+                        eq(mContentResolver),
+                        eq(CellBroadcastRestrictedModeHelper.SETTING_TETHERED_CONFIG_STATE),
+                        anyInt());
+
+        doReturn(CarrierConfigManager.ACTION_CARRIER_CONFIG_CHANGED).when(mIntent).getAction();
+        doNothing().when(mCellBroadcastReceiver).enableLauncher();
+
+        // Setup default to true
+        putResources(R.bool.master_toggle_enabled_default, true);
+
+        // Set master to false to simulate restricted mode was previously active
+        mFakeSharedPreferences.putBoolean(
+                CellBroadcastSettings.KEY_ENABLE_ALERTS_MASTER_TOGGLE, false);
+        mFakeSharedPreferences.putBoolean(
+                CellBroadcastSettings.KEY_ENABLE_CMAS_AMBER_ALERTS, false);
+        mFakeSharedPreferences.putBoolean(
+                CellBroadcastSettings.KEY_ENABLE_CMAS_SEVERE_THREAT_ALERTS, false);
+
+        mCellBroadcastReceiver.onReceive(mContext, mIntent);
+
+        // Verify preference was restored to default (true)
+        assertTrue(mFakeSharedPreferences.getBoolean(
+                CellBroadcastSettings.KEY_ENABLE_ALERTS_MASTER_TOGGLE, false));
+
+        // Verify sub-preferences were restored to true
+        assertTrue(mFakeSharedPreferences.getBoolean(
+                CellBroadcastSettings.KEY_ENABLE_CMAS_AMBER_ALERTS, false));
+        assertTrue(mFakeSharedPreferences.getBoolean(
+                CellBroadcastSettings.KEY_ENABLE_CMAS_SEVERE_THREAT_ALERTS, false));
+
+        // Verify area info update broadcast was sent
+        verify(mContext).sendBroadcastAsUser(any(Intent.class), eq(UserHandle.SYSTEM), anyString());
+        verify(mJobScheduler).schedule(any(JobInfo.class));
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_ENABLE_WEAR_RESTRICTED_MODE_ALERTS_DEFAULTS)
+    public void testOnReceive_actionCarrierConfigChanged_restricted() {
+        doReturn(mPackageManager).when(mContext).getPackageManager();
+        doReturn(true).when(mPackageManager).hasSystemFeature(PackageManager.FEATURE_WATCH);
+        doReturn(mContentResolver).when(mContext).getContentResolver();
+        doReturn(CellBroadcastRestrictedModeHelper.TETHERED_CONFIG_RESTRICTED)
+                .when(mMockSettingsHelper).getGlobalInt(
+                        eq(mContentResolver),
+                        eq(CellBroadcastRestrictedModeHelper.SETTING_TETHERED_CONFIG_STATE),
+                        anyInt());
+
+        doReturn(CarrierConfigManager.ACTION_CARRIER_CONFIG_CHANGED).when(mIntent).getAction();
+        doNothing().when(mCellBroadcastReceiver).enableLauncher();
+
+        mFakeSharedPreferences.putBoolean(
+                CellBroadcastSettings.KEY_ENABLE_ALERTS_MASTER_TOGGLE, true);
+
+        mCellBroadcastReceiver.onReceive(mContext, mIntent);
+
+        assertFalse(mFakeSharedPreferences.getBoolean(
+                CellBroadcastSettings.KEY_ENABLE_ALERTS_MASTER_TOGGLE, true));
+        verify(mJobScheduler).schedule(any(JobInfo.class));
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_ENABLE_WEAR_RESTRICTED_MODE_ALERTS_DEFAULTS)
+    public void testOnReceive_actionCarrierConfigChanged_restricted_withUserPref() {
+        // Setup watch and restricted mode
+        doReturn(mPackageManager).when(mContext).getPackageManager();
+        doReturn(true).when(mPackageManager).hasSystemFeature(PackageManager.FEATURE_WATCH);
+        doReturn(mContentResolver).when(mContext).getContentResolver();
+        doReturn(CellBroadcastRestrictedModeHelper.TETHERED_CONFIG_RESTRICTED)
+                .when(mMockSettingsHelper).getGlobalInt(
+                        eq(mContentResolver),
+                        eq(CellBroadcastRestrictedModeHelper.SETTING_TETHERED_CONFIG_STATE),
+                        anyInt());
+
+        doReturn(CarrierConfigManager.ACTION_CARRIER_CONFIG_CHANGED).when(mIntent).getAction();
+        doNothing().when(mCellBroadcastReceiver).enableLauncher();
+
+        // User explicitly changed a preference
+        mFakeSharedPreferences.putBoolean(
+                CellBroadcastSettings.ANY_PREFERENCE_CHANGED_BY_USER, true);
+        mFakeSharedPreferences.putBoolean(
+                CellBroadcastSettings.KEY_ENABLE_ALERTS_MASTER_TOGGLE, true);
+
+        mCellBroadcastReceiver.onReceive(mContext, mIntent);
+
+        // Verify preference was NOT set to false (it should stay true because of user pref)
+        assertTrue(mFakeSharedPreferences.getBoolean(
+                CellBroadcastSettings.KEY_ENABLE_ALERTS_MASTER_TOGGLE, false));
+        verify(mJobScheduler).schedule(any(JobInfo.class));
+    }
+
     @After
     public void tearDown() throws Exception {
         CellBroadcastReceiver.sActivityManagerProxy = mBackupActivityManagerProxy;
+        CellBroadcastRestrictedModeHelper.sSettingsHelper =
+                new CellBroadcastRestrictedModeHelper.SettingsHelper();
         super.tearDown();
     }
 }
