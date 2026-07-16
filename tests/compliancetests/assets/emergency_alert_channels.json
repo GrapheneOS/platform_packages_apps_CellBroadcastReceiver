@@ -2017,6 +2017,11 @@
       "default_value": "true",
       "toggle_avail": "false",
       "end_channel": "4399"
+    },
+    "4400": {
+      "title": "",
+      "default_value": "true",
+      "toggle_avail": "false"
     }
   },
   "columbia": {
