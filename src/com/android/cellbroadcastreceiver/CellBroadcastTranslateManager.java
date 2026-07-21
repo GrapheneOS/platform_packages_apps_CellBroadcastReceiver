@@ -55,7 +55,6 @@ import com.android.modules.utils.build.SdkLevel;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
-import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
@@ -113,7 +112,6 @@ public class CellBroadcastTranslateManager {
     private final Executor mMainExecutor;
     private final Executor mExecutor;
     private final TranslateManagerCallback mCallback;
-    // TODO: Confirm and adjust the appropriate value for the text classifier's
     //  language detection confidence threshold.
     private static final float MIN_LANGUAGE_DETECTION_CONFIDENCE_THRESHOLD = 0.85f;
     private final AtomicBoolean mIsCapabilityCheckInProgress = new AtomicBoolean(false);
@@ -132,10 +130,9 @@ public class CellBroadcastTranslateManager {
         /**
          * Called when language detection is complete.
          *
-         * @param detectedLocale The detected source language. Empty if detection fails or
-         *     confidence is too low.
+         * @param detectedLocales List of detected source languages.
          */
-        void onLanguageDetectionCompleted(Optional<ULocale> detectedLocale);
+        void onLanguageDetectionCompleted(List<ULocale> detectedLocales);
 
         /**
          * Called when the on-device translator creation process is complete. This is invoked on the
@@ -211,7 +208,8 @@ public class CellBroadcastTranslateManager {
     }
 
     // Default implementation using real TranslationManager
-    private static class DefaultTranslationManagerWrapper implements TranslationManagerWrapper {
+    @VisibleForTesting
+    public static class DefaultTranslationManagerWrapper implements TranslationManagerWrapper {
 
         private final TranslationManager mManager;
 
@@ -267,17 +265,16 @@ public class CellBroadcastTranslateManager {
     public interface TextClassifierWrapper {
 
         /**
-         * Detects the language of the given text.
+         * Detects the languages of the given text.
          *
          * @param text The input string to detect the language from.
-         * @return An {@link Optional} containing the detected {@link ULocale} if the detection was
-         *     successful and the confidence score is high enough. Otherwise, returns an empty
-         *     {@code Optional}.
+         * @return A {@link List} containing the detected {@link ULocale}s.
          */
-        Optional<ULocale> detectLanguage(String text);
+        List<ULocale> detectLanguage(String text);
     }
 
-    private static class DefaultTextClassifierWrapper implements TextClassifierWrapper {
+    @VisibleForTesting
+    public static class DefaultTextClassifierWrapper implements TextClassifierWrapper {
 
         private final TextClassifier mTextClassifier;
 
@@ -287,30 +284,66 @@ public class CellBroadcastTranslateManager {
             mTextClassifier = (tcm != null) ? tcm.getTextClassifier() : null;
         }
 
+        @VisibleForTesting
+        public DefaultTextClassifierWrapper(TextClassifier textClassifier) {
+            mTextClassifier = textClassifier;
+        }
+
         @Override
-        public Optional<ULocale> detectLanguage(String text) {
+        public List<ULocale> detectLanguage(String text) {
             if (mTextClassifier == null) {
                 Log.e(TAG, "TextClassifier is not available.");
-                return Optional.empty();
+                return new java.util.ArrayList<>();
             }
             try {
                 TextLanguage.Request request = new TextLanguage.Request.Builder(text).build();
                 TextLanguage result = mTextClassifier.detectLanguage(request);
 
-                if (result != null
-                        && result.getLocale(0) != null
-                        && result.getConfidenceScore(result.getLocale(0))
-                                > MIN_LANGUAGE_DETECTION_CONFIDENCE_THRESHOLD) {
-                    Log.d(
-                            TAG,
-                            "detectLanguage: getConfidenceScore="
-                                    + result.getConfidenceScore(result.getLocale(0)));
-                    return Optional.of(result.getLocale(0));
+                if (result != null) {
+                    List<ULocale> locales = new java.util.ArrayList<>();
+                    int count = result.getLocaleHypothesisCount();
+                    if (count > 0) {
+                            ULocale top1 = null;
+                            float score1 = 0f;
+                            ULocale top2 = null;
+                            float score2 = 0f;
+
+                            for (int i = 0; i < count; i++) {
+                                ULocale locale = result.getLocale(i);
+                                if (locale == null) continue;
+                                float score = result.getConfidenceScore(locale);
+                                if (score > score1) {
+                                    top2 = top1;
+                                    score2 = score1;
+                                    top1 = locale;
+                                    score1 = score;
+                                } else if (score > score2) {
+                                    top2 = locale;
+                                    score2 = score;
+                                }
+                            }
+
+                            if (top1 != null
+                                    && score1 >= MIN_LANGUAGE_DETECTION_CONFIDENCE_THRESHOLD) {
+                                locales.add(top1);
+                                Log.d(TAG, "detectLanguage: single language top1 score=" + score1);
+                                return locales;
+                            } else if (top1 != null && top2 != null) {
+                                locales.add(top1);
+                                locales.add(top2);
+                                Log.d(TAG, "detectLanguage: multi-language detected -> top1="
+                                        + top1 + ", top2=" + top2);
+                                return locales;
+                            }
+                            Log.d(TAG, "Raw ML detect scores -> top1: " + top1 + "=" + score1
+                                    + " | top2: " + top2 + "=" + score2);
+                    }
+                    return locales;
                 }
             } catch (Exception e) {
                 Log.e(TAG, "Exception during language detection.", e);
             }
-            return Optional.empty();
+            return new java.util.ArrayList<>();
         }
     }
 
@@ -369,23 +402,24 @@ public class CellBroadcastTranslateManager {
         mExecutor.execute(
                 () -> {
                     try {
-                        Optional<ULocale> detectedLocale =
+                        List<ULocale> detectionResult =
                                 mTextClassifierWrapper.detectLanguage(text);
 
-                        if (detectedLocale.isPresent()) {
+                        if (!detectionResult.isEmpty()) {
                             Log.d(
                                     TAG,
-                                    "Language detected: " + detectedLocale.get().toLanguageTag());
+                                    "Languages detected: " + detectionResult.size());
                         } else {
                             Log.w(TAG, "Language detection failed.");
                         }
                         mMainExecutor.execute(
-                                () -> mCallback.onLanguageDetectionCompleted(detectedLocale));
+                                () -> mCallback.onLanguageDetectionCompleted(detectionResult));
 
                     } catch (Exception e) {
                         Log.e(TAG, "Exception during detectLanguage execution", e);
                         mMainExecutor.execute(
-                                () -> mCallback.onLanguageDetectionCompleted(Optional.empty()));
+                                () -> mCallback.onLanguageDetectionCompleted(
+                                        Collections.emptyList()));
                     }
                 });
     }
