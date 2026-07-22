@@ -941,11 +941,7 @@ public class CellBroadcastListActivityTest extends
         }
 
         // set the LocationCheckTime
-        Field fieldCurrentLoaderId =
-                CellBroadcastListActivity.CursorLoaderListFragment.class.getDeclaredField(
-                        "mCurrentLoaderId");
-        fieldCurrentLoaderId.setAccessible(true);
-        fieldCurrentLoaderId.setInt(activity.mListFragment, LOADER_HISTORY_FROM_CBS);
+        activity.mListFragment.setCurrentLoaderId(LOADER_HISTORY_FROM_CBS);
         final Long locationCheckTime = 10L;
         final int locationCheckTimeColumnIndex = 1111;
         doReturn(locationCheckTimeColumnIndex).when(mockCursor).getColumnIndex(

@@ -354,29 +354,16 @@ public class CellBroadcastAlertAudioTest extends
         CellBroadcastAlertAudio audio = (CellBroadcastAlertAudio) getService();
         audio.stop();
 
-        Field fieldTtsEngineReady = CellBroadcastAlertAudio.class
-                .getDeclaredField("mTtsEngineReady");
-        fieldTtsEngineReady.setAccessible(true);
-        fieldTtsEngineReady.set(audio, true);
+        audio.setTtsEngineReady(true);
+        audio.setTtsLanguageSupported(true);
+        Handler handler = audio.mHandler;
 
-        Field fieldTtsLanguageSupported = CellBroadcastAlertAudio.class
-                .getDeclaredField("mTtsLanguageSupported");
-        fieldTtsLanguageSupported.setAccessible(true);
-        fieldTtsLanguageSupported.set(audio, true);
-
-        Field fieldHandler = CellBroadcastAlertAudio.class.getDeclaredField("mHandler");
-        fieldHandler.setAccessible(true);
-        Handler handler = (Handler) fieldHandler.get(audio);
-
-        Field fieldSpeaking = CellBroadcastAlertAudio.class
-                .getDeclaredField("mIsTextToSpeechSpeaking");
-        fieldSpeaking.setAccessible(true);
         ArgumentCaptor<Integer> queueMode = ArgumentCaptor.forClass(Integer.class);
 
         // Send empty message of ALERT_PAUSE_FINISHED to trigger tts
         handler.sendEmptyMessage(1001);
         for (int i = 0; i < 10; i++) {
-            if (fieldSpeaking.getBoolean(audio)) {
+            if (audio.getIsTextToSpeechSpeaking()) {
                 break;
             }
             Thread.sleep(100);

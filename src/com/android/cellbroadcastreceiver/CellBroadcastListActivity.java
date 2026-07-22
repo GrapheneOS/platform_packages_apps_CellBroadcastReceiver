@@ -231,6 +231,16 @@ public class CellBroadcastListActivity extends CollapsingToolbarBaseActivity {
 
         private int mCurrentLoaderId = 0;
 
+        @VisibleForTesting
+        public int getCurrentLoaderId() {
+            return mCurrentLoaderId;
+        }
+
+        @VisibleForTesting
+        public void setCurrentLoaderId(int id) {
+            mCurrentLoaderId = id;
+        }
+
         private MenuItem mInformationMenuItem;
 
         private MultiChoiceModeListener mListener;
