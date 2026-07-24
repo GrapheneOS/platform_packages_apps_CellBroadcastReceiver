@@ -221,7 +221,6 @@ public class CellBroadcastAlertDialog extends Activity implements
     private Boolean mLastLoggedShowTranslate = null;
     private Boolean mLastLoggedShowMap = null;
     @VisibleForTesting public static Boolean sIsLanguageTranslateFeatureEnabledForTest = null;
-    @VisibleForTesting public static Boolean sIsInternetConnectedForTest = null;
 
     /** BroadcastReceiver for screen off events. When screen was off, remove FLAG_TURN_SCREEN_ON to
      * start from a clean state. Otherwise, the window flags from the first alert will be
@@ -774,30 +773,6 @@ public class CellBroadcastAlertDialog extends Activity implements
             stopService(new Intent(this, CellBroadcastAlertAudio.class));
         }
 
-        if (isLanguageTranslateFeatureEnabled()) {
-            boolean isConnected = (sIsInternetConnectedForTest != null)
-                    ? sIsInternetConnectedForTest
-                    : CellBroadcastTranslateManager.isInternetConnected(this);
-
-            if (!isConnected) {
-                Log.d(TAG, "onTranslateClick: No internet connection.Showing 'Try again'.");
-                // If there is no internet connection, append error message to the original text.
-                SmsCbMessage message = getLatestMessage();
-                if (message != null && message.getMessageBody() != null) {
-                    String originalText = message.getMessageBody();
-                    String errorMessage = getString(R.string.translation_no_internet_message);
-                    String finalText = originalText + "\n\n" + errorMessage;
-                    setTextAndApplyLinks(mMessageView, finalText, message);
-                    // After displaying the error message, change 'Try again' button.
-                    if (getButtonManager() != null) {
-                        getButtonManager().setTranslateButtonText(
-                                R.string.translate_button_try_again);
-                    }
-                }
-                return;
-            }
-        }
-
         if (getButtonManager() != null) {
             getButtonManager().showTranslationInProgress(true);
         }
@@ -1004,7 +979,8 @@ public class CellBroadcastAlertDialog extends Activity implements
                 getButtonManager().onTranslationCompleted();
             }
         } else {
-            Log.w(TAG, "onTranslationCompleted: Translation failed or result is empty.");
+            Log.w(TAG, "onTranslationCompleted: Translation failed or result is empty. "
+                    + "errorType=" + errorType);
             showTranslateFailedToast();
             mTranslateDone = false;
         }
