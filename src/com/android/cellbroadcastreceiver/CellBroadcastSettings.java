@@ -391,6 +391,11 @@ public class CellBroadcastSettings extends CollapsingToolbarBaseActivity {
             }
         };
 
+        @VisibleForTesting
+        public BroadcastReceiver getTestingModeChangedReceiver() {
+            return mTestingModeChangedReceiver;
+        }
+
         private void initPreferences() {
             mExtremeCheckBox = (TwoStatePreference)
                     findPreference(KEY_ENABLE_CMAS_EXTREME_THREAT_ALERTS);

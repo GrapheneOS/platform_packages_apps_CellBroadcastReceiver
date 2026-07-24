@@ -92,42 +92,22 @@ public class CellBroadcastReceiverAppTest extends CellBroadcastTest {
     }
 
     void clearNewMessageList() throws Exception {
-        Method method = CellBroadcastReceiverApp.class.getDeclaredMethod("clearNewMessageList");
-        method.setAccessible(true);
-        method.invoke(null);
+        CellBroadcastReceiverApp.clearNewMessageList();
     }
 
     ArrayList<SmsCbMessage> addNewMessageToList(SmsCbMessage message) {
-        Class[] args = new Class[1];
-        args[0] = SmsCbMessage.class;
-        try {
-            Method method = CellBroadcastReceiverApp.class.getDeclaredMethod(
-                    "addNewMessageToList", args);
-            method.setAccessible(true);
-            return (ArrayList<SmsCbMessage>) method.invoke(null, message);
-        } catch (Exception e) {
-            return null;
-        }
+        return CellBroadcastReceiverApp.addNewMessageToList(message);
     }
 
     ArrayList<SmsCbMessage> removeReadMessage(SmsCbMessage message) throws Exception {
-        Class[] args = new Class[1];
-        args[0] = SmsCbMessage.class;
-        Method method = CellBroadcastReceiverApp.class.getDeclaredMethod(
-                "removeReadMessage", args);
-        method.setAccessible(true);
-        return (ArrayList<SmsCbMessage>) method.invoke(null, message);
+        return CellBroadcastReceiverApp.removeReadMessage(message);
     }
 
     SmsCbMessage getLatestMessage() throws Exception {
-        Method method = CellBroadcastReceiverApp.class.getDeclaredMethod("getLatestMessage");
-        method.setAccessible(true);
-        return (SmsCbMessage) method.invoke(null);
+        return CellBroadcastReceiverApp.getLatestMessage();
     }
 
     ArrayList<SmsCbMessage> getNewMessageList() throws Exception {
-        Method method = CellBroadcastReceiverApp.class.getDeclaredMethod("getNewMessageList");
-        method.setAccessible(true);
-        return (ArrayList<SmsCbMessage>) method.invoke(null);
+        return CellBroadcastReceiverApp.getNewMessageList();
     }
 }

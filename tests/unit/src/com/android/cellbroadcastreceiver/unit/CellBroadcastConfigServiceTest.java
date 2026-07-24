@@ -199,16 +199,7 @@ public class CellBroadcastConfigServiceTest extends CellBroadcastTest {
     }
 
     private void setCellBroadcastRange(int subId, List<CbConfig> ranges) throws Exception {
-
-        Class[] cArgs = new Class[2];
-        cArgs[0] = Integer.TYPE;
-        cArgs[1] = List.class;
-
-        Method method =
-                CellBroadcastConfigService.class.getDeclaredMethod("setCellBroadcastRange", cArgs);
-        method.setAccessible(true);
-
-        method.invoke(mConfigService, subId, ranges);
+        mConfigService.setCellBroadcastRange(subId, ranges);
     }
 
     /**
@@ -921,21 +912,18 @@ public class CellBroadcastConfigServiceTest extends CellBroadcastTest {
         doReturn(CellBroadcastConfigService.ACTION_ENABLE_CHANNELS).when(mIntent).getAction();
         doNothing().when(mConfigService).enableCellBroadcastChannels(anyInt());
 
-        Method method = CellBroadcastConfigService.class.getDeclaredMethod(
-                "onHandleIntent", new Class[]{Intent.class});
-        method.setAccessible(true);
-        method.invoke(mConfigService, mIntent);
+        mConfigService.onHandleIntent(mIntent);
 
         verify(mConfigService, times(1)).enableCellBroadcastChannels(
                 eq(SubscriptionManager.INVALID_SUBSCRIPTION_ID));
 
         if (!SdkLevel.isAtLeastU()) {
             doReturn(true).when(mConfigService).isMockModemRunning();
-            method.invoke(mConfigService, mIntent);
+            mConfigService.onHandleIntent(mIntent);
             verify(mContext, times(1)).sendBroadcast(any(), anyString());
 
             doReturn(false).when(mConfigService).isMockModemRunning();
-            method.invoke(mConfigService, mIntent);
+            mConfigService.onHandleIntent(mIntent);
             verify(mContext, times(1)).sendBroadcast(any(), anyString());
         }
     }
@@ -1591,10 +1579,6 @@ public class CellBroadcastConfigServiceTest extends CellBroadcastTest {
                 // The master toggle values of preferences and config are same
                 {false, true, true}, {false, false, false}};
 
-        Method method = CellBroadcastConfigService.class.getDeclaredMethod(
-                "onHandleIntent", new Class[]{Intent.class});
-        method.setAccessible(true);
-
         // Set 'the speech alert toggle' the same to verify 'the master toggle'.
         setPreference(CellBroadcastSettings.KEY_ENABLE_ALERT_SPEECH, true);
         putResources(com.android.cellbroadcastreceiver.R.bool.enable_alert_speech_default,
@@ -1609,7 +1593,7 @@ public class CellBroadcastConfigServiceTest extends CellBroadcastTest {
             putResources(com.android.cellbroadcastreceiver.R.bool.master_toggle_enabled_default,
                     combNoResetting[i][2]);
 
-            method.invoke(mConfigService, mIntent);
+            mConfigService.onHandleIntent(mIntent);
 
             verify(mConfigService, never()).resetAllPreferences();
         }
@@ -1625,7 +1609,7 @@ public class CellBroadcastConfigServiceTest extends CellBroadcastTest {
             putResources(com.android.cellbroadcastreceiver.R.bool.master_toggle_enabled_default,
                     combResetting[i][2]);
 
-            method.invoke(mConfigService, mIntent);
+            mConfigService.onHandleIntent(mIntent);
 
             verify(mConfigService, times(++c)).resetAllPreferences();
             aggregationCount = c;
@@ -1645,7 +1629,7 @@ public class CellBroadcastConfigServiceTest extends CellBroadcastTest {
             putResources(com.android.cellbroadcastreceiver.R.bool.enable_alert_speech_default,
                     combNoResetting[i][2]);
 
-            method.invoke(mConfigService, mIntent);
+            mConfigService.onHandleIntent(mIntent);
 
             verify(mConfigService, times(aggregationCount)).resetAllPreferences();
         }
@@ -1659,7 +1643,7 @@ public class CellBroadcastConfigServiceTest extends CellBroadcastTest {
             putResources(com.android.cellbroadcastreceiver.R.bool.enable_alert_speech_default,
                     combResetting[i][2]);
 
-            method.invoke(mConfigService, mIntent);
+            mConfigService.onHandleIntent(mIntent);
 
             verify(mConfigService, times(++c + aggregationCount)).resetAllPreferences();
         }
@@ -1680,7 +1664,7 @@ public class CellBroadcastConfigServiceTest extends CellBroadcastTest {
                     combNoResetting[i][0]);
             setPreference(CellBroadcastSettings.KEY_OPERATOR_DEFINED_ALERTS, combNoResetting[i][1]);
             putResources(operator_defined_alerts, combNoResetting[i][2]);
-            method.invoke(mConfigService, mIntent);
+            mConfigService.onHandleIntent(mIntent);
             verify(mConfigService, times(aggregationCount)).resetAllPreferences();
         }
 
@@ -1690,7 +1674,7 @@ public class CellBroadcastConfigServiceTest extends CellBroadcastTest {
                     combResetting[i][0]);
             setPreference(CellBroadcastSettings.KEY_OPERATOR_DEFINED_ALERTS, combResetting[i][1]);
             putResources(operator_defined_alerts, combResetting[i][2]);
-            method.invoke(mConfigService, mIntent);
+            mConfigService.onHandleIntent(mIntent);
             verify(mConfigService, times(++c + aggregationCount)).resetAllPreferences();
         }
 
@@ -1707,7 +1691,7 @@ public class CellBroadcastConfigServiceTest extends CellBroadcastTest {
                     combNoResetting[i][0]);
             setPreference(CellBroadcastSettings.KEY_ENABLE_EXERCISE_ALERTS, combNoResetting[i][1]);
             putResources(test_exercise_alerts, combNoResetting[i][2]);
-            method.invoke(mConfigService, mIntent);
+            mConfigService.onHandleIntent(mIntent);
             verify(mConfigService, times(aggregationCount)).resetAllPreferences();
         }
 
@@ -1717,7 +1701,7 @@ public class CellBroadcastConfigServiceTest extends CellBroadcastTest {
                     combResetting[i][0]);
             setPreference(CellBroadcastSettings.KEY_ENABLE_EXERCISE_ALERTS, combResetting[i][1]);
             putResources(test_exercise_alerts, combResetting[i][2]);
-            method.invoke(mConfigService, mIntent);
+            mConfigService.onHandleIntent(mIntent);
             verify(mConfigService, times(++c + aggregationCount)).resetAllPreferences();
         }
 
@@ -1735,7 +1719,7 @@ public class CellBroadcastConfigServiceTest extends CellBroadcastTest {
             setPreference(CellBroadcastSettings.KEY_ENABLE_STATE_LOCAL_TEST_ALERTS,
                     combNoResetting[i][1]);
             putResources(state_local_test_alerts, combNoResetting[i][2]);
-            method.invoke(mConfigService, mIntent);
+            mConfigService.onHandleIntent(mIntent);
             verify(mConfigService, times(aggregationCount)).resetAllPreferences();
         }
 
@@ -1746,7 +1730,7 @@ public class CellBroadcastConfigServiceTest extends CellBroadcastTest {
             setPreference(CellBroadcastSettings.KEY_ENABLE_STATE_LOCAL_TEST_ALERTS,
                     combResetting[i][1]);
             putResources(state_local_test_alerts, combResetting[i][2]);
-            method.invoke(mConfigService, mIntent);
+            mConfigService.onHandleIntent(mIntent);
             verify(mConfigService, times(++c + aggregationCount)).resetAllPreferences();
         }
 
@@ -1764,7 +1748,7 @@ public class CellBroadcastConfigServiceTest extends CellBroadcastTest {
             setPreference(CellBroadcastSettings.KEY_ENABLE_CMAS_EXTREME_THREAT_ALERTS,
                     combNoResetting[i][1]);
             putResources(extreme_alerts, combNoResetting[i][2]);
-            method.invoke(mConfigService, mIntent);
+            mConfigService.onHandleIntent(mIntent);
             verify(mConfigService, times(aggregationCount)).resetAllPreferences();
         }
 
@@ -1775,7 +1759,7 @@ public class CellBroadcastConfigServiceTest extends CellBroadcastTest {
             setPreference(CellBroadcastSettings.KEY_ENABLE_CMAS_EXTREME_THREAT_ALERTS,
                     combResetting[i][1]);
             putResources(extreme_alerts, combResetting[i][2]);
-            method.invoke(mConfigService, mIntent);
+            mConfigService.onHandleIntent(mIntent);
             verify(mConfigService, times(++c + aggregationCount)).resetAllPreferences();
         }
 
@@ -1792,7 +1776,7 @@ public class CellBroadcastConfigServiceTest extends CellBroadcastTest {
             setPreference(CellBroadcastSettings.KEY_ENABLE_CMAS_SEVERE_THREAT_ALERTS,
                     combNoResetting[i][1]);
             putResources(severe_alerts, combNoResetting[i][2]);
-            method.invoke(mConfigService, mIntent);
+            mConfigService.onHandleIntent(mIntent);
             verify(mConfigService, times(aggregationCount)).resetAllPreferences();
         }
 
@@ -1803,7 +1787,7 @@ public class CellBroadcastConfigServiceTest extends CellBroadcastTest {
             setPreference(CellBroadcastSettings.KEY_ENABLE_CMAS_SEVERE_THREAT_ALERTS,
                     combResetting[i][1]);
             putResources(severe_alerts, combResetting[i][2]);
-            method.invoke(mConfigService, mIntent);
+            mConfigService.onHandleIntent(mIntent);
             verify(mConfigService, times(++c + aggregationCount)).resetAllPreferences();
         }
 
@@ -1820,7 +1804,7 @@ public class CellBroadcastConfigServiceTest extends CellBroadcastTest {
             setPreference(CellBroadcastSettings.KEY_ENABLE_CMAS_AMBER_ALERTS,
                     combNoResetting[i][1]);
             putResources(amber_alerts, combNoResetting[i][2]);
-            method.invoke(mConfigService, mIntent);
+            mConfigService.onHandleIntent(mIntent);
             verify(mConfigService, times(aggregationCount)).resetAllPreferences();
         }
 
@@ -1831,7 +1815,7 @@ public class CellBroadcastConfigServiceTest extends CellBroadcastTest {
             setPreference(CellBroadcastSettings.KEY_ENABLE_CMAS_AMBER_ALERTS,
                     combResetting[i][1]);
             putResources(amber_alerts, combResetting[i][2]);
-            method.invoke(mConfigService, mIntent);
+            mConfigService.onHandleIntent(mIntent);
             verify(mConfigService, times(++c + aggregationCount)).resetAllPreferences();
         }
 
@@ -1848,7 +1832,7 @@ public class CellBroadcastConfigServiceTest extends CellBroadcastTest {
             setPreference(CellBroadcastSettings.KEY_ENABLE_PUBLIC_SAFETY_MESSAGES,
                     combNoResetting[i][1]);
             putResources(public_safety_messages, combNoResetting[i][2]);
-            method.invoke(mConfigService, mIntent);
+            mConfigService.onHandleIntent(mIntent);
             verify(mConfigService, times(aggregationCount)).resetAllPreferences();
         }
 
@@ -1859,7 +1843,7 @@ public class CellBroadcastConfigServiceTest extends CellBroadcastTest {
             setPreference(CellBroadcastSettings.KEY_ENABLE_PUBLIC_SAFETY_MESSAGES,
                     combResetting[i][1]);
             putResources(public_safety_messages, combResetting[i][2]);
-            method.invoke(mConfigService, mIntent);
+            mConfigService.onHandleIntent(mIntent);
             verify(mConfigService, times(++c + aggregationCount)).resetAllPreferences();
         }
 
@@ -1876,7 +1860,7 @@ public class CellBroadcastConfigServiceTest extends CellBroadcastTest {
             setPreference(CellBroadcastSettings.KEY_ENABLE_TEST_ALERTS,
                     combNoResetting[i][1]);
             putResources(test_alerts, combNoResetting[i][2]);
-            method.invoke(mConfigService, mIntent);
+            mConfigService.onHandleIntent(mIntent);
             verify(mConfigService, times(aggregationCount)).resetAllPreferences();
         }
 
@@ -1887,7 +1871,7 @@ public class CellBroadcastConfigServiceTest extends CellBroadcastTest {
             setPreference(CellBroadcastSettings.KEY_ENABLE_TEST_ALERTS,
                     combResetting[i][1]);
             putResources(test_alerts, combResetting[i][2]);
-            method.invoke(mConfigService, mIntent);
+            mConfigService.onHandleIntent(mIntent);
             verify(mConfigService, times(++c + aggregationCount)).resetAllPreferences();
         }
 
@@ -1904,7 +1888,7 @@ public class CellBroadcastConfigServiceTest extends CellBroadcastTest {
             setPreference(CellBroadcastSettings.KEY_ENABLE_AREA_UPDATE_INFO_ALERTS,
                     combNoResetting[i][1]);
             putResources(area_update_info_alerts, combNoResetting[i][2]);
-            method.invoke(mConfigService, mIntent);
+            mConfigService.onHandleIntent(mIntent);
             verify(mConfigService, times(aggregationCount)).resetAllPreferences();
         }
 
@@ -1915,7 +1899,7 @@ public class CellBroadcastConfigServiceTest extends CellBroadcastTest {
             setPreference(CellBroadcastSettings.KEY_ENABLE_AREA_UPDATE_INFO_ALERTS,
                     combResetting[i][1]);
             putResources(area_update_info_alerts, combResetting[i][2]);
-            method.invoke(mConfigService, mIntent);
+            mConfigService.onHandleIntent(mIntent);
             verify(mConfigService, times(++c + aggregationCount)).resetAllPreferences();
         }
 
@@ -1932,7 +1916,7 @@ public class CellBroadcastConfigServiceTest extends CellBroadcastTest {
             setPreference(CellBroadcastSettings.KEY_ENABLE_EMERGENCY_ALERTS,
                     combNoResetting[i][1]);
             putResources(emergency_alerts, combNoResetting[i][2]);
-            method.invoke(mConfigService, mIntent);
+            mConfigService.onHandleIntent(mIntent);
             verify(mConfigService, times(aggregationCount)).resetAllPreferences();
         }
 
@@ -1943,7 +1927,7 @@ public class CellBroadcastConfigServiceTest extends CellBroadcastTest {
             setPreference(CellBroadcastSettings.KEY_ENABLE_EMERGENCY_ALERTS,
                     combResetting[i][1]);
             putResources(emergency_alerts, combResetting[i][2]);
-            method.invoke(mConfigService, mIntent);
+            mConfigService.onHandleIntent(mIntent);
             verify(mConfigService, times(++c + aggregationCount)).resetAllPreferences();
         }
     }
@@ -1974,20 +1958,16 @@ public class CellBroadcastConfigServiceTest extends CellBroadcastTest {
 
         // set ANY_PREFERENCE_CHANGED_BY_USER to false
         setPreference(CellBroadcastSettings.ANY_PREFERENCE_CHANGED_BY_USER, false);
-        Method method = CellBroadcastConfigService.class.getDeclaredMethod(
-                "onHandleIntent", new Class[]{Intent.class});
-        method.setAccessible(true);
-        method.invoke(mConfigService, mIntent);
+        mConfigService.onHandleIntent(mIntent);
         verify(mConfigService, times(1)).resetAllPreferences();
         verify(mMockedNotificationManager, never()).notify(mInt.capture(),
                 mNotification.capture());
 
         // set ANY_PREFERENCE_CHANGED_BY_USER to true
         setPreference(CellBroadcastSettings.ANY_PREFERENCE_CHANGED_BY_USER, true);
-        method.setAccessible(true);
         Bundle testBundle = new Bundle();
         doReturn(testBundle).when(mIntent).getBundleExtra("pending_intent_element");
-        method.invoke(mConfigService, mIntent);
+        mConfigService.onHandleIntent(mIntent);
         verify(mConfigService, times(2)).resetAllPreferences();
         verify(mMockedNotificationManager, times(1)).notify(mInt.capture(),
                 mNotification.capture());

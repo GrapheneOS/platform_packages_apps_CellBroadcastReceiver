@@ -102,7 +102,8 @@ public class CellBroadcastConfigService extends IntentService {
     }
 
     @Override
-    protected void onHandleIntent(Intent intent) {
+    @VisibleForTesting
+    public void onHandleIntent(Intent intent) {
         if (ACTION_ENABLE_CHANNELS.equals(intent.getAction())) {
             try {
                 SubscriptionManager subManager = (SubscriptionManager) getApplicationContext()
@@ -587,7 +588,8 @@ public class CellBroadcastConfigService extends IntentService {
      * @param subId         Subscription index
      * @param ranges        Cell broadcast id ranges
      */
-    private void setCellBroadcastRange(int subId, List<CbConfig> ranges) {
+    @VisibleForTesting
+    public void setCellBroadcastRange(int subId, List<CbConfig> ranges) {
         SmsManager manager;
         if (subId != SubscriptionManager.DEFAULT_SUBSCRIPTION_ID) {
             manager = SmsManager.getSmsManagerForSubscriptionId(subId);

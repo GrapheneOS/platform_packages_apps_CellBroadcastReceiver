@@ -874,4 +874,34 @@ public class CellBroadcastAlertAudio extends Service implements TextToSpeech.OnI
     private static void loge(String msg) {
         Log.e(TAG, msg);
     }
+
+    @VisibleForTesting
+    public boolean getTtsEngineReady() {
+        return mTtsEngineReady;
+    }
+
+    @VisibleForTesting
+    public void setTtsEngineReady(boolean ready) {
+        mTtsEngineReady = ready;
+    }
+
+    @VisibleForTesting
+    public boolean getTtsLanguageSupported() {
+        return mTtsLanguageSupported;
+    }
+
+    @VisibleForTesting
+    public void setTtsLanguageSupported(boolean supported) {
+        mTtsLanguageSupported = supported;
+    }
+
+    @VisibleForTesting
+    public boolean getIsTextToSpeechSpeaking() {
+        return mIsTextToSpeechSpeaking;
+    }
+
+    @VisibleForTesting
+    public void setIsTextToSpeechSpeaking(boolean speaking) {
+        mIsTextToSpeechSpeaking = speaking;
+    }
 }
