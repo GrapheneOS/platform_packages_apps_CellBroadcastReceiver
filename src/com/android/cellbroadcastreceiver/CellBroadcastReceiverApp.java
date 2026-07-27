@@ -19,9 +19,8 @@ package com.android.cellbroadcastreceiver;
 import android.annotation.NonNull;
 import android.app.Application;
 import android.telephony.SmsCbMessage;
-
 import android.util.Log;
-import com.android.internal.annotations.VisibleForTesting;
+
 import java.util.ArrayList;
 
 /**
@@ -36,23 +35,20 @@ public class CellBroadcastReceiverApp extends Application {
     private static final ArrayList<SmsCbMessage> sNewMessageList = new ArrayList<>(4);
 
     /** Adds a new unread non-emergency message and returns the current list. */
-    @VisibleForTesting
-    public static ArrayList<SmsCbMessage> addNewMessageToList(SmsCbMessage message) {
+    static ArrayList<SmsCbMessage> addNewMessageToList(SmsCbMessage message) {
         if (VDBG) Log.v(TAG, "addNewMessageToList: " + message);
         sNewMessageList.add(message);
         return sNewMessageList;
     }
 
     /** Clears the list of unread non-emergency messages. */
-    @VisibleForTesting
-    public static void clearNewMessageList() {
+    static void clearNewMessageList() {
         if (VDBG) Log.v(TAG, "clearNewMessageList");
         sNewMessageList.clear();
     }
 
     /** Remove the read message from the unread message list. */
-    @VisibleForTesting
-    public static ArrayList<SmsCbMessage> removeReadMessage(@NonNull SmsCbMessage message) {
+    static ArrayList<SmsCbMessage> removeReadMessage(@NonNull SmsCbMessage message) {
         if (sNewMessageList.removeIf(msg -> msg.getReceivedTime() == message.getReceivedTime())) {
             if (VDBG) Log.v(TAG, "removeReadMessage succeed, msg: " + message);
         } else {
@@ -62,14 +58,12 @@ public class CellBroadcastReceiverApp extends Application {
     }
 
     /** Returns the latest unread message. */
-    @VisibleForTesting
-    public static SmsCbMessage getLatestMessage() {
+    static SmsCbMessage getLatestMessage() {
         return sNewMessageList.isEmpty() ? null : sNewMessageList.get(sNewMessageList.size()-1);
     }
 
     /** Returns a list of unread non-emergency alerts */
-    @VisibleForTesting
-    public static ArrayList<SmsCbMessage> getNewMessageList() {
+    static ArrayList<SmsCbMessage> getNewMessageList() {
         return sNewMessageList;
     }
 }

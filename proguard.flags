@@ -42,14 +42,3 @@
 -keepclassmembers class * {
     @androidx.annotation.Keep *;
 }
-
-# Keep mCustomizeLayoutResId in SettingsLib CollapsingToolbarBaseActivity
-# because it is accessed via reflection in CellBroadcastListActivityTest.
--keepclassmembers class com.android.settingslib.collapsingtoolbar.CollapsingToolbarBaseActivity {
-    *** mCustomizeLayoutResId;
-}
-
-# Keep FEATURE_FLAGS in generated Flags class because it is accessed via reflection in tests.
--keep class com.android.cellbroadcastreceiver.flags.Flags {
-    public static *** FEATURE_FLAGS;
-}

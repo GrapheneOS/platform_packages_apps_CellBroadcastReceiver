@@ -52,7 +52,6 @@ import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.AbsListView.MultiChoiceModeListener;
 import android.widget.ListView;
-import android.widget.TextView;
 
 import androidx.appcompat.app.AlertDialog;
 
@@ -60,7 +59,6 @@ import com.android.internal.annotations.VisibleForTesting;
 import com.android.modules.utils.build.SdkLevel;
 import com.android.settingslib.collapsingtoolbar.CollapsingToolbarBaseActivity;
 import com.android.settingslib.widget.SettingsThemeHelper;
-import com.android.cellbroadcastreceiver.R;
 
 import java.util.ArrayList;
 
@@ -230,16 +228,6 @@ public class CellBroadcastListActivity extends CollapsingToolbarBaseActivity {
         public CellBroadcastCursorAdapter mAdapter;
 
         private int mCurrentLoaderId = 0;
-
-        @VisibleForTesting
-        public int getCurrentLoaderId() {
-            return mCurrentLoaderId;
-        }
-
-        @VisibleForTesting
-        public void setCurrentLoaderId(int id) {
-            mCurrentLoaderId = id;
-        }
 
         private MenuItem mInformationMenuItem;
 

@@ -495,8 +495,13 @@ public class CellBroadcastSettingsTest extends
         CellBroadcastSettings settings = startActivity();
         waitForMs(100);
 
+        Field fieldTestingModeChangedReceiver =
+                CellBroadcastSettings.CellBroadcastSettingsFragment.class.getDeclaredField(
+                        "mTestingModeChangedReceiver");
+        fieldTestingModeChangedReceiver.setAccessible(true);
         BroadcastReceiver broadcastReceiver =
-                settings.mCellBroadcastSettingsFragment.getTestingModeChangedReceiver();
+                (BroadcastReceiver) fieldTestingModeChangedReceiver.get(
+                        settings.mCellBroadcastSettingsFragment);
         Preference topIntroPreference = getPreference(settings,
                 CellBroadcastSettings.KEY_PREFS_TOP_INTRO);
         assertNotNull(topIntroPreference);

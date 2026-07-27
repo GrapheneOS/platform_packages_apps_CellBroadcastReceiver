@@ -32,7 +32,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
-import android.content.pm.PackageManager;
 import android.content.res.AssetFileDescriptor;
 import android.content.res.Resources;
 import android.hardware.camera2.CameraAccessException;
@@ -873,35 +872,5 @@ public class CellBroadcastAlertAudio extends Service implements TextToSpeech.OnI
 
     private static void loge(String msg) {
         Log.e(TAG, msg);
-    }
-
-    @VisibleForTesting
-    public boolean getTtsEngineReady() {
-        return mTtsEngineReady;
-    }
-
-    @VisibleForTesting
-    public void setTtsEngineReady(boolean ready) {
-        mTtsEngineReady = ready;
-    }
-
-    @VisibleForTesting
-    public boolean getTtsLanguageSupported() {
-        return mTtsLanguageSupported;
-    }
-
-    @VisibleForTesting
-    public void setTtsLanguageSupported(boolean supported) {
-        mTtsLanguageSupported = supported;
-    }
-
-    @VisibleForTesting
-    public boolean getIsTextToSpeechSpeaking() {
-        return mIsTextToSpeechSpeaking;
-    }
-
-    @VisibleForTesting
-    public void setIsTextToSpeechSpeaking(boolean speaking) {
-        mIsTextToSpeechSpeaking = speaking;
     }
 }

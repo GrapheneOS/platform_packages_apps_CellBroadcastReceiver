@@ -107,8 +107,6 @@ import java.lang.reflect.Field;
 import java.text.DateFormat;
 import java.util.Arrays;
 import java.util.List;
-import java.lang.reflect.Method;
-import java.lang.reflect.Field;
 
 public class CellBroadcastListActivityTest extends
         CellBroadcastActivityTestCase<CellBroadcastListActivity> {
@@ -941,7 +939,11 @@ public class CellBroadcastListActivityTest extends
         }
 
         // set the LocationCheckTime
-        activity.mListFragment.setCurrentLoaderId(LOADER_HISTORY_FROM_CBS);
+        Field fieldCurrentLoaderId =
+                CellBroadcastListActivity.CursorLoaderListFragment.class.getDeclaredField(
+                        "mCurrentLoaderId");
+        fieldCurrentLoaderId.setAccessible(true);
+        fieldCurrentLoaderId.setInt(activity.mListFragment, LOADER_HISTORY_FROM_CBS);
         final Long locationCheckTime = 10L;
         final int locationCheckTimeColumnIndex = 1111;
         doReturn(locationCheckTimeColumnIndex).when(mockCursor).getColumnIndex(
