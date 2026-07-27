@@ -12,7 +12,7 @@ java_defaults {
     optimize: {
         shrink_resources: true,
         proguard_flags_files: ["proguard.flags"],
-        obfuscate: false,
+        obfuscate: true,
         optimize: true,
     },
 }
