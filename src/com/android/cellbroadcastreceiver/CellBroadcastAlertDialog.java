@@ -850,8 +850,7 @@ public class CellBroadcastAlertDialog extends Activity implements
                 .show();
     }
 
-    @VisibleForTesting
-    public void proceedWithTranslation() {
+    private void proceedWithTranslation() {
         if (getTranslateManager() == null) {
             Log.e(TAG, "proceedWithTranslation: mTranslateManager is null");
             if (getButtonManager() != null) {
@@ -1037,8 +1036,7 @@ public class CellBroadcastAlertDialog extends Activity implements
         }
     }
 
-    @VisibleForTesting
-    public void showDownloadLanguageDialog() {
+    private void showDownloadLanguageDialog() {
         if (sDisableDialogsForTest) return;
         if (getTranslateManager() == null) return;
         PendingIntent pendingIntent = getTranslateManager().getSettingsIntent();
@@ -1149,8 +1147,7 @@ public class CellBroadcastAlertDialog extends Activity implements
     }
 
     /** Checks if the translation feature is enabled in any way. */
-    @VisibleForTesting
-    public boolean isTranslateFeatureEnabled() {
+    private boolean isTranslateFeatureEnabled() {
         return isLanguageTranslateFeatureEnabled() || isOnDeviceTranslateFeatureEnabled();
     }
 
@@ -1334,8 +1331,7 @@ public class CellBroadcastAlertDialog extends Activity implements
      * @param messageText The text string of the message
      * @param linkMethod Link method
      */
-    @VisibleForTesting
-    public void addLinks(@NonNull TextView textView, @NonNull String messageText,
+    private void addLinks(@NonNull TextView textView, @NonNull String messageText,
             @LinkMethod int linkMethod) {
         if (linkMethod == LINK_METHOD_LEGACY_LINKIFY) {
             Spannable text = new SpannableString(messageText);
@@ -2109,20 +2105,5 @@ public class CellBroadcastAlertDialog extends Activity implements
                     .logModuleError(ERRSRC_CBR, ERRTYPE_STATUSBAR);
             Log.e(TAG, "Failed to disable navigation when showing alert: ", e);
         }
-    }
-
-    @VisibleForTesting
-    public boolean getShouldOfferTranslation() {
-        return mShouldOfferTranslation;
-    }
-
-    @VisibleForTesting
-    public void setShouldOfferTranslation(boolean shouldOffer) {
-        mShouldOfferTranslation = shouldOffer;
-    }
-
-    @VisibleForTesting
-    public boolean getTranslateDone() {
-        return mTranslateDone;
     }
 }

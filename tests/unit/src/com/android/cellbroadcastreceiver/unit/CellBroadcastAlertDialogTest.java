@@ -11,7 +11,7 @@
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
- * limitations under the License
+ * limitations under the License.
  */
 
 package com.android.cellbroadcastreceiver.unit;
@@ -1313,7 +1313,15 @@ public class CellBroadcastAlertDialogTest extends
      * Helper method to access the private mShouldOfferTranslation field via reflection.
      */
     private boolean getShouldOfferTranslation(CellBroadcastAlertDialog activity) {
-        return activity.getShouldOfferTranslation();
+        try {
+            Field field =
+                    CellBroadcastAlertDialog.class.getDeclaredField("mShouldOfferTranslation");
+            field.setAccessible(true);
+            return field.getBoolean(activity);
+        } catch (NoSuchFieldException | IllegalAccessException e) {
+            fail("Reflection error accessing mShouldOfferTranslation: " + e.getMessage());
+            return true;
+        }
     }
 
     public void testHandleDownloadLanguagePositiveClickHandlesActivityNotFoundMockOnly()
@@ -1362,9 +1370,20 @@ public class CellBroadcastAlertDialogTest extends
         CellBroadcastAlertDialog activity = setup.dialog;
         mockSettingsIntentNotFound();
 
-        getInstrumentation().runOnMainSync(() -> {
-            activity.showDownloadLanguageDialog();
-        });
+        try {
+            Method showDialogMethod = CellBroadcastAlertDialog.class.getDeclaredMethod(
+                    "showDownloadLanguageDialog");
+            showDialogMethod.setAccessible(true);
+            getInstrumentation().runOnMainSync(() -> {
+                try {
+                    showDialogMethod.invoke(activity);
+                } catch (Exception e) {
+                    fail("Invocation failed: " + e.getMessage());
+                }
+            });
+        } catch (NoSuchMethodException e) {
+            fail("Could not find showDownloadLanguageDialog method: " + e.getMessage());
+        }
 
         assertFalse(getShouldOfferTranslation(activity));
         verify(mMockCBButtonManager).configureButtons(eq(false), anyBoolean(), any());
@@ -1522,7 +1541,14 @@ public class CellBroadcastAlertDialogTest extends
      * Helper method to set the private mShouldOfferTranslation field via reflection.
      */
     private void setShouldOfferTranslation(CellBroadcastAlertDialog activity, boolean value) {
-        activity.setShouldOfferTranslation(value);
+        try {
+            Field field =
+                    CellBroadcastAlertDialog.class.getDeclaredField("mShouldOfferTranslation");
+            field.setAccessible(true);
+            field.setBoolean(activity, value);
+        } catch (NoSuchFieldException | IllegalAccessException e) {
+            fail("Reflection error accessing mShouldOfferTranslation: " + e.getMessage());
+        }
     }
 
     public void testUpdateButtonsTranslateTrueMapTrue() throws Throwable {
@@ -1747,7 +1773,14 @@ public class CellBroadcastAlertDialogTest extends
      * Helper method to access the private mTranslateDone field via reflection.
      */
     private boolean getTranslateDone(CellBroadcastAlertDialog activity) {
-        return activity.getTranslateDone();
+        try {
+            Field field = CellBroadcastAlertDialog.class.getDeclaredField("mTranslateDone");
+            field.setAccessible(true);
+            return field.getBoolean(activity);
+        } catch (NoSuchFieldException | IllegalAccessException e) {
+            fail("Reflection error accessing mTranslateDone: " + e.getMessage());
+            return false;
+        }
     }
 
     /**
@@ -2152,7 +2185,15 @@ public class CellBroadcastAlertDialogTest extends
         getInstrumentation()
                 .runOnMainSync(
                         () -> {
-                            activity.proceedWithTranslation();
+                            try {
+                                Method method =
+                                        CellBroadcastAlertDialog.class.getDeclaredMethod(
+                                                "proceedWithTranslation");
+                                method.setAccessible(true);
+                                method.invoke(activity);
+                            } catch (Exception e) {
+                                fail("Failed to invoke proceedWithTranslation: " + e.getMessage());
+                            }
                         });
 
         verify(mMockCBTranslateManager)
@@ -2168,18 +2209,21 @@ public class CellBroadcastAlertDialogTest extends
                 .when(mContext.getResources())
                 .getBoolean(R.bool.enable_alert_language_translation);
         CellBroadcastAlertDialog activity = startActivity();
+        Method method =
+                CellBroadcastAlertDialog.class.getDeclaredMethod("isTranslateFeatureEnabled");
+        method.setAccessible(true);
 
         CellBroadcastAlertDialog.sIsLanguageTranslateFeatureEnabledForTest = true;
         CellBroadcastAlertDialog.sIsTranslateFeatureEnabledForTest = false;
-        assertTrue(activity.isTranslateFeatureEnabled());
+        assertTrue((Boolean) method.invoke(activity));
 
         CellBroadcastAlertDialog.sIsLanguageTranslateFeatureEnabledForTest = false;
         CellBroadcastAlertDialog.sIsTranslateFeatureEnabledForTest = true;
-        assertTrue(activity.isTranslateFeatureEnabled());
+        assertTrue((Boolean) method.invoke(activity));
 
         CellBroadcastAlertDialog.sIsLanguageTranslateFeatureEnabledForTest = false;
         CellBroadcastAlertDialog.sIsTranslateFeatureEnabledForTest = false;
-        assertFalse(activity.isTranslateFeatureEnabled());
+        assertFalse((Boolean) method.invoke(activity));
     }
 
     public void testInitTranslateOfferLanguageTranslationWhenAvailable() throws Throwable {
@@ -2229,7 +2273,15 @@ public class CellBroadcastAlertDialogTest extends
         getInstrumentation()
                 .runOnMainSync(
                         () -> {
-                            activity.proceedWithTranslation();
+                            try {
+                                Method method =
+                                        CellBroadcastAlertDialog.class.getDeclaredMethod(
+                                                "proceedWithTranslation");
+                                method.setAccessible(true);
+                                method.invoke(activity);
+                            } catch (Exception e) {
+                                fail("proceedWithTranslation failed " + e.getMessage());
+                            }
                         });
 
         verify(mMockCBTranslateManager, times(1))
@@ -2438,14 +2490,14 @@ public class CellBroadcastAlertDialogTest extends
         });
 
         assertTrue("generateLinks should be called",
-            generateLinksStartedLatch.await(2, TimeUnit.SECONDS));
+                generateLinksStartedLatch.await(2, TimeUnit.SECONDS));
 
         runTestOnUiThread(() -> activity.onNewIntent(intentB));
         messageBProcessedLatch.countDown();
 
         waitUntilAssertPasses(() -> {
             assertEquals("Text should be bodyB because Message A's update was skipped",
-                bodyB, textView.getText().toString());
+                    bodyB, textView.getText().toString());
         }, 2000);
 
         stopActivity();
@@ -2453,12 +2505,17 @@ public class CellBroadcastAlertDialogTest extends
 
 
     private SmsCbMessage invokeGetLatestMessage(CellBroadcastAlertDialog activity)
-        throws Exception {
-        return activity.getLatestMessage();
+            throws Exception {
+        Method method = CellBroadcastAlertDialog.class.getDeclaredMethod("getLatestMessage");
+        method.setAccessible(true);
+        return (SmsCbMessage) method.invoke(activity);
     }
 
     private void invokeAddLinks(CellBroadcastAlertDialog activity, TextView textView,
-        String messageText, int linkMethod) throws Exception {
-        activity.addLinks(textView, messageText, linkMethod);
+            String messageText, int linkMethod) throws Exception {
+        Method method = CellBroadcastAlertDialog.class.getDeclaredMethod("addLinks",
+                TextView.class, String.class, int.class);
+        method.setAccessible(true);
+        method.invoke(activity, textView, messageText, linkMethod);
     }
 }
