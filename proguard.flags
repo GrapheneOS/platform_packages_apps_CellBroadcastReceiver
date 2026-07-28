@@ -42,3 +42,10 @@
 -keepclassmembers class * {
     @androidx.annotation.Keep *;
 }
+# Keep protobuf builders so they can be used in tests
+-keepclassmembers class com.android.cellbroadcastreceiver.CellBroadcastDynamicConfigProto$* {
+    public static *** newBuilder(...);
+}
+-keep class com.android.cellbroadcastreceiver.CellBroadcastDynamicConfigProto$* {
+    *;
+}

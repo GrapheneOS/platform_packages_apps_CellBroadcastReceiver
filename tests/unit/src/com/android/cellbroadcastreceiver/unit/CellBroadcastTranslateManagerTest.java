@@ -128,23 +128,6 @@ public class CellBroadcastTranslateManagerTest {
                         mDirectExecutor);
     }
 
-    @Test
-    public void testIsInternetConnected_WifiConnected_ReturnsTrue() {
-        android.net.ConnectivityManager mockCm = mock(android.net.ConnectivityManager.class);
-        android.net.Network mockNetwork = mock(android.net.Network.class);
-        doReturn(mockCm).when(mContext).getSystemService(Context.CONNECTIVITY_SERVICE);
-        doReturn(mockNetwork).when(mockCm).getActiveNetwork();
-        assertTrue(CellBroadcastTranslateManager.isInternetConnected(mContext));
-    }
-
-    @Test
-    public void testIsInternetConnected_NoNetwork_ReturnsFalse() {
-        android.net.ConnectivityManager mockCm = mock(android.net.ConnectivityManager.class);
-        doReturn(mockCm).when(mContext).getSystemService(Context.CONNECTIVITY_SERVICE);
-        doReturn(null).when(mockCm).getActiveNetwork();
-        assertFalse(CellBroadcastTranslateManager.isInternetConnected(mContext));
-    }
-
     @After
     public void tearDown() throws Exception {
         if (mTranslateManager != null) {

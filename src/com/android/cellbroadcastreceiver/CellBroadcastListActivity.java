@@ -104,7 +104,8 @@ public class CellBroadcastListActivity extends CollapsingToolbarBaseActivity {
             }
         }
 
-        setTitle(getString(R.string.cb_list_activity_title));
+        setTitle(CellBroadcastSettings.getResourcesForDefaultSubId(this)
+                .getString(R.string.cb_list_activity_title));
 
         FragmentManager fm = getFragmentManager();
 
@@ -503,7 +504,9 @@ public class CellBroadcastListActivity extends CollapsingToolbarBaseActivity {
 
             getListView().setLongClickable(hasAlerts);
             if (showEmptyView) {
-                getListView().setContentDescription(getString(R.string.no_cell_broadcasts));
+                getListView().setContentDescription(
+                        CellBroadcastSettings.getResourcesForDefaultSubId(getContext())
+                                .getString(R.string.no_cell_broadcasts));
             }
         }
 

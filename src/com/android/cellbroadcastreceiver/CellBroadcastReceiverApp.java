@@ -18,10 +18,14 @@ package com.android.cellbroadcastreceiver;
 
 import android.annotation.NonNull;
 import android.app.Application;
+import android.content.Context;
+import android.content.res.Resources;
 import android.telephony.SmsCbMessage;
 import android.util.Log;
 
 import java.util.ArrayList;
+
+import com.android.cellbroadcastreceiver.flags.Flags;
 
 /**
  * The application class loads the default preferences at first start,
@@ -33,6 +37,15 @@ public class CellBroadcastReceiverApp extends Application {
 
     /** List of unread non-emergency alerts to show when user selects the notification. */
     private static final ArrayList<SmsCbMessage> sNewMessageList = new ArrayList<>(4);
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        if (Flags.enableDynamicConfigUpdate()) {
+            Log.d(TAG, "onCreate: Initializing DynamicConfigManager (load or request)");
+            DynamicConfigManager.loadOrRequestConfig(this);
+        }
+    }
 
     /** Adds a new unread non-emergency message and returns the current list. */
     static ArrayList<SmsCbMessage> addNewMessageToList(SmsCbMessage message) {

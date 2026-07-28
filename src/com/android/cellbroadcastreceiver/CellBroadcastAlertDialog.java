@@ -221,7 +221,6 @@ public class CellBroadcastAlertDialog extends Activity implements
     private Boolean mLastLoggedShowTranslate = null;
     private Boolean mLastLoggedShowMap = null;
     @VisibleForTesting public static Boolean sIsLanguageTranslateFeatureEnabledForTest = null;
-    @VisibleForTesting public static Boolean sIsInternetConnectedForTest = null;
 
     /** BroadcastReceiver for screen off events. When screen was off, remove FLAG_TURN_SCREEN_ON to
      * start from a clean state. Otherwise, the window flags from the first alert will be
@@ -770,33 +769,11 @@ public class CellBroadcastAlertDialog extends Activity implements
     @Override
     public void onTranslateClick() {
         if (Flags.silenceAlertOnTranslate()
-                && getResources().getBoolean(R.bool.mute_by_physical_button)) {
+                && CellBroadcastSettings.getResourcesForDefaultSubId(this)
+                        .getBoolean(R.bool.mute_by_physical_button)) {
             stopService(new Intent(this, CellBroadcastAlertAudio.class));
         }
 
-        if (isLanguageTranslateFeatureEnabled()) {
-            boolean isConnected = (sIsInternetConnectedForTest != null)
-                    ? sIsInternetConnectedForTest
-                    : CellBroadcastTranslateManager.isInternetConnected(this);
-
-            if (!isConnected) {
-                Log.d(TAG, "onTranslateClick: No internet connection.Showing 'Try again'.");
-                // If there is no internet connection, append error message to the original text.
-                SmsCbMessage message = getLatestMessage();
-                if (message != null && message.getMessageBody() != null) {
-                    String originalText = message.getMessageBody();
-                    String errorMessage = getString(R.string.translation_no_internet_message);
-                    String finalText = originalText + "\n\n" + errorMessage;
-                    setTextAndApplyLinks(mMessageView, finalText, message);
-                    // After displaying the error message, change 'Try again' button.
-                    if (getButtonManager() != null) {
-                        getButtonManager().setTranslateButtonText(
-                                R.string.translate_button_try_again);
-                    }
-                }
-                return;
-            }
-        }
 
         if (getButtonManager() != null) {
             getButtonManager().showTranslationInProgress(true);
@@ -1003,7 +980,8 @@ public class CellBroadcastAlertDialog extends Activity implements
                 getButtonManager().onTranslationCompleted();
             }
         } else {
-            Log.w(TAG, "onTranslationCompleted: Translation failed or result is empty.");
+            Log.w(TAG, "onTranslationCompleted: Translation failed or result is empty. "
+                    + "errorType=" + errorType);
             showTranslateFailedToast();
             mTranslateDone = false;
         }
@@ -1130,7 +1108,8 @@ public class CellBroadcastAlertDialog extends Activity implements
     }
 
     private boolean isOnDeviceTranslateConfigurationEnabled() {
-        boolean isTranslateConfigEnabled = getResources().getBoolean(
+        boolean isTranslateConfigEnabled = CellBroadcastSettings.getResourcesForDefaultSubId(this)
+                .getBoolean(
                 R.bool.enable_alert_translation);
         Log.d(TAG, "isOnDeviceTranslateConfigurationEnabled: " + isTranslateConfigEnabled);
         return isTranslateConfigEnabled;
@@ -1173,7 +1152,8 @@ public class CellBroadcastAlertDialog extends Activity implements
         if (message == null) {
             Log.d(TAG, "isLanguageTranslateConfigurationEnabled: message is null, "
                     + "falling back to default resources.");
-            return getResources().getBoolean(R.bool.enable_alert_language_translation);
+            return CellBroadcastSettings.getResourcesForDefaultSubId(this)
+                    .getBoolean(R.bool.enable_alert_language_translation);
         }
 
         int subId = message.getSubscriptionId();
@@ -1242,7 +1222,8 @@ public class CellBroadcastAlertDialog extends Activity implements
      */
     @VisibleForTesting
     public static boolean isMapConfigEnabled(Context context) {
-        boolean isMapConfigEnabled = context.getResources().getBoolean(R.bool.enable_map);
+        boolean isMapConfigEnabled = CellBroadcastSettings.getResourcesForDefaultSubId(context)
+                .getBoolean(R.bool.enable_map);
         Log.d(TAG, "isMapConfigEnabled:" + isMapConfigEnabled);
         return isMapConfigEnabled;
     }
@@ -1265,7 +1246,8 @@ public class CellBroadcastAlertDialog extends Activity implements
     private void setWindowBottom() {
         // some OEMs require that the alert window is moved to the bottom of the screen to avoid
         // blocking other screen content
-        if (getResources().getBoolean(R.bool.alert_dialog_bottom)) {
+        if (CellBroadcastSettings.getResourcesForDefaultSubId(this)
+                .getBoolean(R.bool.alert_dialog_bottom)) {
             Window window = getWindow();
             WindowManager.LayoutParams params = window.getAttributes();
             params.height = WindowManager.LayoutParams.WRAP_CONTENT;
@@ -1479,7 +1461,9 @@ public class CellBroadcastAlertDialog extends Activity implements
         String messageText = message.getMessageBody();
         setTextAndApplyLinks(textView, messageText, message);
 
-        String dismissButtonText = getString(R.string.button_dismiss);
+        String dismissButtonText = CellBroadcastSettings
+                .getResourcesForDefaultSubId(this)
+                .getString(R.string.button_dismiss);
 
         if (mMessageList.size() > 1) {
             dismissButtonText += "  (1/" + mMessageList.size() + ")";

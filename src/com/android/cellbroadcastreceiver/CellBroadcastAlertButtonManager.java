@@ -125,9 +125,12 @@ public class CellBroadcastAlertButtonManager {
             boolean isFlagEnabled = isShowTranslateTargetLanguageEnabled();
             if (isFlagEnabled && targetLanguageName != null) {
                 mTranslateButton.setText(
-                        mActivity.getString(R.string.button_translate_to, targetLanguageName));
+                        CellBroadcastSettings.getResourcesForDefaultSubId(mActivity)
+                                .getString(R.string.button_translate_to, targetLanguageName));
             } else {
-                mTranslateButton.setText(mActivity.getString(R.string.button_translate));
+                mTranslateButton.setText(CellBroadcastSettings
+                        .getResourcesForDefaultSubId(mActivity)
+                        .getString(R.string.button_translate));
             }
             showTranslationInProgress(false);
         }
