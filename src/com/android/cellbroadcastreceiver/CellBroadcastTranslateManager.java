@@ -350,22 +350,6 @@ public class CellBroadcastTranslateManager {
     }
 
     /**
-     * Checks if there is an active internet connection.
-     */
-    public static boolean isInternetConnected(Context context) {
-        if (context == null) {
-            return false;
-        }
-        android.net.ConnectivityManager cm =
-                context.getSystemService(android.net.ConnectivityManager.class);
-        if (cm == null) {
-            return false;
-        }
-        android.net.Network activeNetwork = cm.getActiveNetwork();
-        return activeNetwork != null;
-    }
-
-    /**
      * Checks if the system's {@link TranslationManager} service is available on the device. The
      * translation feature should be hidden if this returns {@code false}.
      *
