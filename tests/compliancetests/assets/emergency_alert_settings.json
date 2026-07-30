@@ -359,6 +359,36 @@
       "toggle_avail": "true"
     }
   },
+  "finland": {
+    "FI-Alert Severe Alert (Silent)": {
+      "default_value": "true",
+      "toggle_avail": "true"
+    },
+    "FI-Alert Public Authority Announcement": {
+      "default_value": "true",
+      "toggle_avail": "true"
+    },
+    "FI-Alert Test Alert": {
+      "default_value": "false",
+      "toggle_avail": "true"
+    },
+    "FI-Alert Exercise Alert": {
+      "default_value": "false",
+      "toggle_avail": "true"
+    },
+    "FI-Alert Other Alert": {
+      "default_value": "false",
+      "toggle_avail": "true"
+    },
+    "Vibration": {
+      "default_value": "true",
+      "toggle_avail": "true"
+    },
+    "Always alert at full volume": {
+      "default_value": "false",
+      "toggle_avail": "true"
+    }
+  },
   "israel": {
     "Extreme threats": {
       "default_value": "true",
