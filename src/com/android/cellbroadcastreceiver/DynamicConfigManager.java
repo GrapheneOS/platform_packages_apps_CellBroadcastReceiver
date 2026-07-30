@@ -18,16 +18,19 @@ package com.android.cellbroadcastreceiver;
 
 import android.content.Context;
 import android.content.Intent;
-import android.net.Uri;
 import android.content.SharedPreferences;
 import android.content.pm.ModuleInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.net.Uri;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.Looper;
 import android.telephony.SubscriptionManager;
 import android.util.Log;
+
+import com.android.cellbroadcastreceiver.CellBroadcastDynamicConfigProto.DynamicConfigSnapshot;
+import com.android.internal.annotations.VisibleForTesting;
 import com.android.modules.utils.build.SdkLevel;
 
 import java.io.ByteArrayOutputStream;
@@ -38,8 +41,6 @@ import java.io.IOException;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.zip.CRC32;
-
-import com.android.cellbroadcastreceiver.CellBroadcastDynamicConfigProto.DynamicConfigSnapshot;
 
 /**
  * Manages the retrieval and caching of dynamic configurations.
@@ -203,7 +204,15 @@ public class DynamicConfigManager {
         return "0000";
     }
 
-    private static String getCellBroadcastApexPackage(Context context) {
+    /**
+     * Returns the package name of the CellBroadcast APEX.
+     *
+     * @param context the context to use for package manager queries
+     * @return the package name of the CellBroadcast APEX, or
+     *         "com.android.cellbroadcast" as fallback
+     */
+    @VisibleForTesting
+    public static String getCellBroadcastApexPackage(Context context) {
         PackageManager pm = context.getPackageManager();
         if (pm == null) return "com.android.cellbroadcast";
         try {
