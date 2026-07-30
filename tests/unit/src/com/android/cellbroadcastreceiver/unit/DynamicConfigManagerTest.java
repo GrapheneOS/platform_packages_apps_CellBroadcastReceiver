@@ -21,28 +21,23 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.times;
 
 import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.ActivityInfo;
 import android.content.pm.ModuleInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
-import android.content.pm.ActivityInfo;
 import android.net.Uri;
 import android.os.UserManager;
+
 import androidx.test.core.app.ApplicationProvider;
 
-import com.android.cellbroadcastreceiver.CellBroadcastReceiver;
 import com.android.cellbroadcastreceiver.CellBroadcastDynamicConfigProto.DynamicConfigSnapshot;
 import com.android.cellbroadcastreceiver.DynamicConfigManager;
 
@@ -53,10 +48,8 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
-import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileOutputStream;
-import java.io.IOException;
 import java.lang.reflect.Field;
 import java.util.Collections;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -447,4 +440,40 @@ public class DynamicConfigManagerTest extends CellBroadcastTest {
         assertFalse(finalFile.exists());
         assertEquals(1, mFakeSharedPreferences.getInt("config_state", -1)); // STATE_EMPTY
     }
+
+    @Test
+    public void testRealCellBroadcastApexVersionCodeFormat() throws Exception {
+        // Use real context instead of mocked mContext to access the real PackageManager
+        Context realContext = ApplicationProvider.getApplicationContext();
+        PackageManager pm = realContext.getPackageManager();
+        org.junit.Assert.assertNotNull("PackageManager should not be null", pm);
+
+        // Use the exposed method to get the real APEX package name
+        String apexPkg = DynamicConfigManager.getCellBroadcastApexPackage(realContext);
+        org.junit.Assert.assertNotNull(
+                "CellBroadcast APEX package name should not be null", apexPkg);
+
+        PackageInfo pkgInfo = pm.getPackageInfo(apexPkg, PackageManager.MATCH_APEX);
+        org.junit.Assert.assertNotNull(
+                "PackageInfo for " + apexPkg + " should not be null", pkgInfo);
+
+        long versionCode = pkgInfo.getLongVersionCode();
+        String versionStr = String.valueOf(versionCode);
+
+        // Enforce that the version code must be exactly 9 digits.
+        // Mainline version code format is typically 9 digits: MMyyxxxxx (e.g. 372010000)
+        assertEquals("CellBroadcast APEX versionCode (" + versionCode
+                + ") does not match expected 9-digit format (MMyyxxxxx). "
+                + "If the version code format has intentionally changed, "
+                + "please update the parsing logic in DynamicConfigManager.java and this test.",
+                9, versionStr.length());
+
+        // Verify that getApexVersionPrefix returns the expected 4-digit prefix
+        // We must pass the realContext here to bypass the mock in mContext
+        String prefix = DynamicConfigManager.getApexVersionPrefix(realContext);
+        assertEquals("Extracted prefix length should be 4", 4, prefix.length());
+        assertEquals("Extracted prefix should match the first 4 digits of version code",
+                versionStr.substring(0, 4), prefix);
+    }
 }
+
