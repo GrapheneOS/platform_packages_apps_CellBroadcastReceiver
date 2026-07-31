@@ -15,43 +15,39 @@
 -->
 
 <resources>
-    <!-- Required Arabic (ar) translation for this message: MAROC ALERT - إنذار خطير جدا (مستوى أحمر) -->
-    <!-- Required French (fr) translation for this message: MAROC ALERT - Alerte très grave (niveau rouge) -->
-    <string name="cmas_presidential_level_alert">MAROC ALERT - Very severe alert (red level)</string>
+    <!-- Required Arabic (ar) translation for this message: MA-INDAR - إنذار خطورة قصوى -->
+    <!-- Required French (fr) translation for this message: MA-INDAR - Alerte Danger Extreme -->
+    <string name="cmas_presidential_level_alert">MA-INDAR - Extreme Danger Alert</string>
 
-    <!-- Required Arabic (ar) translation for this message: MAROC ALERT - إنذار خطير (مستوى برتقالي) -->
-    <!-- Required French (fr) translation for this message: MAROC ALERT - Alerte  grave (niveau orange) -->
-    <string name="cmas_extreme_alert">MAROC ALERT - severe alert (orange level)</string>
+    <!-- Required Arabic (ar) translation for this message: MA-INDAR - إنذار خطورة متوسطة -->
+    <!-- Required French (fr) translation for this message: MA-INDAR - Alerte Danger Modéré -->
+    <string name="cmas_extreme_alert">MA-INDAR - Moderate Danger Alert</string>
 
-    <!-- Required Arabic (ar) translation for this message: MAROC ALERT - إنذار مهم جدا (مستوى أصفر) -->
-    <!-- Required French (fr) translation for this message: MAROC ALERT - Alerte très importante (niveau jaune) -->
-    <string name="cmas_severe_alert">MAROC ALERT - Very important alert (yellow level)</string>
+    <!-- Required Arabic (ar) translation for this message: MA-INDAR - إنذار خطورة محتملة -->
+    <!-- Required French (fr) translation for this message: MA-INDAR - Alerte Danger Probable -->
+    <string name="cmas_severe_alert">MA-INDAR - Probable Danger Alert</string>
 
-    <!-- Required Arabic (ar) translation for this message: MAROC ALERT - إنذار مهم (مستوى أخضر) -->
-    <!-- Required French (fr) translation for this message: MAROC ALERT - Alerte importante (niveau vert)-->
-    <string name="public_safety_message">MAROC ALERT - Important alert (green level)</string>
+    <!-- Required Arabic (ar) translation for this message: إنذارخطورة قصوى -->
+    <!-- Required French (fr) translation for this message: Alerte Danger Extreme -->
+    <string name="enable_cmas_presidential_alerts_title">Extreme Danger Alert</string>
 
-    <!-- Required Arabic (ar) translation for this message: MAROC ALERT - إنذار -->
-    <!-- Required French (fr) translation for this message: MAROC ALERT - Alerte -->
-    <string name="cmas_amber_alert">MAROC ALERT - Alert</string>
+    <!-- Required Arabic (ar) translation for this message: التوصل برسائل إنذار خطورة قصوى -->
+    <!-- Required French (fr) translation for this message: Recevoir les messages d’Alerte Danger Extreme -->
+    <string name="enable_cmas_presidential_alerts_summary">Receive Extreme Danger Alert messages</string>
 
-    <!-- Required Arabic (ar) translation for this message: MAROC ALERT - إنذار الإختبار -->
-    <!-- Required French (fr) translation for this message: MAROC ALERT -Alerte de test -->
-    <string name="cmas_required_monthly_test">MAROC ALERT - Test alert</string>
+    <!-- Required Arabic (ar) translation for this message: إنذار خطورة متوسطة -->
+    <!-- Required French (fr) translation for this message: Alerte Danger Modéré -->
+    <string name="enable_cmas_extreme_threat_alerts_title">Moderate Danger Alert</string>
 
-    <!-- Required Arabic (ar) translation for this message: إنذار -->
-    <!-- Required French (fr) translation for this message: Alerte -->
-    <string name="enable_cmas_amber_alerts_title">Alert</string>
+    <!-- Required Arabic (ar) translation for this message: التوصل برسائل إنذار خطورة متوسطة -->
+    <!-- Required French (fr) translation for this message: Recevoir les messages d’Alerte Danger Modéré -->
+    <string name="enable_cmas_extreme_threat_alerts_summary">Receive Moderate Danger Alert messages</string>
 
-    <!-- Required Arabic (ar) translation for this message: التوصل برسائل الإنذار -->
-    <!-- Required French (fr) translation for this message: Recevoir les messages d’alerte -->
-    <string name="enable_cmas_amber_alerts_summary">Receive alert messages</string>
+    <!-- Required Arabic (ar) translation for this message: إنذار خطورة محتملة -->
+    <!-- Required French (fr) translation for this message: Alerte Danger Probable -->
+    <string name="enable_cmas_severe_threat_alerts_title">Probable Danger Alert</string>
 
-    <!-- Required Arabic (ar) translation for this message: إنذار الإختبار -->
-    <!-- Required French (fr) translation for this message: Alerte de test -->
-    <string name="enable_cmas_test_alerts_title">Test alert</string>
-
-    <!-- Required Arabic (ar) translation for this message: التوصل برسائل إنذار الإختبار -->
-    <!-- Required French (fr) translation for this message: Recevoir les messages de test -->
-    <string name="enable_cmas_test_alerts_summary">Receive test messages</string>
+    <!-- Required Arabic (ar) translation for this message: التوصل برسائل إنذار خطورة محتملة -->
+    <!-- Required French (fr) translation for this message: Recevoir les messages d'Alerte Danger Probable -->
+    <string name="enable_cmas_severe_threat_alerts_summary">Receive Probable Danger Alert messages</string>
 </resources>
