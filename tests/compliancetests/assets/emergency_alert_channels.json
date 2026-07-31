@@ -1694,67 +1694,67 @@
       "alert_type":"notification"
     },
     "4370": {
-      "title": "Emergency Alert",
+      "title": "Maximum Earthquake Alert",
       "default_value": "true",
       "toggle_avail": "false"
     },
     "4383": {
-      "title": "Emergency Alert",
+      "title": "Maximum Earthquake Alert",
       "default_value": "true",
       "toggle_avail": "false"
     },
     "919": {
-      "title": "Emergency Alert",
+      "title": "Maximum Earthquake Alert",
       "default_value": "true",
       "toggle_avail": "false"
     },
     "4371": {
-      "title": "Extreme Alert",
+      "title": "Maximum Alert",
       "default_value": "true",
-      "toggle_avail": "true",
+      "toggle_avail": "false",
       "end_channel": "4372"
     },
     "4384": {
-      "title": "Extreme Alert",
+      "title": "Maximum Alert",
       "default_value": "true",
-      "toggle_avail": "true",
+      "toggle_avail": "false",
       "end_channel": "4385"
     },
     "4373": {
-      "title": "Severe Alert",
+      "title": "Civil Protection Notice",
       "default_value": "true",
-      "toggle_avail": "true",
+      "toggle_avail": "false",
       "end_channel": "4378"
     },
     "4386": {
-      "title": "Severe Alert",
+      "title": "Civil Protection Notice",
       "default_value": "true",
-      "toggle_avail": "true",
+      "toggle_avail": "false",
       "end_channel": "4391"
     },
     "4379": {
-      "title": "Amber Alert Messages in Spanish",
+      "title": "Amber Alert",
       "default_value": "true",
       "toggle_avail": "true"
     },
     "4380": {
-      "title": "Test Alert Messages in Spanish",
+      "title": "Monthly Test Alert",
       "default_value": "false",
-      "toggle_avail": "false"
+      "toggle_avail": "true"
     },
     "519": {
-      "title": "Test Alert Messages in Spanish",
+      "title": "Monthly Test Alert",
       "default_value": "false",
-      "toggle_avail": "false"
+      "toggle_avail": "true"
     },
     "4381": {
-      "title": "Exercise Alert Messages in Spanish",
-      "default_value": "true",
+      "title": "Exercise Alert",
+      "default_value": "false",
       "toggle_avail": "true"
     },
     "6400": {
-      "title": "Information Messages in Spanish",
-      "default_value": "true",
+      "title": "Other Alert",
+      "default_value": "false",
       "toggle_avail": "true"
     },
     "4396": {
@@ -4707,67 +4707,67 @@
   },
   "mexico": {
     "4370": {
-      "title": "Emergency Alert",
+      "title": "Maximum Earthquake Alert",
       "default_value": "true",
       "toggle_avail": "false"
     },
     "4383": {
-      "title": "Emergency Alert",
+      "title": "Maximum Earthquake Alert",
       "default_value": "true",
       "toggle_avail": "false"
     },
     "919": {
-      "title": "Emergency Alert",
+      "title": "Maximum Earthquake Alert",
       "default_value": "true",
       "toggle_avail": "false"
     },
     "4371": {
-      "title": "Extreme Alert",
+      "title": "Maximum Alert",
       "default_value": "true",
-      "toggle_avail": "true",
+      "toggle_avail": "false",
       "end_channel": "4372"
     },
     "4384": {
-      "title": "Extreme Alert",
+      "title": "Maximum Alert",
       "default_value": "true",
-      "toggle_avail": "true",
+      "toggle_avail": "false",
       "end_channel": "4385"
     },
     "4373": {
-      "title": "Severe Alert",
+      "title": "Civil Protection Notice",
       "default_value": "true",
-      "toggle_avail": "true",
+      "toggle_avail": "false",
       "end_channel": "4378"
     },
     "4386": {
-      "title": "Severe Alert",
+      "title": "Civil Protection Notice",
       "default_value": "true",
-      "toggle_avail": "true",
+      "toggle_avail": "false",
       "end_channel": "4391"
     },
     "4379": {
-      "title": "Amber Alert Messages in Spanish",
+      "title": "Amber Alert",
       "default_value": "true",
       "toggle_avail": "true"
     },
     "4380": {
-      "title": "Test Alert Messages in Spanish",
+      "title": "Monthly Test Alert",
       "default_value": "false",
-      "toggle_avail": "false"
+      "toggle_avail": "true"
     },
     "519": {
-      "title": "Test Alert Messages in Spanish",
+      "title": "Monthly Test Alert",
       "default_value": "false",
-      "toggle_avail": "false"
+      "toggle_avail": "true"
     },
     "4381": {
-      "title": "Exercise Alert Messages in Spanish",
-      "default_value": "true",
+      "title": "Exercise Alert",
+      "default_value": "false",
       "toggle_avail": "true"
     },
     "6400": {
-      "title": "Information Messages in Spanish",
-      "default_value": "true",
+      "title": "Other Alert",
+      "default_value": "false",
       "toggle_avail": "true"
     },
     "4396": {
