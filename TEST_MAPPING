@@ -21,13 +21,18 @@
   ],
   "presubmit": [
     {
+      "name": "CellBroadcastDynamicConfigAliasesTest"
+    },
+    {
       "name": "CellBroadcastReceiverUnitTests",
       "options": [
         {
           "exclude-annotation": "androidx.test.filters.FlakyTest"
         }
       ],
-      "keywords": ["internal"]
+      "keywords": [
+        "internal"
+      ]
     },
     {
       "name": "CellBroadcastReceiverMTS",
@@ -36,14 +41,17 @@
           "exclude-annotation": "androidx.test.filters.FlakyTest"
         }
       ],
-      "keywords": ["internal"]
+      "keywords": [
+        "internal"
+      ]
     }
   ],
-
   "postsubmit": [
     {
       "name": "CellBroadcastReceiverComplianceTests",
-      "keywords": ["internal"]
+      "keywords": [
+        "internal"
+      ]
     }
   ]
 }
