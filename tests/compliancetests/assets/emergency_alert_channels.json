@@ -180,6 +180,85 @@
       "toggle_avail": "false"
     }
   },
+  "finland": {
+    "4370": {
+      "title": "FI-Alert Severe Alert",
+      "default_value": "true",
+      "toggle_avail": "false"
+    },
+    "4383": {
+      "title": "FI-Alert Severe Alert",
+      "default_value": "true",
+      "toggle_avail": "false"
+    },
+    "4373": {
+      "title": "FI-Alert Severe Alert (Silent)",
+      "default_value": "true",
+      "toggle_avail": "true",
+      "end_channel": "4378"
+    },
+    "4386": {
+      "title": "FI-Alert Severe Alert (Silent)",
+      "default_value": "true",
+      "toggle_avail": "true",
+      "end_channel": "4391"
+    },
+    "4396": {
+      "title": "FI-Alert Public Authority Announcement",
+      "default_value": "true",
+      "toggle_avail": "true"
+    },
+    "4397": {
+      "title": "FI-Alert Public Authority Announcement",
+      "default_value": "true",
+      "toggle_avail": "true"
+    },
+    "4380": {
+      "title": "FI-Alert TEST Alert",
+      "default_value": "false",
+      "toggle_avail": "true"
+    },
+    "4393": {
+      "title": "FI-Alert TEST Alert",
+      "default_value": "false",
+      "toggle_avail": "true"
+    },
+    "4398": {
+      "title": "FI-Alert TEST Alert",
+      "default_value": "false",
+      "toggle_avail": "true"
+    },
+    "4399": {
+      "title": "FI-Alert TEST Alert",
+      "default_value": "false",
+      "toggle_avail": "true"
+    },
+    "4381": {
+      "title": "FI-Alert Exercise Alert",
+      "default_value": "false",
+      "toggle_avail": "true"
+    },
+    "4394": {
+      "title": "FI-Alert Exercise Alert",
+      "default_value": "false",
+      "toggle_avail": "true"
+    },
+    "4382": {
+      "title": "FI-Alert Other Alert",
+      "default_value": "false",
+      "toggle_avail": "true"
+    },
+    "4395": {
+      "title": "FI-Alert Other Alert",
+      "default_value": "false",
+      "toggle_avail": "true"
+    },
+    "4400": {
+      "title": "",
+      "default_value": "true",
+      "toggle_avail": "false"
+    }
+  },
   "peru_entel": {
     "4352": {
       "title": "",
