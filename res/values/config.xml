@@ -317,4 +317,71 @@
     <!-- Whether to enable the map functionality to display the alert location on a map when
      location information is available in the alert. -->
     <bool name="enable_map">false</bool>
+
+    <!-- Aliases for dynamic configuration derived from filesystem symlinks.
+         Do not edit manually. Run python3 generate_mcc_aliases.py to update. -->
+    <string-array name="dynamic_config_aliases">
+        <item>mcc308:mcc208</item>
+        <item>mcc310-mnc150:mcc310-mnc410</item>
+        <item>mcc310-mnc16:mcc310-mnc410</item>
+        <item>mcc310-mnc170:mcc310-mnc410</item>
+        <item>mcc310-mnc200:mcc310-mnc160</item>
+        <item>mcc310-mnc210:mcc310-mnc160</item>
+        <item>mcc310-mnc220:mcc310-mnc160</item>
+        <item>mcc310-mnc230:mcc310-mnc160</item>
+        <item>mcc310-mnc240:mcc310-mnc160</item>
+        <item>mcc310-mnc250:mcc310-mnc160</item>
+        <item>mcc310-mnc260:mcc310-mnc160</item>
+        <item>mcc310-mnc26:mcc310-mnc160</item>
+        <item>mcc310-mnc270:mcc310-mnc160</item>
+        <item>mcc310-mnc280:mcc310-mnc410</item>
+        <item>mcc310-mnc300:mcc310-mnc160</item>
+        <item>mcc310-mnc30:mcc310-mnc410</item>
+        <item>mcc310-mnc310:mcc310-mnc160</item>
+        <item>mcc310-mnc380:mcc310-mnc410</item>
+        <item>mcc310-mnc490:mcc310-mnc160</item>
+        <item>mcc310-mnc530:mcc310-mnc160</item>
+        <item>mcc310-mnc560:mcc310-mnc410</item>
+        <item>mcc310-mnc590:mcc310-mnc012</item>
+        <item>mcc310-mnc660:mcc310-mnc160</item>
+        <item>mcc310-mnc680:mcc310-mnc410</item>
+        <item>mcc310-mnc70:mcc310-mnc410</item>
+        <item>mcc310-mnc800:mcc310-mnc160</item>
+        <item>mcc310-mnc90:mcc310-mnc410</item>
+        <item>mcc310-mnc950:mcc310-mnc410</item>
+        <item>mcc311-mnc180:mcc310-mnc410</item>
+        <item>mcc311-mnc480:mcc310-mnc012</item>
+        <item>mcc311-mnc580:mcc311-mnc220</item>
+        <item>mcc311-mnc660:mcc310-mnc160</item>
+        <item>mcc311-mnc882:mcc310-mnc160</item>
+        <item>mcc311:mcc310</item>
+        <item>mcc312-mnc250:mcc310-mnc160</item>
+        <item>mcc312-mnc530:mcc310-mnc120</item>
+        <item>mcc312-mnc670:mcc310-mnc410</item>
+        <item>mcc312:mcc310</item>
+        <item>mcc313-mnc100:mcc310-mnc410</item>
+        <item>mcc313-mnc110:mcc310-mnc410</item>
+        <item>mcc313-mnc120:mcc310-mnc410</item>
+        <item>mcc313-mnc130:mcc310-mnc410</item>
+        <item>mcc313-mnc140:mcc310-mnc410</item>
+        <item>mcc313-mnc340:mcc310-mnc410</item>
+        <item>mcc313-mnc790:mcc310-mnc410</item>
+        <item>mcc313:mcc310</item>
+        <item>mcc314:mcc310</item>
+        <item>mcc315:mcc310</item>
+        <item>mcc316:mcc310</item>
+        <item>mcc330-mnc110:mcc310-mnc410</item>
+        <item>mcc330:mcc310</item>
+        <item>mcc334-mnc030:mcc334-mnc03</item>
+        <item>mcc340:mcc208</item>
+        <item>mcc405:mcc404</item>
+        <item>mcc406:mcc404</item>
+        <item>mcc441:mcc440</item>
+        <item>mcc543:mcc208</item>
+        <item>mcc546:mcc208</item>
+        <item>mcc547:mcc208</item>
+        <item>mcc647:mcc208</item>
+        <item>mcc722-mnc01:mcc722-mnc010</item>
+        <item>mcc742:mcc208</item>
+    </string-array>
 </resources>

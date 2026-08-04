@@ -987,7 +987,7 @@ public class CellBroadcastAlertDialog extends Activity implements
         }
 
         // Log Translation Reliability using the consolidated logUxMetric API.
-        logUxMetric(message, mShouldOfferTranslation, false /* showMap */,
+        logUxMetric(message, true /* showTranslate */, false /* showMap */,
                 true /* isTriggered */, errorType);
     }
 
@@ -1081,7 +1081,7 @@ public class CellBroadcastAlertDialog extends Activity implements
             int mapGeoDataType = CellBroadcastMapLauncher.getGeoDataType(message);
             CellBroadcastReceiverMetrics.getInstance().logUxReported(
                     message.getServiceCategory(),
-                    showTranslate,
+                    showTranslate || isTranslateTriggered,
                     isTranslateTriggered,
                     translateErrorType,
                     showMap,

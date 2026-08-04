@@ -126,3 +126,30 @@ filegroup {
         "sysconfig/platform-preinstalled-packages-com.android.cellbroadcastreceiver.xml",
     ],
 }
+
+genrule {
+    name: "CellBroadcast_dynamic_aliases_dump",
+    srcs: [
+        "generate_mcc_aliases.py",
+        "res/values-mcc*",
+    ],
+    cmd: "python3 $(location generate_mcc_aliases.py) --dump-actual $(out)",
+    out: ["actual_symlinks.tmp"],
+}
+
+python_test_host {
+    name: "CellBroadcastDynamicConfigAliasesTest",
+    main: "aliases_test.py",
+    srcs: [
+        "aliases_test.py",
+        "generate_mcc_aliases.py",
+    ],
+    data: [
+        "res/values/config.xml",
+        ":CellBroadcast_dynamic_aliases_dump",
+    ],
+    test_suites: ["general-tests"],
+    test_options: {
+        unit_test: true,
+    },
+}
