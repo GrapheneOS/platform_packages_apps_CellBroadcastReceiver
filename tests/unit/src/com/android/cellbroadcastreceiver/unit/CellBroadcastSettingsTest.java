@@ -320,7 +320,7 @@ public class CellBroadcastSettingsTest extends
                     .CellBroadcastDynamicConfigProto.DynamicConfigSnapshot.newBuilder()
                     .addRegionalConfigs(config)
                     .build();
-            cache.updateFromSnapshot(snapshot);
+            cache.updateFromSnapshot(mContext, snapshot);
 
             // Set some non-default preferences
             PreferenceManager.getDefaultSharedPreferences(mContext).edit()

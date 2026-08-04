@@ -50,6 +50,7 @@ import org.junit.runners.JUnit4;
 @RunWith(JUnit4.class)
 public class CellBroadcastResourcesWrapperTest {
 
+    private Context mContext;
     private Resources mMockResources;
     private DynamicConfigCache mCache;
     private CellBroadcastResourcesWrapper mWrapper;
@@ -59,7 +60,8 @@ public class CellBroadcastResourcesWrapperTest {
 
     @Before
     public void setUp() throws Exception {
-        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        mContext = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        Context context = mContext;
         mMockResources = spy(context.getResources());
 
         Configuration mockConfig = new Configuration();
@@ -110,7 +112,7 @@ public class CellBroadcastResourcesWrapperTest {
             DynamicConfigSnapshot.newBuilder()
                 .addRegionalConfigs(config)
                 .build();
-        mCache.updateFromSnapshot(snapshot);
+        mCache.updateFromSnapshot(mContext, snapshot);
     }
 
     @Test
@@ -200,23 +202,23 @@ public class CellBroadcastResourcesWrapperTest {
                 .setMcc("310-260-en").putStringOverrides("button_dismiss", "Full Level").build();
 
         // 1. Only MCC is present -> Should return MCC value
-        mCache.updateFromSnapshot(DynamicConfigSnapshot.newBuilder()
+        mCache.updateFromSnapshot(mContext, DynamicConfigSnapshot.newBuilder()
                 .addRegionalConfigs(mccConfig).build());
         assertEquals("MCC Level", mWrapper.getString(resId));
 
         // 2. Add MCC-MNC -> Should return MCC-MNC value
-        mCache.updateFromSnapshot(DynamicConfigSnapshot.newBuilder()
+        mCache.updateFromSnapshot(mContext, DynamicConfigSnapshot.newBuilder()
                 .addRegionalConfigs(mccConfig).addRegionalConfigs(mccMncConfig).build());
         assertEquals("MCC-MNC Level", mWrapper.getString(resId));
 
         // 3. Add MCC-Language -> Should return MCC-Language value
-        mCache.updateFromSnapshot(DynamicConfigSnapshot.newBuilder()
+        mCache.updateFromSnapshot(mContext, DynamicConfigSnapshot.newBuilder()
                 .addRegionalConfigs(mccConfig).addRegionalConfigs(mccMncConfig)
                 .addRegionalConfigs(mccLangConfig).build());
         assertEquals("MCC-Lang Level", mWrapper.getString(resId));
 
         // 4. Add MCC-MNC-Language -> Should return MCC-MNC-Language value
-        mCache.updateFromSnapshot(DynamicConfigSnapshot.newBuilder()
+        mCache.updateFromSnapshot(mContext, DynamicConfigSnapshot.newBuilder()
                 .addRegionalConfigs(mccConfig).addRegionalConfigs(mccMncConfig)
                 .addRegionalConfigs(mccLangConfig).addRegionalConfigs(fullConfig).build());
         assertEquals("Full Level", mWrapper.getString(resId));
