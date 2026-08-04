@@ -22,6 +22,7 @@ import android.content.SharedPreferences;
 import android.content.pm.ModuleInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.content.res.Resources;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.HandlerThread;
@@ -30,9 +31,9 @@ import android.telephony.SubscriptionManager;
 import android.util.Log;
 
 import com.android.cellbroadcastreceiver.CellBroadcastDynamicConfigProto.DynamicConfigSnapshot;
+import com.android.cellbroadcastreceiver.flags.Flags;
 import com.android.cellbroadcastreceiver.CellBroadcastDynamicConfigProto.RegionalConfig;
 import com.android.cellbroadcastreceiver.CellBroadcastDynamicConfigProto.StringArray;
-import android.content.res.Resources;
 import com.android.internal.annotations.VisibleForTesting;
 import com.android.modules.utils.build.SdkLevel;
 
@@ -184,6 +185,10 @@ public class DynamicConfigManager {
     }
 
     private static boolean validateApexVersion(Context context, DynamicConfigSnapshot snapshot) {
+        if (Flags.dynamicConfigTestModeForTest()) {
+            Log.d(TAG, "validateApexVersion: bypass flag enabled, skipping check.");
+            return true;
+        }
         String runningVersion = getApexVersionPrefix(context);
         String targetVersion = snapshot.getVersion().length() >= 4
                 ? snapshot.getVersion().substring(0, 4) : snapshot.getVersion();

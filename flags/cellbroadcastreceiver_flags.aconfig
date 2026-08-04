@@ -63,3 +63,10 @@ flag {
     description: "Silences the CellBroadcast alert audio and vibration immediately when the translate button is clicked."
     bug: "500256164"
 }
+
+flag {
+    name: "dynamic_config_test_mode_for_test"
+    namespace: "cellbroadcast"
+    description: "If enabled, bypasses APEX version validation when loading test dynamic configs."
+    bug: "542872408"
+}
