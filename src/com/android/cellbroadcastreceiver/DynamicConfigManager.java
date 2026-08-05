@@ -30,6 +30,9 @@ import android.telephony.SubscriptionManager;
 import android.util.Log;
 
 import com.android.cellbroadcastreceiver.CellBroadcastDynamicConfigProto.DynamicConfigSnapshot;
+import com.android.cellbroadcastreceiver.CellBroadcastDynamicConfigProto.RegionalConfig;
+import com.android.cellbroadcastreceiver.CellBroadcastDynamicConfigProto.StringArray;
+import android.content.res.Resources;
 import com.android.internal.annotations.VisibleForTesting;
 import com.android.modules.utils.build.SdkLevel;
 
@@ -39,6 +42,7 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.zip.CRC32;
 
@@ -187,6 +191,32 @@ public class DynamicConfigManager {
         return runningVersion.equals(targetVersion);
     }
 
+    private static boolean validateConfigContent(Context context, DynamicConfigSnapshot snapshot) {
+        if (context == null || snapshot == null) {
+          return false;
+        }
+        Resources res = context.getResources();
+        if (res == null) return false;
+        for (RegionalConfig config : snapshot.getRegionalConfigsList()) {
+            for (Map.Entry<String, StringArray> entry :
+                    config.getStringArrayConfigsMap().entrySet()) {
+                String key = entry.getKey();
+                if (CellBroadcastChannelManager.isChannelRangeResourceKey(context, key)) {
+                    for (String rangeStr : entry.getValue().getValuesList()) {
+                        try {
+                            new CellBroadcastChannelManager.CellBroadcastChannelRange(
+                                    context, -1, res, rangeStr);
+                        } catch (Exception e) {
+                            Log.e(TAG, "Parsing failed for: " + rangeStr, e);
+                            return false;
+                        }
+                    }
+                }
+            }
+        }
+        return true;
+    }
+
     public static String getApexVersionPrefix(Context context) {
         try {
             String apexPkg = getCellBroadcastApexPackage(context);
@@ -333,6 +363,14 @@ public class DynamicConfigManager {
 
         if (!validateApexVersion(mContext, snapshot)) {
             Log.e(TAG, "Version mismatch. Deleting temp file.");
+            if (tempFile.exists()) {
+                tempFile.delete();
+            }
+            return false;
+        }
+
+        if (!validateConfigContent(mContext, snapshot)) {
+            Log.e(TAG, "Content validation failed. Discarding update.");
             if (tempFile.exists()) {
                 tempFile.delete();
             }
