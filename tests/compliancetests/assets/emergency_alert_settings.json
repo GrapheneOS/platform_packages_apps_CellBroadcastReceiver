@@ -54,22 +54,26 @@
     },
     "Alert Messages Level 2": {
       "default_value": "true",
-      "toggle_avail": "true"
+      "toggle_avail": "false"
     },
     "Alert Messages Level 3": {
       "default_value": "true",
-      "toggle_avail": "true"
+      "toggle_avail": "false"
     },
-    "Information Messages in Spanish": {
+    "Amber Alert": {
       "default_value": "true",
       "toggle_avail": "true"
     },
-    "Amber Alert Messages in Spanish": {
-      "default_value": "true",
+    "Monthly Test Alert": {
+      "default_value": "false",
       "toggle_avail": "true"
     },
-    "Exercise Alert Messages in Spanish": {
-      "default_value": "true",
+    "Exercise Alert": {
+      "default_value": "false",
+      "toggle_avail": "true"
+    },
+    "Other Alert": {
+      "default_value": "false",
       "toggle_avail": "true"
     },
     "Reserved for future deployments": {
@@ -1585,22 +1589,26 @@
     },
     "Alert Messages Level 2": {
       "default_value": "true",
-      "toggle_avail": "true"
+      "toggle_avail": "false"
     },
     "Alert Messages Level 3": {
       "default_value": "true",
-      "toggle_avail": "true"
+      "toggle_avail": "false"
     },
-    "Information Messages in Spanish": {
+    "Amber Alert": {
       "default_value": "true",
       "toggle_avail": "true"
     },
-    "Amber Alert Messages in Spanish": {
-      "default_value": "true",
+    "Monthly Test Alert": {
+      "default_value": "false",
       "toggle_avail": "true"
     },
-    "Exercise Alert Messages in Spanish": {
-      "default_value": "true",
+    "Exercise Alert": {
+      "default_value": "false",
+      "toggle_avail": "true"
+    },
+    "Other Alert": {
+      "default_value": "false",
       "toggle_avail": "true"
     },
     "Reserved for future deployments": {
