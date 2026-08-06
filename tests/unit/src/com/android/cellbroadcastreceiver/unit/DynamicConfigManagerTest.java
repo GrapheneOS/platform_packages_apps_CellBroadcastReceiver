@@ -39,6 +39,8 @@ import android.os.UserManager;
 import androidx.test.core.app.ApplicationProvider;
 
 import com.android.cellbroadcastreceiver.CellBroadcastDynamicConfigProto.DynamicConfigSnapshot;
+import com.android.cellbroadcastreceiver.CellBroadcastDynamicConfigProto.RegionalConfig;
+import com.android.cellbroadcastreceiver.CellBroadcastDynamicConfigProto.StringArray;
 import com.android.cellbroadcastreceiver.DynamicConfigManager;
 
 import org.junit.After;
@@ -288,6 +290,18 @@ public class DynamicConfigManagerTest extends CellBroadcastTest {
                 .toByteArray();
     }
 
+    private byte[] createTestConfigPayloadWithChannels(String version, String channelRange) {
+        StringArray ranges = StringArray.newBuilder().addValues(channelRange).build();
+        RegionalConfig regionalConfig = RegionalConfig.newBuilder()
+                .putStringArrayConfigs("additional_cbs_channels_strings", ranges)
+                .build();
+        return DynamicConfigSnapshot.newBuilder()
+                .setVersion(version)
+                .addRegionalConfigs(regionalConfig)
+                .build()
+                .toByteArray();
+    }
+
     private void setupMockProviderResolution(String pkgName) {
         ResolveInfo ri = new ResolveInfo();
         ri.activityInfo = new ActivityInfo();
@@ -439,6 +453,64 @@ public class DynamicConfigManagerTest extends CellBroadcastTest {
 
         assertFalse(finalFile.exists());
         assertEquals(1, mFakeSharedPreferences.getInt("config_state", -1)); // STATE_EMPTY
+    }
+
+    @Test
+    public void testStartUpdateWithUri_ValidConfigContent_AppliesSuccessfully() throws Exception {
+        setupMockProviderResolution("com.android.providers.config");
+        // A perfectly formatted string
+        byte[] payload = createTestConfigPayloadWithChannels(
+                "3720", "4370:type=area, emergency=true");
+        Uri mockUri = Uri.parse("content://mock/config.pb");
+
+        mTestContentProvider.setPayload(payload);
+
+        CRC32 crc32 = new CRC32();
+        crc32.update(payload);
+        long expectedCrc = crc32.getValue();
+        long expectedSize = payload.length;
+
+        new DynamicConfigManager(mContextForManager, true).startUpdateWithUri(mockUri, expectedCrc,
+                expectedSize);
+
+        // Verify applied result sent to config provider
+        ArgumentCaptor<Intent> intentCaptor = ArgumentCaptor.forClass(Intent.class);
+        verify(mContext, org.mockito.Mockito.timeout(2000)).sendBroadcast(intentCaptor.capture());
+        Intent resultIntent = intentCaptor.getValue();
+        assertEquals(1, resultIntent.getIntExtra(
+                DynamicConfigManager.EXTRA_CLIENT_EVENT_TYPE, -1)); // EVENT_TYPE_APPLIED
+
+        File finalFile = new File(mTestFilesDir, "cellbroadcast_dynamic_config.pb");
+        assertTrue(finalFile.exists());
+    }
+
+    @Test
+    public void testStartUpdateWithUri_InvalidConfigContent_Fails() throws Exception {
+        setupMockProviderResolution("com.android.providers.config");
+        // Malformed string (invalid alert type 'abcd')
+        byte[] payload = createTestConfigPayloadWithChannels(
+                "3720", "4370:type=abcd, emergency=true");
+        Uri mockUri = Uri.parse("content://mock/config.pb");
+
+        mTestContentProvider.setPayload(payload);
+
+        CRC32 crc32 = new CRC32();
+        crc32.update(payload);
+        long expectedCrc = crc32.getValue();
+        long expectedSize = payload.length;
+
+        new DynamicConfigManager(mContextForManager, true).startUpdateWithUri(mockUri, expectedCrc,
+                expectedSize);
+
+        // Verify failed result sent to config provider due to content validation failure
+        ArgumentCaptor<Intent> intentCaptor = ArgumentCaptor.forClass(Intent.class);
+        verify(mContext, org.mockito.Mockito.timeout(2000)).sendBroadcast(intentCaptor.capture());
+        Intent resultIntent = intentCaptor.getValue();
+        assertEquals(2, resultIntent.getIntExtra(
+                DynamicConfigManager.EXTRA_CLIENT_EVENT_TYPE, -1)); // EVENT_TYPE_FAILED
+
+        File finalFile = new File(mTestFilesDir, "cellbroadcast_dynamic_config.pb");
+        assertFalse(finalFile.exists());
     }
 
     @Test

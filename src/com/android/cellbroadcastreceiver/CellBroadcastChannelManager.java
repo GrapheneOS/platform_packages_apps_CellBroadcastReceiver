@@ -671,6 +671,25 @@ public class CellBroadcastChannelManager {
         return message.isEmergencyMessage();
     }
 
+    /**
+     * Checks if a string key matches a known cell broadcast channel range resource name.
+     */
+    public static boolean isChannelRangeResourceKey(Context context, String key) {
+        if (key == null) return false;
+        Resources res = context.getResources();
+        for (int resId : sCellBroadcastRangeResourceKeys) {
+            try {
+                String entryName = res.getResourceEntryName(resId);
+                if (key.equals(entryName)) {
+                    return true;
+                }
+            } catch (Resources.NotFoundException e) {
+                // Ignore missing resources
+            }
+        }
+        return false;
+    }
+
     private static void log(String msg) {
         Log.d(TAG, msg);
     }

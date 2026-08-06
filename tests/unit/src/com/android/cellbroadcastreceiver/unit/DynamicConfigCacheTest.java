@@ -21,6 +21,11 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+import android.content.Context;
+import android.content.res.Resources;
+import com.android.cellbroadcastreceiver.R;
 
 import com.android.cellbroadcastreceiver.CellBroadcastDynamicConfigProto.DynamicConfigSnapshot;
 import com.android.cellbroadcastreceiver.CellBroadcastDynamicConfigProto.RegionalConfig;
@@ -37,9 +42,16 @@ import java.util.List;
 public class DynamicConfigCacheTest {
 
     private DynamicConfigCache mCache;
+    private Context mMockContext;
+    private Resources mMockResources;
 
     @Before
     public void setUp() {
+        mMockContext = mock(Context.class);
+        mMockResources = mock(Resources.class);
+        when(mMockContext.getResources()).thenReturn(mMockResources);
+        when(mMockResources.getStringArray(R.array.dynamic_config_aliases))
+                .thenReturn(new String[]{"mcc311:mcc310"});
         mCache = DynamicConfigCache.getInstance();
         mCache.clear();
     }
@@ -72,7 +84,7 @@ public class DynamicConfigCacheTest {
                 .addRegionalConfigs(config)
                 .build();
 
-        mCache.updateFromSnapshot(snapshot);
+        mCache.updateFromSnapshot(mMockContext, snapshot);
 
         assertTrue(mCache.getBoolean("310", "test_bool"));
         assertEquals("config_value", mCache.getString("310", "test_string"));
@@ -97,11 +109,11 @@ public class DynamicConfigCacheTest {
                 DynamicConfigSnapshot.newBuilder()
                 .addRegionalConfigs(config)
                 .build();
-        mCache.updateFromSnapshot(snapshot);
+        mCache.updateFromSnapshot(mMockContext, snapshot);
         assertNotNull(mCache.getBoolean("310", "test_bool"));
 
         // Then update with null (should just return safely)
-        mCache.updateFromSnapshot(null);
+        mCache.updateFromSnapshot(mMockContext, null);
 
         // Verify still there
         assertNotNull(mCache.getBoolean("310", "test_bool"));
@@ -119,7 +131,7 @@ public class DynamicConfigCacheTest {
                 DynamicConfigSnapshot.newBuilder()
                 .addRegionalConfigs(config)
                 .build();
-        mCache.updateFromSnapshot(snapshot);
+        mCache.updateFromSnapshot(mMockContext, snapshot);
 
         mCache.clear();
 
@@ -137,7 +149,7 @@ public class DynamicConfigCacheTest {
                 .setMcc("310")
                 .putBoolConfigs("old_key", true)
                 .build();
-        mCache.updateFromSnapshot(DynamicConfigSnapshot.newBuilder()
+        mCache.updateFromSnapshot(mMockContext, DynamicConfigSnapshot.newBuilder()
                 .addRegionalConfigs(config1).build());
 
         assertTrue(mCache.getBoolean("310", "old_key"));
@@ -147,7 +159,7 @@ public class DynamicConfigCacheTest {
                 .setMcc("310")
                 .putBoolConfigs("new_key", true)
                 .build();
-        mCache.updateFromSnapshot(DynamicConfigSnapshot.newBuilder()
+        mCache.updateFromSnapshot(mMockContext, DynamicConfigSnapshot.newBuilder()
                 .addRegionalConfigs(config2).build());
 
         // Verify "old_key" was cleared out and "new_key" exists
@@ -162,5 +174,33 @@ public class DynamicConfigCacheTest {
         assertNull(mCache.getInt("310", "missing_key"));
         assertNull(mCache.getStringOverride("310", "missing_key"));
         assertNull(mCache.getStringArray("310", "missing_key"));
+    }
+
+    @Test
+    public void testUpdateFromSnapshot_expandsAliasesToMissingRegions() {
+        RegionalConfig config =
+                RegionalConfig.newBuilder()
+                .setMcc("310")
+                .putBoolConfigs("test_bool", true)
+                .putStringConfigs("test_string", "config_value")
+                .putIntConfigs("test_int", 42)
+                .build();
+
+        DynamicConfigSnapshot snapshot =
+                DynamicConfigSnapshot.newBuilder()
+                .addRegionalConfigs(config)
+                .build();
+
+        mCache.updateFromSnapshot(mMockContext, snapshot);
+
+        // Assert 310 has them natively
+        assertTrue(mCache.getBoolean("310", "test_bool"));
+        assertEquals("config_value", mCache.getString("310", "test_string"));
+        // Assert 311 effortlessly resolved them via alias expansion!
+        assertTrue(mCache.getBoolean("311", "test_bool"));
+        assertEquals("config_value", mCache.getString("311", "test_string"));
+        assertEquals(Integer.valueOf(42), mCache.getInt("311", "test_int"));
+        // Assert unrelated network does not have them
+        assertNull(mCache.getBoolean("444", "test_bool"));
     }
 }

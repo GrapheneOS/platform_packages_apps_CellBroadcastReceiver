@@ -22,6 +22,7 @@ import android.content.SharedPreferences;
 import android.content.pm.ModuleInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.content.res.Resources;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.HandlerThread;
@@ -30,6 +31,9 @@ import android.telephony.SubscriptionManager;
 import android.util.Log;
 
 import com.android.cellbroadcastreceiver.CellBroadcastDynamicConfigProto.DynamicConfigSnapshot;
+import com.android.cellbroadcastreceiver.flags.Flags;
+import com.android.cellbroadcastreceiver.CellBroadcastDynamicConfigProto.RegionalConfig;
+import com.android.cellbroadcastreceiver.CellBroadcastDynamicConfigProto.StringArray;
 import com.android.internal.annotations.VisibleForTesting;
 import com.android.modules.utils.build.SdkLevel;
 
@@ -39,6 +43,7 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.zip.CRC32;
 
@@ -142,7 +147,7 @@ public class DynamicConfigManager {
                     DynamicConfigSnapshot snapshot =
                             DynamicConfigSnapshot.parseFrom(baos.toByteArray());
                     if (validateApexVersion(context, snapshot)) {
-                        DynamicConfigCache.getInstance().updateFromSnapshot(snapshot);
+                        DynamicConfigCache.getInstance().updateFromSnapshot(context, snapshot);
                         Log.d(TAG, "Successfully loaded config from disk cache.");
                         new Handler(Looper.getMainLooper()).post(() ->
                                 new DynamicConfigManager(context, false).refreshAppState());
@@ -180,11 +185,41 @@ public class DynamicConfigManager {
     }
 
     private static boolean validateApexVersion(Context context, DynamicConfigSnapshot snapshot) {
+        if (Flags.dynamicConfigTestModeForTest()) {
+            Log.d(TAG, "validateApexVersion: bypass flag enabled, skipping check.");
+            return true;
+        }
         String runningVersion = getApexVersionPrefix(context);
         String targetVersion = snapshot.getVersion().length() >= 4
                 ? snapshot.getVersion().substring(0, 4) : snapshot.getVersion();
         Log.d(TAG, "validateApexVersion: running=" + runningVersion + ", target=" + targetVersion);
         return runningVersion.equals(targetVersion);
+    }
+
+    private static boolean validateConfigContent(Context context, DynamicConfigSnapshot snapshot) {
+        if (context == null || snapshot == null) {
+          return false;
+        }
+        Resources res = context.getResources();
+        if (res == null) return false;
+        for (RegionalConfig config : snapshot.getRegionalConfigsList()) {
+            for (Map.Entry<String, StringArray> entry :
+                    config.getStringArrayConfigsMap().entrySet()) {
+                String key = entry.getKey();
+                if (CellBroadcastChannelManager.isChannelRangeResourceKey(context, key)) {
+                    for (String rangeStr : entry.getValue().getValuesList()) {
+                        try {
+                            new CellBroadcastChannelManager.CellBroadcastChannelRange(
+                                    context, -1, res, rangeStr);
+                        } catch (Exception e) {
+                            Log.e(TAG, "Parsing failed for: " + rangeStr, e);
+                            return false;
+                        }
+                    }
+                }
+            }
+        }
+        return true;
     }
 
     public static String getApexVersionPrefix(Context context) {
@@ -339,6 +374,14 @@ public class DynamicConfigManager {
             return false;
         }
 
+        if (!validateConfigContent(mContext, snapshot)) {
+            Log.e(TAG, "Content validation failed. Discarding update.");
+            if (tempFile.exists()) {
+                tempFile.delete();
+            }
+            return false;
+        }
+
         File finalFile = getLocalConfigFile(mContext);
         if (finalFile.exists()) {
             finalFile.delete();
@@ -352,7 +395,7 @@ public class DynamicConfigManager {
         }
 
         Log.d(TAG, "Successfully applied new config. Version: " + snapshot.getVersion());
-        DynamicConfigCache.getInstance().updateFromSnapshot(snapshot);
+        DynamicConfigCache.getInstance().updateFromSnapshot(mContext, snapshot);
         setConfigState(mContext, STATE_APPLIED);
 
         new Handler(Looper.getMainLooper()).post(this::refreshAppState);
