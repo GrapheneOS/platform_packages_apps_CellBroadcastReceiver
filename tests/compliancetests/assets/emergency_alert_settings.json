@@ -380,10 +380,7 @@
       "default_value": "false",
       "toggle_avail": "true"
     },
-    "FI-Alert Other Alert": {
-      "default_value": "false",
-      "toggle_avail": "true"
-    },
+
     "Vibration": {
       "default_value": "true",
       "toggle_avail": "true"

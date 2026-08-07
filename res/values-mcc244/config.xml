@@ -14,8 +14,7 @@
      limitations under the License.
 -->
 <resources>
-    <!-- Whether to display a separate operator defined test settings. -->
-    <bool name="show_separate_operator_defined_settings">true</bool>
+
     <!-- To display a separate exercise test settings. -->
     <bool name="show_separate_exercise_settings">true</bool>
     <!-- Whether to show extreme alert settings -->
@@ -24,8 +23,7 @@
     <bool name="show_amber_alert_settings">false</bool>
     <!-- Whether to display exercise test settings when testing mode is off. -->
     <bool name="show_exercise_settings">true</bool>
-    <!-- Whether to display operator defined test settings when testing mode is off. -->
-    <bool name="show_operator_defined_settings">true</bool>
+
 
     <!-- 4370, 4383 -->
     <string-array name="cmas_presidential_alerts_channels_range_strings" translatable="false">
@@ -47,20 +45,11 @@
         <item>0x111C:rat=gsm,emergency=true</item>
         <item>0x1129:rat=gsm,emergency=true</item>
     </string-array>
-    <!-- 4398, 4399 -->
-    <string-array name="state_local_test_alert_range_strings" translatable="false">
-        <item>0x112E:rat=gsm,emergency=true</item>
-        <item>0x112F:rat=gsm,emergency=true</item>
-    </string-array>
+
     <!-- 4381, 4394 -->
     <string-array name="exercise_alert_range_strings" translatable="false">
         <item>0x111D:rat=gsm,emergency=true</item>
         <item>0x112A:rat=gsm,emergency=true</item>
-    </string-array>
-    <!-- 4382, 4395 -->
-    <string-array name="operator_defined_alert_range_strings" translatable="false">
-        <item>0x111E:rat=gsm,emergency=true</item>
-        <item>0x112B:rat=gsm,emergency=true</item>
     </string-array>
     <!-- 4400 -->
     <string-array name="geo_fencing_trigger_messages_range_strings" translatable="false">
@@ -72,4 +61,5 @@
     <string-array name="cmas_amber_alerts_channels_range_strings" translatable="false" />
     <string-array name="etws_alerts_range_strings" translatable="false" />
     <string-array name="etws_test_alerts_range_strings" translatable="false" />
+    <string-array name="operator_defined_alert_range_strings" translatable="false" />
 </resources>
