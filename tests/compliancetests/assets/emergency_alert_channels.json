@@ -223,16 +223,7 @@
       "default_value": "false",
       "toggle_avail": "true"
     },
-    "4398": {
-      "title": "FI-Alert TEST Alert",
-      "default_value": "false",
-      "toggle_avail": "true"
-    },
-    "4399": {
-      "title": "FI-Alert TEST Alert",
-      "default_value": "false",
-      "toggle_avail": "true"
-    },
+
     "4381": {
       "title": "FI-Alert Exercise Alert",
       "default_value": "false",
@@ -243,16 +234,7 @@
       "default_value": "false",
       "toggle_avail": "true"
     },
-    "4382": {
-      "title": "FI-Alert Other Alert",
-      "default_value": "false",
-      "toggle_avail": "true"
-    },
-    "4395": {
-      "title": "FI-Alert Other Alert",
-      "default_value": "false",
-      "toggle_avail": "true"
-    },
+
     "4400": {
       "title": "",
       "default_value": "true",
