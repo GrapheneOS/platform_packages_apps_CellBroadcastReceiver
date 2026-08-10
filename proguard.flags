@@ -49,3 +49,14 @@
 -keep class com.android.cellbroadcastreceiver.CellBroadcastDynamicConfigProto$* {
     *;
 }
+
+# Keep dynamic config classes which are used by unit tests but might be stripped if the flag is disabled
+-keep class com.android.cellbroadcastreceiver.CellBroadcastResourcesWrapper { *; }
+-keep class com.android.cellbroadcastreceiver.DynamicConfigCache { *; }
+-keep class com.android.cellbroadcastreceiver.DynamicConfigManager { *; }
+
+# Keep Wear OS restricted mode helper classes which might be stripped when the flag is disabled
+-keep class com.android.cellbroadcastreceiver.CellBroadcastRestrictedModeHelper { *; }
+-keep class com.android.cellbroadcastreceiver.CellBroadcastRestrictedModeHelper$SettingsHelper { *; }
+
+
