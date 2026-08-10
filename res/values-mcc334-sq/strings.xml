@@ -16,13 +16,13 @@
 
 <resources xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <string name="cmas_presidential_level_alert" msgid="4694159693242315494">"Sinjalizim urgjence"</string>
-    <string name="cmas_extreme_alert" msgid="3942140703006547012">"Sinjalizim ekstrem"</string>
-    <string name="cmas_severe_alert" msgid="6432262385508515733">"Sinjalizim serioz"</string>
-    <string name="public_safety_message" msgid="8615033532458685141">"Mesazhe informuese në spanjisht"</string>
-    <string name="cmas_amber_alert" msgid="2057872092383474179">"Mesazhe për sinjalizim AMBER në spanjisht"</string>
-    <string name="cmas_required_monthly_test" msgid="6482419682828275558">"Mesazhe sinjalizuese testimi në spanjisht"</string>
-    <string name="cmas_exercise_alert" msgid="8800157369170240179">"Përdor mesazhet sinjalizuese në spanjisht"</string>
+    <string name="cmas_presidential_level_alert" msgid="326684486033408226">"Sinjalizimi maksimal për tërmet"</string>
+    <string name="cmas_extreme_alert" msgid="559921863634474908">"Sinjalizim maksimal"</string>
+    <string name="cmas_severe_alert" msgid="4575559262132805192">"Njoftim i mbrojtjes civile"</string>
+    <string name="public_safety_message" msgid="196200382646484025">"Sinjalizim tjetër"</string>
+    <string name="cmas_amber_alert" msgid="8351844157847318134">"Sinjalizimi Amber"</string>
+    <string name="cmas_required_monthly_test" msgid="2116622859390415589">"Sinjalizim mujor testimi"</string>
+    <string name="cmas_exercise_alert" msgid="4288782178445533081">"Sinjalizim stërvitor"</string>
     <string name="emergency_alert" msgid="5684653149590755418">"Rezervuar për shpërndarje të ardhshme"</string>
     <string name="enable_cmas_presidential_alerts_title" msgid="7559643411464133112">"Mesazhet sinjalizuese; niveli 1"</string>
     <string name="enable_cmas_presidential_alerts_summary" msgid="755047677150111577"></string>

@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Copyright (C) 2026 The Android Open Source Project
+<?xml version="1.0" encoding="UTF-8"?>
+<!--  Copyright (C) 2026 The Android Open Source Project
 
      Licensed under the Apache License, Version 2.0 (the "License");
      you may not use this file except in compliance with the License.
@@ -12,44 +12,23 @@
      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
      See the License for the specific language governing permissions and
      limitations under the License.
--->
-<resources>
-    <!-- CMAS dialog title for presidential level alert. -->
-    <string name="cmas_presidential_level_alert">FI-Alert varningsmeddelande</string>
-    <!-- Preference title for enable CMAS presidential alerts checkbox. -->
-    <string name="enable_cmas_presidential_alerts_title">FI-Alert varningsmeddelande</string>
-    <!-- Preference summary for enable CMAS presidential alerts checkbox. -->
-    <string name="enable_cmas_presidential_alerts_summary">Fara för människors liv eller hälsa eller omfattande skada av egendom</string>
+ -->
 
-    <!-- CMAS dialog title for severe alert. -->
-    <string name="cmas_severe_alert">FI-Alert varningsmeddelande (ljudlös)</string>
-    <!-- Preference title for enable CMAS severe threat alerts checkbox. -->
-    <string name="enable_cmas_severe_threat_alerts_title">FI-Alert varningsmeddelande (ljudlös)</string>
-    <!-- Preference summary for enable CMAS severe threat alerts checkbox. -->
-    <string name="enable_cmas_severe_threat_alerts_summary">Ljudlöst varningsmeddelande</string>
-
-    <!-- Dialog title for all public safety message broadcasts. -->
-    <string name="public_safety_message">FI-Alert myndighetsmeddelande</string>
-    <!-- Preference title for enable public safety messages checkbox. -->
-    <string name="enable_public_safety_messages_title">FI-Alert myndighetsmeddelande</string>
-    <!-- Preference summary for enable public safety messages checkbox. -->
-    <string name="enable_public_safety_messages_summary">Myndighetsmeddelanden för att skydda människor eller egendom</string>
-
-    <!-- CMAS dialog title for required monthly test. -->
-    <string name="cmas_required_monthly_test">FI-Alert TEST om förmedlingssystemet för varningsmeddelanden</string>
-    <!-- Preference title for other test alerts checkbox. -->
-    <string name="enable_cmas_test_alerts_title">FI-Alert test om förmedlingssystemet för varningsmeddelanden</string>
-    <!-- Preference summary for other test alerts checkbox. -->
-    <string name="enable_cmas_test_alerts_summary">Test om förmedlingssystemet för varningsmeddelanden</string>
-
-
-
-    <!-- CMAS dialog title for CMAS Exercise. -->
-    <string name="cmas_exercise_alert">FI-Alert övningslarm</string>
-    <!-- Preference title for enable exercise test alerts checkbox. -->
-    <string name="enable_exercise_test_alerts_title">FI-Alert övningslarm</string>
-    <!-- Preference summary for exercise test alerts checkbox. -->
-    <string name="enable_exercise_test_alerts_summary">Övningslarm</string>
-
-
+<resources xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="cmas_presidential_level_alert" msgid="3873321834860583928">"FI-Alert varningsmeddelande"</string>
+    <string name="enable_cmas_presidential_alerts_title" msgid="6593373407485007754">"FI-Alert varningsmeddelande"</string>
+    <string name="enable_cmas_presidential_alerts_summary" msgid="7072715997400664996">"Fara för människors liv eller hälsa eller omfattande skada av egendom"</string>
+    <string name="cmas_severe_alert" msgid="3971251043300106638">"FI-Alert varningsmeddelande (ljudlös)"</string>
+    <string name="enable_cmas_severe_threat_alerts_title" msgid="6731619650707787039">"FI-Alert varningsmeddelande (ljudlös)"</string>
+    <string name="enable_cmas_severe_threat_alerts_summary" msgid="3177579313062003066">"Ljudlöst varningsmeddelande"</string>
+    <string name="public_safety_message" msgid="25432921476743943">"FI-Alert myndighetsmeddelande"</string>
+    <string name="enable_public_safety_messages_title" msgid="8175057324231736042">"FI-Alert myndighetsmeddelande"</string>
+    <string name="enable_public_safety_messages_summary" msgid="5593628219744853744">"Myndighetsmeddelanden för att skydda människor eller egendom"</string>
+    <string name="cmas_required_monthly_test" msgid="5127051721774704070">"FI-Alert TEST om förmedlingssystemet för varningsmeddelanden"</string>
+    <string name="enable_cmas_test_alerts_title" msgid="6880292907887415124">"FI-Alert test om förmedlingssystemet för varningsmeddelanden"</string>
+    <string name="enable_cmas_test_alerts_summary" msgid="7709034965199476520">"Test om förmedlingssystemet för varningsmeddelanden"</string>
+    <string name="cmas_exercise_alert" msgid="5403684045297039923">"FI-Alert övningslarm"</string>
+    <string name="enable_exercise_test_alerts_title" msgid="8020519951823245708">"FI-Alert övningslarm"</string>
+    <string name="enable_exercise_test_alerts_summary" msgid="1121715844225033781">"Övningslarm"</string>
 </resources>

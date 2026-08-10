@@ -16,13 +16,13 @@
 
 <resources xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <string name="cmas_presidential_level_alert" msgid="4694159693242315494">"Cảnh báo khẩn cấp"</string>
-    <string name="cmas_extreme_alert" msgid="3942140703006547012">"Cảnh báo cực kỳ nghiêm trọng"</string>
-    <string name="cmas_severe_alert" msgid="6432262385508515733">"Cảnh báo nghiêm trọng"</string>
-    <string name="public_safety_message" msgid="8615033532458685141">"Tin nhắn thông tin bằng tiếng Tây Ban Nha"</string>
-    <string name="cmas_amber_alert" msgid="2057872092383474179">"Tin nhắn cảnh báo Amber bằng tiếng Tây Ban Nha"</string>
-    <string name="cmas_required_monthly_test" msgid="6482419682828275558">"Tin nhắn cảnh báo kiểm tra bằng tiếng Tây Ban Nha"</string>
-    <string name="cmas_exercise_alert" msgid="8800157369170240179">"Cảnh báo diễn tập bằng tiếng Tây Ban Nha"</string>
+    <string name="cmas_presidential_level_alert" msgid="326684486033408226">"Cảnh báo động đất ở mức cao nhất"</string>
+    <string name="cmas_extreme_alert" msgid="559921863634474908">"Cảnh báo mức cao nhất"</string>
+    <string name="cmas_severe_alert" msgid="4575559262132805192">"Thông báo biện pháp bảo vệ dân sự"</string>
+    <string name="public_safety_message" msgid="196200382646484025">"Cảnh báo khác"</string>
+    <string name="cmas_amber_alert" msgid="8351844157847318134">"Cảnh báo Amber"</string>
+    <string name="cmas_required_monthly_test" msgid="2116622859390415589">"Cảnh báo thử nghiệm hằng tháng"</string>
+    <string name="cmas_exercise_alert" msgid="4288782178445533081">"Cảnh báo diễn tập"</string>
     <string name="emergency_alert" msgid="5684653149590755418">"Dành riêng cho việc triển khai trong tương lai"</string>
     <string name="enable_cmas_presidential_alerts_title" msgid="7559643411464133112">"Tin nhắn cảnh báo cấp 1"</string>
     <string name="enable_cmas_presidential_alerts_summary" msgid="755047677150111577"></string>

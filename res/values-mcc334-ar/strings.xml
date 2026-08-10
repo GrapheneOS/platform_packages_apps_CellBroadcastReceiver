@@ -16,13 +16,13 @@
 
 <resources xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <string name="cmas_presidential_level_alert" msgid="4694159693242315494">"تنبيه طوارئ"</string>
-    <string name="cmas_extreme_alert" msgid="3942140703006547012">"تنبيه حالة طوارئ قصوى"</string>
-    <string name="cmas_severe_alert" msgid="6432262385508515733">"تنبيه حالة طوارئ خطيرة"</string>
-    <string name="public_safety_message" msgid="8615033532458685141">"رسائل معلومات باللغة الإسبانية"</string>
-    <string name="cmas_amber_alert" msgid="2057872092383474179">"رسائل إنذار آمبر باللغة الإسبانية"</string>
-    <string name="cmas_required_monthly_test" msgid="6482419682828275558">"اختبار رسائل الإنذار باللغة الإسبانية"</string>
-    <string name="cmas_exercise_alert" msgid="8800157369170240179">"التدريب على رسائل إنذار آمبر باللغة الإسبانية"</string>
+    <string name="cmas_presidential_level_alert" msgid="326684486033408226">"تنبيه عن الزلازل من الدرجة القصوى"</string>
+    <string name="cmas_extreme_alert" msgid="559921863634474908">"تنبيه الدرجة القصوى"</string>
+    <string name="cmas_severe_alert" msgid="4575559262132805192">"إشعار من الحماية المدنية"</string>
+    <string name="public_safety_message" msgid="196200382646484025">"تنبيه آخر"</string>
+    <string name="cmas_amber_alert" msgid="8351844157847318134">"إنذار آمبر"</string>
+    <string name="cmas_required_monthly_test" msgid="2116622859390415589">"تنبيه تجريبي شهري"</string>
+    <string name="cmas_exercise_alert" msgid="4288782178445533081">"تنبيه تدريبي"</string>
     <string name="emergency_alert" msgid="5684653149590755418">"محجوزة لعمليات النشر المستقبلية"</string>
     <string name="enable_cmas_presidential_alerts_title" msgid="7559643411464133112">"المستوى الأول من رسائل التنبيه"</string>
     <string name="enable_cmas_presidential_alerts_summary" msgid="755047677150111577"></string>
