@@ -531,7 +531,6 @@ public class CellBroadcastAlertAudio extends Service implements TextToSpeech.OnI
                     public void onCompletion(MediaPlayer mp) {
                         if (DBG) log("Audio playback complete.");
                         mHandler.sendMessage(mHandler.obtainMessage(ALERT_SOUND_FINISHED));
-                        return;
                     }
                 });
             }
