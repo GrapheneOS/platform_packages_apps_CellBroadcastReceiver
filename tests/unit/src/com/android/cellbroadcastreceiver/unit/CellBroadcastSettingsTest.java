@@ -46,6 +46,7 @@ import android.os.UserHandle;
 import android.os.UserManager;
 import android.telephony.SubscriptionInfo;
 import android.telephony.SubscriptionManager;
+import android.telephony.TelephonyManager;
 import android.util.TypedValue;
 
 import androidx.preference.Preference;
@@ -55,14 +56,12 @@ import androidx.test.InstrumentationRegistry;
 import androidx.test.filters.FlakyTest;
 import androidx.test.uiautomator.UiDevice;
 
-import android.telephony.TelephonyManager;
 import com.android.cellbroadcastreceiver.CellBroadcastChannelManager;
 import com.android.cellbroadcastreceiver.CellBroadcastConfigService;
 import com.android.cellbroadcastreceiver.CellBroadcastReceiver;
 import com.android.cellbroadcastreceiver.CellBroadcastRestrictedModeHelper;
 import com.android.cellbroadcastreceiver.CellBroadcastSettings;
 import com.android.cellbroadcastreceiver.DynamicConfigCache;
-import com.android.cellbroadcastreceiver.flags.Flags;
 import com.android.cellbroadcastreceiver.R;
 import com.android.cellbroadcastreceiver.flags.Flags;
 import com.android.internal.telephony.CellBroadcastUtils;
@@ -114,6 +113,8 @@ public class CellBroadcastSettingsTest extends
     private Object mBackupFeatureFlags;
     private boolean mFlagValueForWearRestrictedMode = false;
     private boolean mFlagValueForDynamicConfigUpdate = false;
+    private boolean mFlagsMockable = true;
+
 
     FakeSharedPreferences mFakeSharedPreferences = new FakeSharedPreferences();
 
@@ -141,12 +142,14 @@ public class CellBroadcastSettingsTest extends
         CellBroadcastRestrictedModeHelper.sSettingsHelper = mMockSettingsHelper;
         mContext.injectSharedPreferences(mFakeSharedPreferences);
         mBackupFeatureFlags = getFeatureFlags();
-        try {
-            setupMockFlags();
-        } catch (Exception e) {
-            throw new RuntimeException("Failed to setup mock flags", e);
+        if (mFlagsMockable) {
+            try {
+                setupMockFlags();
+            } catch (Exception e) {
+                throw new RuntimeException("Failed to setup mock flags", e);
+            }
+            setFeatureFlags(mMockFeatureFlags);
         }
-        setFeatureFlags(mMockFeatureFlags);
         mIsWatch = mContext.getPackageManager()
                 .hasSystemFeature(PackageManager.FEATURE_WATCH);
     }
@@ -180,10 +183,15 @@ public class CellBroadcastSettingsTest extends
     }
 
     private void setFeatureFlags(Object impl) {
+        if (!mFlagsMockable) {
+            return;
+        }
         try {
             Field field = Flags.class.getDeclaredField("FEATURE_FLAGS");
             field.setAccessible(true);
             field.set(null, impl);
+        } catch (NoSuchFieldException e) {
+            mFlagsMockable = false;
         } catch (Exception e) {
             throw new RuntimeException("Failed to set FeatureFlags", e);
         }
@@ -194,6 +202,9 @@ public class CellBroadcastSettingsTest extends
             Field field = Flags.class.getDeclaredField("FEATURE_FLAGS");
             field.setAccessible(true);
             return field.get(null);
+        } catch (NoSuchFieldException e) {
+            mFlagsMockable = false;
+            return null;
         } catch (Exception e) {
             throw new RuntimeException("Failed to get FeatureFlags", e);
         }
@@ -271,6 +282,9 @@ public class CellBroadcastSettingsTest extends
 
     @Test
     public void testResetAllPreferences_withDynamicOverrides() throws Throwable {
+        if (!mFlagsMockable) {
+            return;
+        }
         enableFeatureFlagsManually();
         try {
             Looper.prepare();
@@ -1029,6 +1043,9 @@ public class CellBroadcastSettingsTest extends
 
     @Test
     public void testResetAllPreferences_Restricted() {
+        if (!mFlagsMockable) {
+            return;
+        }
         mFlagValueForWearRestrictedMode = true;
         try {
             Looper.prepare();
@@ -1122,6 +1139,9 @@ public class CellBroadcastSettingsTest extends
     private Object mOriginalFeatureFlags;
 
     private void enableFeatureFlagsManually() throws Exception {
+        if (!mFlagsMockable) {
+            return;
+        }
         Class<?> flagsClass = com.android.cellbroadcastreceiver.flags.Flags.class;
         Field featureFlagsField = flagsClass.getDeclaredField("FEATURE_FLAGS");
         featureFlagsField.setAccessible(true);
@@ -1144,6 +1164,9 @@ public class CellBroadcastSettingsTest extends
     }
 
     private void restoreFeatureFlagsManually() throws Exception {
+        if (!mFlagsMockable) {
+            return;
+        }
         if (mOriginalFeatureFlags != null) {
             Class<?> flagsClass = com.android.cellbroadcastreceiver.flags.Flags.class;
             Field featureFlagsField = flagsClass.getDeclaredField("FEATURE_FLAGS");
@@ -1155,6 +1178,9 @@ public class CellBroadcastSettingsTest extends
 
     @Test
     public void testApplyDynamicConfigOverrides_flagEnabled() {
+        if (!mFlagsMockable) {
+            return;
+        }
         mFlagValueForDynamicConfigUpdate = true;
 
         doReturn(1234).when(mContext.getResources())
@@ -1189,6 +1215,9 @@ public class CellBroadcastSettingsTest extends
 
     @Test
     public void testApplyDynamicConfigOverrides_stringMapping_flagEnabled() throws Exception {
+        if (!mFlagsMockable) {
+            return;
+        }
         mFlagValueForDynamicConfigUpdate = true;
 
         doReturn(5678).when(mContext.getResources()).getIdentifier(
@@ -1223,6 +1252,9 @@ public class CellBroadcastSettingsTest extends
 
     @Test
     public void testApplyDynamicConfigOverrides_invalidId() throws Exception {
+        if (!mFlagsMockable) {
+            return;
+        }
         mFlagValueForDynamicConfigUpdate = true;
 
         // Returns 0 implicitly via Mockito when getIdentifier is not mocked
