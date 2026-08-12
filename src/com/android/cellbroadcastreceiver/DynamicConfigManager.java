@@ -27,13 +27,14 @@ import android.net.Uri;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.Looper;
+import android.os.SystemProperties;
 import android.telephony.SubscriptionManager;
 import android.util.Log;
 
 import com.android.cellbroadcastreceiver.CellBroadcastDynamicConfigProto.DynamicConfigSnapshot;
-import com.android.cellbroadcastreceiver.flags.Flags;
 import com.android.cellbroadcastreceiver.CellBroadcastDynamicConfigProto.RegionalConfig;
 import com.android.cellbroadcastreceiver.CellBroadcastDynamicConfigProto.StringArray;
+import com.android.cellbroadcastreceiver.flags.Flags;
 import com.android.internal.annotations.VisibleForTesting;
 import com.android.modules.utils.build.SdkLevel;
 
@@ -86,6 +87,9 @@ public class DynamicConfigManager {
     private static final AtomicBoolean sIsUpdating = new AtomicBoolean(false);
 
     private static final String CONFIG_FILE_NAME = "cellbroadcast_dynamic_config.pb";
+
+    private static final String TEST_CONFIG_UPDATE_PROPERTY_KEY =
+            "persist.cellbroadcast.test.config_update";
 
     private final Context mContext;
     private final boolean mIsLiveUpdate;
@@ -185,8 +189,9 @@ public class DynamicConfigManager {
     }
 
     private static boolean validateApexVersion(Context context, DynamicConfigSnapshot snapshot) {
-        if (Flags.dynamicConfigTestModeForTest()) {
-            Log.d(TAG, "validateApexVersion: bypass flag enabled, skipping check.");
+        if (Flags.dynamicConfigTestModeForTest()
+                || SystemProperties.getBoolean(TEST_CONFIG_UPDATE_PROPERTY_KEY, false)) {
+            Log.d(TAG, "validateApexVersion: bypass enabled, skipping check.");
             return true;
         }
         String runningVersion = getApexVersionPrefix(context);
