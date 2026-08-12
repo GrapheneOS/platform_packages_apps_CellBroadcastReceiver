@@ -16,6 +16,7 @@
 
 package com.android.cellbroadcastreceiver;
 
+import java.util.Locale;
 import android.annotation.NonNull;
 import android.content.Context;
 import android.content.res.Configuration;
@@ -37,6 +38,7 @@ import android.content.res.XmlResourceParser;
  */
 public class CellBroadcastResourcesWrapper extends Resources {
     private static final String TAG = "CBResourcesWrapper";
+    private static final boolean VDBG = Log.isLoggable(TAG, Log.VERBOSE);
     private final Resources mBaseResources;
     private final DynamicConfigCache mCache;
     private final int mBaseApexCookie;
@@ -118,22 +120,24 @@ public class CellBroadcastResourcesWrapper extends Resources {
         }
 
         boolean isActive = cookie != mBaseApexCookie;
-        Log.d(TAG, "isOemRroActive: " + (isActive ? "YES" : "NO") + " for " + entryName
-                + ", cookie=" + cookie + ", baseCookie=" + mBaseApexCookie);
+        if (VDBG) {
+            Log.v(TAG, "isOemRroActive: " + (isActive ? "YES" : "NO") + " for " + entryName
+                    + ", cookie=" + cookie + ", baseCookie=" + mBaseApexCookie);
+        }
         return isActive;
     }
 
     private String getCurrentMccMnc() {
         Configuration config = getConfiguration();
-        String mcc = String.format("%03d", config.mcc);
+        String mcc = String.format(Locale.US, "%03d", config.mcc);
         String mnc = (config.mnc == Configuration.MNC_ZERO)
                 ? "00"
-                : String.format("%02d", config.mnc);
+                : String.format(Locale.US, "%02d", config.mnc);
         return mcc + "-" + mnc;
     }
 
     private String getCurrentMcc() {
-        return String.format("%03d", getConfiguration().mcc);
+        return String.format(Locale.US, "%03d", getConfiguration().mcc);
     }
 
     @Override
@@ -178,6 +182,10 @@ public class CellBroadcastResourcesWrapper extends Resources {
                 ? config.locale.getLanguage() : "";
 
         // 1. Check MCC-MNC-Language (e.g., "450-05-ko")
+        if (VDBG) {
+            Log.v(TAG, "getString: Resolving " + entryName + " | mccMnc: " + mccMnc + " | language: " + language);
+        }
+
         String override = mCache.getAnyStringOverride(mccMnc + "-" + language, entryName);
 
         // 2. Check MCC-Language (e.g., "450-ko")
@@ -266,6 +274,10 @@ public class CellBroadcastResourcesWrapper extends Resources {
         Configuration config = getConfiguration();
         String language = (config != null && config.locale != null)
                 ? config.locale.getLanguage() : "";
+
+        if (VDBG) {
+            Log.v(TAG, "getText: Resolving " + entryName + " | mccMnc: " + mccMnc + " | language: " + language);
+        }
 
         // Same fallback logic as getString
         String override = mCache.getAnyStringOverride(mccMnc + "-" + language, entryName);
