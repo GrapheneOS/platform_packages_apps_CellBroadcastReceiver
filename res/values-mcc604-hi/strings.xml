@@ -16,14 +16,13 @@
 
 <resources xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <string name="cmas_presidential_level_alert" msgid="6584511042505708680">"MAROC ALERT - बहुत गंभीर चेतावनी (रेड लेवल)"</string>
-    <string name="cmas_extreme_alert" msgid="3194796550184560251">"MAROC ALERT - गंभीर चेतावनी (ऑरेंज लेवल)"</string>
-    <string name="cmas_severe_alert" msgid="6451170755727694876">"MAROC ALERT - बहुत ज़रूरी चेतावनी (येलो लेवल)"</string>
-    <string name="public_safety_message" msgid="7651509066337510791">"MAROC ALERT - ज़रूरी चेतावनी (ग्रीन लेवल)"</string>
-    <string name="cmas_amber_alert" msgid="2871181008011658370">"MAROC ALERT - चेतावनी"</string>
-    <string name="cmas_required_monthly_test" msgid="9188205832900358875">"MAROC ALERT - टेस्ट अलर्ट"</string>
-    <string name="enable_cmas_amber_alerts_title" msgid="8384516238912601309">"चेतावनी"</string>
-    <string name="enable_cmas_amber_alerts_summary" msgid="1205026639879212265">"चेतावनी के मैसेज पाएं"</string>
-    <string name="enable_cmas_test_alerts_title" msgid="1817651981471449767">"टेस्ट अलर्ट"</string>
-    <string name="enable_cmas_test_alerts_summary" msgid="2137354982263203029">"टेस्ट मैसेज पाएं"</string>
+    <string name="cmas_presidential_level_alert" msgid="5029794737694743566">"MA-INDAR - बेहद गंभीर खतरे की चेतावनी"</string>
+    <string name="cmas_extreme_alert" msgid="4723425265241141877">"MA-INDAR - सामान्य खतरे की चेतावनी"</string>
+    <string name="cmas_severe_alert" msgid="2873353576682735391">"MA-INDAR - संभावित खतरे की चेतावनी"</string>
+    <string name="enable_cmas_presidential_alerts_title" msgid="793134799963662403">"बेहद गंभीर खतरे की चेतावनी"</string>
+    <string name="enable_cmas_presidential_alerts_summary" msgid="7968436740971473135">"बेहद गंभीर खतरे की चेतावनी वाले मैसेज पाएं"</string>
+    <string name="enable_cmas_extreme_threat_alerts_title" msgid="1941268524868933382">"सामान्य खतरे की चेतावनी"</string>
+    <string name="enable_cmas_extreme_threat_alerts_summary" msgid="1416044693783916842">"सामान्य खतरे की चेतावनी वाले मैसेज पाएं"</string>
+    <string name="enable_cmas_severe_threat_alerts_title" msgid="3596547141067823836">"संभावित खतरे की चेतावनी"</string>
+    <string name="enable_cmas_severe_threat_alerts_summary" msgid="5980592646113237608">"संभावित खतरे की चेतावनी वाले मैसेज पाएं"</string>
 </resources>

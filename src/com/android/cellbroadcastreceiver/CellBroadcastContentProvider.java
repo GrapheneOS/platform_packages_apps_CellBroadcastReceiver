@@ -40,9 +40,13 @@ import android.provider.Telephony;
 import android.telephony.CbGeoUtils.Geometry;
 import android.telephony.SmsCbCmasInfo;
 import android.telephony.SmsCbEtwsInfo;
+
+import java.io.FileDescriptor;
+import java.io.PrintWriter;
 import android.telephony.SmsCbLocation;
 import android.telephony.SmsCbMessage;
 import android.text.TextUtils;
+import com.android.cellbroadcastreceiver.flags.Flags;
 import android.util.Log;
 
 import androidx.preference.PreferenceManager;
@@ -611,6 +615,15 @@ public class CellBroadcastContentProvider extends ContentProvider {
             return userManager.isMainUser();
         } else {
             return userManager.isSystemUser();
+        }
+    }
+
+    @Override
+    public void dump(FileDescriptor fd, PrintWriter writer, String[] args) {
+        if (Flags.enableDynamicConfigUpdate()) {
+            writer.println("CellBroadcastReceiver ContentProvider:");
+            writer.println("  Dynamic Config Version: "
+                + DynamicConfigCache.getInstance().getVersion());
         }
     }
 }

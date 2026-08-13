@@ -44,6 +44,7 @@ public class DynamicConfigCache {
     private final Map<String, Map<String, String>> mRegionalStringOverrides = new HashMap<>();
     private final Map<String, Map<String, List<String>>> mRegionalStringArrayConfigs =
         new HashMap<>();
+    private String mVersion = "";
 
     private DynamicConfigCache() {}
 
@@ -59,6 +60,7 @@ public class DynamicConfigCache {
         if (snapshot == null) return;
 
         clear();
+        mVersion = snapshot.getVersion();
 
         for (RegionalConfig config : snapshot.getRegionalConfigsList()) {
             String region = config.getMcc();
@@ -175,6 +177,7 @@ public class DynamicConfigCache {
         mRegionalIntConfigs.clear();
         mRegionalStringOverrides.clear();
         mRegionalStringArrayConfigs.clear();
+        mVersion = "";
         Log.d(TAG, "Cache cleared");
     }
 
@@ -212,5 +215,9 @@ public class DynamicConfigCache {
         String override = getStringOverride(region, resName);
         if (override != null) return override;
         return getString(region, resName);
+    }
+
+    public synchronized String getVersion() {
+        return mVersion;
     }
 }

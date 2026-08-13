@@ -16,14 +16,13 @@
 
 <resources xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <string name="cmas_presidential_level_alert" msgid="6584511042505708680">"ARIFA YA MAROC - Arifa ya hatari kubwa zaidi (kiwango cha rangi nyekundu)"</string>
-    <string name="cmas_extreme_alert" msgid="3194796550184560251">"ARIFA YA MAROC - arifa ya hatari kubwa (kiwango cha rangi ya chungwa)"</string>
-    <string name="cmas_severe_alert" msgid="6451170755727694876">"ARIFA YA MAROC - Arifa muhimu sana (kiwango cha rangi ya njano)"</string>
-    <string name="public_safety_message" msgid="7651509066337510791">"ARIFA YA MAROC - Arifa muhimu (kiwango cha rangi ya kijani)"</string>
-    <string name="cmas_amber_alert" msgid="2871181008011658370">"ARIFA YA MAROC - Arifa"</string>
-    <string name="cmas_required_monthly_test" msgid="9188205832900358875">"ARIFA YA MAROC - Arifa ya jaribio"</string>
-    <string name="enable_cmas_amber_alerts_title" msgid="8384516238912601309">"Arifa"</string>
-    <string name="enable_cmas_amber_alerts_summary" msgid="1205026639879212265">"Pokea ujumbe wa arifa"</string>
-    <string name="enable_cmas_test_alerts_title" msgid="1817651981471449767">"Arifa ya jaribio"</string>
-    <string name="enable_cmas_test_alerts_summary" msgid="2137354982263203029">"Pokea ujumbe kuhusu majaribio"</string>
+    <string name="cmas_presidential_level_alert" msgid="5029794737694743566">"MA-INDAR - Arifa kuhusu Hatari Kubwa"</string>
+    <string name="cmas_extreme_alert" msgid="4723425265241141877">"MA-INDAR - Arifa kuhusu Hatari ya Wastani"</string>
+    <string name="cmas_severe_alert" msgid="2873353576682735391">"MA-INDAR - Arifa kuhusu Hatari Inayoweza Kutokea"</string>
+    <string name="enable_cmas_presidential_alerts_title" msgid="793134799963662403">"Arifa kuhusu Hatari Kubwa"</string>
+    <string name="enable_cmas_presidential_alerts_summary" msgid="7968436740971473135">"Pokea ujumbe wa Arifa kuhusu Hatari Kubwa"</string>
+    <string name="enable_cmas_extreme_threat_alerts_title" msgid="1941268524868933382">"Arifa kuhusu Hatari ya Wastani"</string>
+    <string name="enable_cmas_extreme_threat_alerts_summary" msgid="1416044693783916842">"Pokea ujumbe wa Arifa kuhusu Hatari ya Wastani"</string>
+    <string name="enable_cmas_severe_threat_alerts_title" msgid="3596547141067823836">"Arifa kuhusu Hatari Inayoweza Kutokea"</string>
+    <string name="enable_cmas_severe_threat_alerts_summary" msgid="5980592646113237608">"Pokea ujumbe wa Arifa kuhusu Hatari Inayoweza Kutokea"</string>
 </resources>

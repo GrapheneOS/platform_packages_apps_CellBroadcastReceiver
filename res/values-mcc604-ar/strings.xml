@@ -16,14 +16,13 @@
 
 <resources xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <string name="cmas_presidential_level_alert" msgid="6584511042505708680">"‏إنذار خطير جدا (مستوى أحمر) - MAROC ALERT"</string>
-    <string name="cmas_extreme_alert" msgid="3194796550184560251">"‏إنذار خطير (مستوى برتقالي) - MAROC ALERT"</string>
-    <string name="cmas_severe_alert" msgid="6451170755727694876">"‏إنذار مهم جدا (مستوى أصفر) - MAROC ALERT"</string>
-    <string name="public_safety_message" msgid="7651509066337510791">"‏إنذار مهم (مستوى أخضر) - MAROC ALERT"</string>
-    <string name="cmas_amber_alert" msgid="2871181008011658370">"‏إنذار - MAROC ALERT"</string>
-    <string name="cmas_required_monthly_test" msgid="9188205832900358875">"‏إنذار الاختبار - MAROC ALERT"</string>
-    <string name="enable_cmas_amber_alerts_title" msgid="8384516238912601309">"إنذار"</string>
-    <string name="enable_cmas_amber_alerts_summary" msgid="1205026639879212265">"التوصل برسائل الإنذار"</string>
-    <string name="enable_cmas_test_alerts_title" msgid="1817651981471449767">"إنذار الإختبار"</string>
-    <string name="enable_cmas_test_alerts_summary" msgid="2137354982263203029">"التوصل برسائل إنذار الإختبار"</string>
+    <string name="cmas_presidential_level_alert" msgid="5029794737694743566">"‏‫MA-INDAR - إنذار خطورة قصوى"</string>
+    <string name="cmas_extreme_alert" msgid="4723425265241141877">"‏‫MA-INDAR - إنذار خطورة متوسطة"</string>
+    <string name="cmas_severe_alert" msgid="2873353576682735391">"‏‫MA-INDAR - إنذار خطورة محتملة"</string>
+    <string name="enable_cmas_presidential_alerts_title" msgid="793134799963662403">"إنذار خطورة قصوى"</string>
+    <string name="enable_cmas_presidential_alerts_summary" msgid="7968436740971473135">"التوصل برسائل إنذار خطورة قصوى"</string>
+    <string name="enable_cmas_extreme_threat_alerts_title" msgid="1941268524868933382">"إنذار خطورة متوسطة"</string>
+    <string name="enable_cmas_extreme_threat_alerts_summary" msgid="1416044693783916842">"التوصل برسائل إنذار خطورة متوسطة"</string>
+    <string name="enable_cmas_severe_threat_alerts_title" msgid="3596547141067823836">"إنذار خطورة محتملة"</string>
+    <string name="enable_cmas_severe_threat_alerts_summary" msgid="5980592646113237608">"التوصل برسائل إنذار خطورة محتملة"</string>
 </resources>

@@ -16,13 +16,13 @@
 
 <resources xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <string name="cmas_presidential_level_alert" msgid="4694159693242315494">"긴급 재난 문자"</string>
-    <string name="cmas_extreme_alert" msgid="3942140703006547012">"안전 안내 문자"</string>
-    <string name="cmas_severe_alert" msgid="6432262385508515733">"심각한 위험 알림"</string>
-    <string name="public_safety_message" msgid="8615033532458685141">"스페인어 정보 메시지"</string>
-    <string name="cmas_amber_alert" msgid="2057872092383474179">"스페인어 앰버 경고"</string>
-    <string name="cmas_required_monthly_test" msgid="6482419682828275558">"스페인어 경보 메시지 테스트"</string>
-    <string name="cmas_exercise_alert" msgid="8800157369170240179">"스페인어 훈련 경보 메시지"</string>
+    <string name="cmas_presidential_level_alert" msgid="326684486033408226">"최대 지진 알림"</string>
+    <string name="cmas_extreme_alert" msgid="559921863634474908">"최대 알림"</string>
+    <string name="cmas_severe_alert" msgid="4575559262132805192">"민방위 알림"</string>
+    <string name="public_safety_message" msgid="196200382646484025">"기타 알림"</string>
+    <string name="cmas_amber_alert" msgid="8351844157847318134">"앰버 경보"</string>
+    <string name="cmas_required_monthly_test" msgid="2116622859390415589">"월간 테스트 경보"</string>
+    <string name="cmas_exercise_alert" msgid="4288782178445533081">"훈련 알림"</string>
     <string name="emergency_alert" msgid="5684653149590755418">"향후 배포를 위해 예약됨"</string>
     <string name="enable_cmas_presidential_alerts_title" msgid="7559643411464133112">"경보 메시지 레벨 1"</string>
     <string name="enable_cmas_presidential_alerts_summary" msgid="755047677150111577"></string>
