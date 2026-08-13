@@ -16,13 +16,13 @@
 
 <resources xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <string name="cmas_presidential_level_alert" msgid="4694159693242315494">"खतरे की चेतावनी"</string>
-    <string name="cmas_extreme_alert" msgid="3942140703006547012">"बेहद गंभीर स्थिति से जुड़ी चेतावनी"</string>
-    <string name="cmas_severe_alert" msgid="6432262385508515733">"गंभीर स्थिति की चेतावनी"</string>
-    <string name="public_safety_message" msgid="8615033532458685141">"स्पैनिश में जानकारी वाले मैसेज"</string>
-    <string name="cmas_amber_alert" msgid="2057872092383474179">"स्पैनिश में ऐंबर अलर्ट मैसेज"</string>
-    <string name="cmas_required_monthly_test" msgid="6482419682828275558">"स्पैनिश में अलर्ट मैसेज की जांच करें"</string>
-    <string name="cmas_exercise_alert" msgid="8800157369170240179">"स्पैनिश में कसरत से जुड़े अलर्ट मैसेज"</string>
+    <string name="cmas_presidential_level_alert" msgid="326684486033408226">"सबसे ज़्यादा तीव्रता वाले भूकंप की चेतावनी"</string>
+    <string name="cmas_extreme_alert" msgid="559921863634474908">"बेहद गंभीर खतरे की चेतावनी"</string>
+    <string name="cmas_severe_alert" msgid="4575559262132805192">"नागरिक सुरक्षा से जुड़ी चेतावनी"</string>
+    <string name="public_safety_message" msgid="196200382646484025">"अन्य चेतावनी"</string>
+    <string name="cmas_amber_alert" msgid="8351844157847318134">"ऐंबर अलर्ट (अगवा बच्चे की तलाश में सहयोग की अपील)"</string>
+    <string name="cmas_required_monthly_test" msgid="2116622859390415589">"हर महीने होने वाली जांच की चेतावनी"</string>
+    <string name="cmas_exercise_alert" msgid="4288782178445533081">"सुरक्षा ड्रिल की चेतावनी"</string>
     <string name="emergency_alert" msgid="5684653149590755418">"आने वाले डिप्लॉयमेंट के लिए रिज़र्व है"</string>
     <string name="enable_cmas_presidential_alerts_title" msgid="7559643411464133112">"अलर्ट मैसेज लेवल 1"</string>
     <string name="enable_cmas_presidential_alerts_summary" msgid="755047677150111577"></string>

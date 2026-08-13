@@ -16,14 +16,13 @@
 
 <resources xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <string name="cmas_presidential_level_alert" msgid="6584511042505708680">"MAROC ALERT — ძალიან სერიოზული გაფრთხილება (წითელი დონე)"</string>
-    <string name="cmas_extreme_alert" msgid="3194796550184560251">"MAROC ALERT — სერიოზული გაფრთხილება (ნარინჯისფერი დონე)"</string>
-    <string name="cmas_severe_alert" msgid="6451170755727694876">"MAROC ALERT — ძალიან მნიშვნელოვანი გაფრთხილება (ყვითელი დონე)"</string>
-    <string name="public_safety_message" msgid="7651509066337510791">"MAROC ALERT — მნიშვნელოვანი გაფრთხილება (მწვანე დონე)"</string>
-    <string name="cmas_amber_alert" msgid="2871181008011658370">"MAROC ALERT — გაფრთხილება"</string>
-    <string name="cmas_required_monthly_test" msgid="9188205832900358875">"MAROC ALERT — სატესტო გაფრთხილება"</string>
-    <string name="enable_cmas_amber_alerts_title" msgid="8384516238912601309">"გაფრთხილება"</string>
-    <string name="enable_cmas_amber_alerts_summary" msgid="1205026639879212265">"გაფრთხილების შეტყობინებების მიღება"</string>
-    <string name="enable_cmas_test_alerts_title" msgid="1817651981471449767">"სატესტო გაფრთხილება"</string>
-    <string name="enable_cmas_test_alerts_summary" msgid="2137354982263203029">"სატესტო შეტყობინებების მიღება"</string>
+    <string name="cmas_presidential_level_alert" msgid="5029794737694743566">"MA-INDAR — უკიდურესი საფრთხის გაფრთხილება"</string>
+    <string name="cmas_extreme_alert" msgid="4723425265241141877">"MA-INDAR — საშუალო საფრთხის გაფრთხილება"</string>
+    <string name="cmas_severe_alert" msgid="2873353576682735391">"MA-INDAR - სავარაუდო საფრთხის გაფრთხილება"</string>
+    <string name="enable_cmas_presidential_alerts_title" msgid="793134799963662403">"უკიდურესი საფრთხის გაფრთხილება"</string>
+    <string name="enable_cmas_presidential_alerts_summary" msgid="7968436740971473135">"ექსტრემალური საფრთხის გაფრთხილების შეტყობინებების მიღება"</string>
+    <string name="enable_cmas_extreme_threat_alerts_title" msgid="1941268524868933382">"საშუალო საფრთხის გაფრთხილება"</string>
+    <string name="enable_cmas_extreme_threat_alerts_summary" msgid="1416044693783916842">"საშუალო საფრთხის გაფრთხილების შეტყობინებების მიღება"</string>
+    <string name="enable_cmas_severe_threat_alerts_title" msgid="3596547141067823836">"სავარაუდო საფრთხის გაფრთხილება"</string>
+    <string name="enable_cmas_severe_threat_alerts_summary" msgid="5980592646113237608">"სავარაუდო საფრთხის გაფრთხილების შეტყობინებების მიღება"</string>
 </resources>

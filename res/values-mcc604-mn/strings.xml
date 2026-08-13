@@ -16,14 +16,13 @@
 
 <resources xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <string name="cmas_presidential_level_alert" msgid="6584511042505708680">"MAROC ALERT - Маш ноцтой сэрэмжлүүлэг (улаан түвшин)"</string>
-    <string name="cmas_extreme_alert" msgid="3194796550184560251">"MAROC ALERT - ноцтой сэрэмжлүүлэг (улбар шар түвшин)"</string>
-    <string name="cmas_severe_alert" msgid="6451170755727694876">"MAROC ALERT - Маш чухал сэрэмжлүүлэг (шар түвшин)"</string>
-    <string name="public_safety_message" msgid="7651509066337510791">"MAROC ALERT - Чухал сэрэмжлүүлэг (ногоон түвшин)"</string>
-    <string name="cmas_amber_alert" msgid="2871181008011658370">"MAROC ALERT - Сэрэмжлүүлэг"</string>
-    <string name="cmas_required_monthly_test" msgid="9188205832900358875">"MAROC ALERT - Туршилтын сэрэмжлүүлэг"</string>
-    <string name="enable_cmas_amber_alerts_title" msgid="8384516238912601309">"Сэрэмжлүүлэг"</string>
-    <string name="enable_cmas_amber_alerts_summary" msgid="1205026639879212265">"Сэрэмжлүүлгийн мессеж хүлээн авах"</string>
-    <string name="enable_cmas_test_alerts_title" msgid="1817651981471449767">"Туршилтын сэрэмжлүүлэг"</string>
-    <string name="enable_cmas_test_alerts_summary" msgid="2137354982263203029">"Туршилтын мессеж хүлээн авах"</string>
+    <string name="cmas_presidential_level_alert" msgid="5029794737694743566">"MA-INDAR - Маш ноцтой аюулын сэрэмжлүүлэг"</string>
+    <string name="cmas_extreme_alert" msgid="4723425265241141877">"MA-INDAR - Дунд зэргийн аюулын сэрэмжлүүлэг"</string>
+    <string name="cmas_severe_alert" msgid="2873353576682735391">"MA-INDAR - Болзошгүй аюулын сэрэмжлүүлэг"</string>
+    <string name="enable_cmas_presidential_alerts_title" msgid="793134799963662403">"Экстрим аюулын сэрэмжлүүлэг"</string>
+    <string name="enable_cmas_presidential_alerts_summary" msgid="7968436740971473135">"Экстрим аюулын сэрэмжлүүлгийн мессеж хүлээн авах"</string>
+    <string name="enable_cmas_extreme_threat_alerts_title" msgid="1941268524868933382">"Дунд зэргийн аюулын сэрэмжлүүлэг"</string>
+    <string name="enable_cmas_extreme_threat_alerts_summary" msgid="1416044693783916842">"Дунд зэргийн аюулын сэрэмжлүүлгийн мессеж хүлээн авах"</string>
+    <string name="enable_cmas_severe_threat_alerts_title" msgid="3596547141067823836">"Болзошгүй аюулын сэрэмжлүүлэг"</string>
+    <string name="enable_cmas_severe_threat_alerts_summary" msgid="5980592646113237608">"Болзошгүй аюулын сэрэмжлүүлгийн мессеж хүлээн авах"</string>
 </resources>

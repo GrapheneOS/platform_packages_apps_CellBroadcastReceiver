@@ -16,13 +16,20 @@
 
 <resources xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <string name="cmas_presidential_level_alert" msgid="4694159693242315494">"Varning om nödsituation"</string>
-    <string name="cmas_extreme_alert" msgid="3942140703006547012">"Varning om allvarlig nödsituation"</string>
-    <string name="cmas_severe_alert" msgid="6432262385508515733">"Varning om allvarlig fara"</string>
-    <string name="public_safety_message" msgid="8615033532458685141">"Informationsmeddelanden på spanska"</string>
-    <string name="cmas_amber_alert" msgid="2057872092383474179">"AMBER-varningar på spanska"</string>
-    <string name="cmas_required_monthly_test" msgid="6482419682828275558">"Testvarningar på Spanish"</string>
-    <string name="cmas_exercise_alert" msgid="8800157369170240179">"Övningsvarningar på spanska"</string>
+    <!-- no translation found for cmas_presidential_level_alert (326684486033408226) -->
+    <skip />
+    <!-- no translation found for cmas_extreme_alert (559921863634474908) -->
+    <skip />
+    <!-- no translation found for cmas_severe_alert (4575559262132805192) -->
+    <skip />
+    <!-- no translation found for public_safety_message (196200382646484025) -->
+    <skip />
+    <!-- no translation found for cmas_amber_alert (8351844157847318134) -->
+    <skip />
+    <!-- no translation found for cmas_required_monthly_test (2116622859390415589) -->
+    <skip />
+    <!-- no translation found for cmas_exercise_alert (4288782178445533081) -->
+    <skip />
     <string name="emergency_alert" msgid="5684653149590755418">"Reserverade för framtida utskick"</string>
     <string name="enable_cmas_presidential_alerts_title" msgid="7559643411464133112">"Varningar på nivå 1"</string>
     <string name="enable_cmas_presidential_alerts_summary" msgid="755047677150111577"></string>
