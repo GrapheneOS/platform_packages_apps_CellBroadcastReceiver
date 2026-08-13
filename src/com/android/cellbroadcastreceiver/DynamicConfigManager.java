@@ -28,7 +28,6 @@ import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.Looper;
 import android.os.SystemProperties;
-import android.os.Trace;
 import android.telephony.SubscriptionManager;
 import android.util.Log;
 
@@ -92,8 +91,6 @@ public class DynamicConfigManager {
     private static final String TEST_CONFIG_UPDATE_PROPERTY_KEY =
             "persist.cellbroadcast.test.config_update";
 
-    private static volatile String sCachedApexVersionPrefix = null;
-
     private final Context mContext;
     private final boolean mIsLiveUpdate;
 
@@ -146,7 +143,7 @@ public class DynamicConfigManager {
                 Log.d(TAG, "Config file exists. Loading from disk.");
                 try (FileInputStream fis = new FileInputStream(file)) {
                     ByteArrayOutputStream baos = new ByteArrayOutputStream();
-                    byte[] buffer = new byte[16384];
+                    byte[] buffer = new byte[1024];
                     int len;
                     while ((len = fis.read(buffer)) != -1) {
                         baos.write(buffer, 0, len);
@@ -192,22 +189,16 @@ public class DynamicConfigManager {
     }
 
     private static boolean validateApexVersion(Context context, DynamicConfigSnapshot snapshot) {
-        Trace.beginSection("DynamicConfig:ValidateApexVersion");
-        try {
-            if (Flags.dynamicConfigTestModeForTest()
+        if (Flags.dynamicConfigTestModeForTest()
                 || SystemProperties.getBoolean(TEST_CONFIG_UPDATE_PROPERTY_KEY, false)) {
-                Log.d(TAG, "validateApexVersion: bypass flag enabled, skipping check.");
-                return true;
-            }
-            String runningVersion = getApexVersionPrefix(context);
-            String targetVersion = snapshot.getVersion().length() >= 4
-                ? snapshot.getVersion().substring(0, 4) : snapshot.getVersion();
-            Log.d(TAG, "validateApexVersion: running=" + runningVersion
-                    + ", target=" + targetVersion);
-            return runningVersion.equals(targetVersion);
-        } finally {
-            Trace.endSection();
+            Log.d(TAG, "validateApexVersion: bypass enabled, skipping check.");
+            return true;
         }
+        String runningVersion = getApexVersionPrefix(context);
+        String targetVersion = snapshot.getVersion().length() >= 4
+                ? snapshot.getVersion().substring(0, 4) : snapshot.getVersion();
+        Log.d(TAG, "validateApexVersion: running=" + runningVersion + ", target=" + targetVersion);
+        return runningVersion.equals(targetVersion);
     }
 
     private static boolean validateConfigContent(Context context, DynamicConfigSnapshot snapshot) {
@@ -237,9 +228,6 @@ public class DynamicConfigManager {
     }
 
     public static String getApexVersionPrefix(Context context) {
-        if (sCachedApexVersionPrefix != null) {
-            return sCachedApexVersionPrefix;
-        }
         try {
             String apexPkg = getCellBroadcastApexPackage(context);
             long versionCode = context.getPackageManager()
@@ -248,8 +236,7 @@ public class DynamicConfigManager {
             String versionStr = String.valueOf(versionCode);
             if (versionStr.length() >= 4) {
                 Log.d(TAG, "Real CellBroadcast version: " + versionStr);
-                sCachedApexVersionPrefix = versionStr.substring(0, 4);
-                return sCachedApexVersionPrefix;
+                return versionStr.substring(0, 4);
             }
         } catch (PackageManager.NameNotFoundException e) {
             Log.e(TAG, "CellBroadcast module not found", e);
@@ -292,7 +279,6 @@ public class DynamicConfigManager {
         Log.d(TAG, "Starting update with URI: " + uri);
         initializeWorkerThread();
         sWorkerHandler.post(() -> {
-            Trace.beginSection("CBR_DynamicConfigUpdate");
             boolean success = false;
             String failureReason = "unknown";
             try {
@@ -306,7 +292,6 @@ public class DynamicConfigManager {
             } finally {
                 sIsUpdating.set(false);
                 notifyProviderOfResult(success, failureReason);
-                Trace.endSection();
             }
         });
     }
@@ -321,37 +306,32 @@ public class DynamicConfigManager {
         long calculatedCrc = 0;
         DynamicConfigSnapshot snapshot = null;
 
-        Trace.beginSection("DynamicConfig:CopyAndVerify");
-        try {
-            try (java.io.InputStream is = mContext.getContentResolver().openInputStream(uri);
-                 FileOutputStream fos = new FileOutputStream(tempFile)) {
+        try (java.io.InputStream is = mContext.getContentResolver().openInputStream(uri);
+             FileOutputStream fos = new FileOutputStream(tempFile)) {
 
-                if (is == null) {
-                    Log.e(TAG, "Failed to open input stream for URI: " + uri);
-                    return false;
-                }
-
-                CRC32 crc = new CRC32();
-                byte[] buffer = new byte[16384];
-                int len;
-                while ((len = is.read(buffer)) != -1) {
-                    fos.write(buffer, 0, len);
-                    crc.update(buffer, 0, len);
-                    calculatedSize += len;
-                    if (calculatedSize > 5 * 1024 * 1024) {
-                        throw new IOException("Config size limit exceeded");
-                    }
-                }
-                calculatedCrc = crc.getValue();
-            } catch (IOException e) {
-                Log.e(TAG, "Error copying file from URI", e);
-                if (tempFile.exists()) {
-                    tempFile.delete();
-                }
+            if (is == null) {
+                Log.e(TAG, "Failed to open input stream for URI: " + uri);
                 return false;
             }
-        } finally {
-            Trace.endSection();
+
+            CRC32 crc = new CRC32();
+            byte[] buffer = new byte[1024];
+            int len;
+            while ((len = is.read(buffer)) != -1) {
+                fos.write(buffer, 0, len);
+                crc.update(buffer, 0, len);
+                calculatedSize += len;
+                if (calculatedSize > 5 * 1024 * 1024) {
+                    throw new IOException("Config size limit exceeded");
+                }
+            }
+            calculatedCrc = crc.getValue();
+        } catch (IOException e) {
+            Log.e(TAG, "Error copying file from URI", e);
+            if (tempFile.exists()) {
+                tempFile.delete();
+            }
+            return false;
         }
 
         Log.d(TAG, "Copy finished. Expected Size: " + expectedSize + ", Calculated: "
@@ -375,25 +355,20 @@ public class DynamicConfigManager {
             return true;
         }
 
-        Trace.beginSection("DynamicConfig:ParseProto");
-        try {
-            try (FileInputStream fis = new FileInputStream(tempFile)) {
-                ByteArrayOutputStream baos = new ByteArrayOutputStream();
-                byte[] buffer = new byte[16384];
-                int len;
-                while ((len = fis.read(buffer)) != -1) {
-                    baos.write(buffer, 0, len);
-                }
-                snapshot = DynamicConfigSnapshot.parseFrom(baos.toByteArray());
-            } catch (Exception e) {
-                Log.e(TAG, "Failed to parse proto from temp file", e);
-                if (tempFile.exists()) {
-                    tempFile.delete();
-                }
-                return false;
+        try (FileInputStream fis = new FileInputStream(tempFile)) {
+            ByteArrayOutputStream baos = new ByteArrayOutputStream();
+            byte[] buffer = new byte[1024];
+            int len;
+            while ((len = fis.read(buffer)) != -1) {
+                baos.write(buffer, 0, len);
             }
-        } finally {
-            Trace.endSection();
+            snapshot = DynamicConfigSnapshot.parseFrom(baos.toByteArray());
+        } catch (Exception e) {
+            Log.e(TAG, "Failed to parse proto from temp file", e);
+            if (tempFile.exists()) {
+                tempFile.delete();
+            }
+            return false;
         }
 
         if (!validateApexVersion(mContext, snapshot)) {
@@ -412,21 +387,16 @@ public class DynamicConfigManager {
             return false;
         }
 
-        Trace.beginSection("DynamicConfig:WriteDiskCache");
-        try {
-            File finalFile = getLocalConfigFile(mContext);
-            if (finalFile.exists()) {
-                finalFile.delete();
+        File finalFile = getLocalConfigFile(mContext);
+        if (finalFile.exists()) {
+            finalFile.delete();
+        }
+        if (!tempFile.renameTo(finalFile)) {
+            Log.e(TAG, "Failed to rename temp file to final file");
+            if (tempFile.exists()) {
+                tempFile.delete();
             }
-            if (!tempFile.renameTo(finalFile)) {
-                Log.e(TAG, "Failed to rename temp file to final file");
-                if (tempFile.exists()) {
-                    tempFile.delete();
-                }
-                return false;
-            }
-        } finally {
-            Trace.endSection();
+            return false;
         }
 
         Log.d(TAG, "Successfully applied new config. Version: " + snapshot.getVersion());
