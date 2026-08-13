@@ -424,5 +424,15 @@ public class CellBroadcastReceiverMetricsTest extends CellBroadcastTest {
         assertTrue(curChRange.equals(mCachedChSet));
         assertNotSame(curChRange, mCachedChSet);
     }
-}
 
+    @Test
+    public void testLogDynamicConfigUpdated() {
+        // Just verify it doesn't crash since StatsLog is mocked/stubbed in tests or just static
+        CellBroadcastReceiverMetrics.getInstance().logDynamicConfigUpdated(
+                1 /* outcome */,
+                2 /* payloadPresence */,
+                3 /* failureReason */,
+                4 /* targetApexVersion */,
+                5 /* configVersion */);
+    }
+}
