@@ -85,14 +85,16 @@ public class DynamicConfigManager {
 
     public static volatile boolean sIsCarrierConfigUpdated = false;
 
-    private static final AtomicBoolean sIsUpdating = new AtomicBoolean(false);
+    @VisibleForTesting
+    public static final AtomicBoolean sIsUpdating = new AtomicBoolean(false);
 
     private static final String CONFIG_FILE_NAME = "cellbroadcast_dynamic_config.pb";
 
     private static final String TEST_CONFIG_UPDATE_PROPERTY_KEY =
             "persist.cellbroadcast.test.config_update";
 
-    private static volatile String sCachedApexVersionPrefix = null;
+    @VisibleForTesting
+    public static volatile String sCachedApexVersionPrefix = null;
 
     private final Context mContext;
     private final boolean mIsLiveUpdate;
