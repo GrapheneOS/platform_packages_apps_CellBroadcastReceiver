@@ -48,6 +48,9 @@ import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.icu.util.ULocale;
 import android.os.Build;
+import android.view.textclassifier.TextClassifier;
+import android.view.textclassifier.TextLanguage;
+import com.android.cellbroadcastreceiver.CellBroadcastTranslateManager.DefaultTextClassifierWrapper;
 import android.platform.test.annotations.RequiresFlagsEnabled;
 import android.util.SparseArray;
 import android.view.autofill.AutofillId;
@@ -72,6 +75,7 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.ArgumentCaptor;
+import org.mockito.Captor;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
@@ -94,8 +98,13 @@ public class CellBroadcastTranslateManagerTest {
     @Mock private CellBroadcastTranslateManager.TranslateManagerCallback mMockCallback;
     @Mock private CellBroadcastTranslateManager.TranslationManagerWrapper mMockWrapper;
     @Mock private Translator mMockTranslator;
+    @Mock private Consumer<ULocale> mMockLocaleConsumer;
+    @Mock private Consumer<Boolean> mMockBooleanConsumer;
     @Mock private TextClassifierWrapper mMockTextClassifierWrapper;
     @Mock private PackageManager mMockPackageManager;
+
+    @Captor private ArgumentCaptor<Consumer<Translator>> mConsumerCaptor;
+    @Captor private ArgumentCaptor<List<ULocale>> mLocaleListCaptor;
 
     private Context mContext;
     private CellBroadcastTranslateManager mTranslateManager;
@@ -191,13 +200,17 @@ public class CellBroadcastTranslateManagerTest {
                         })
                 .when(mMockWrapper)
                 .createOnDeviceTranslator(
-                        any(TranslationContext.class), any(Executor.class), any(Consumer.class));
+                        any(TranslationContext.class),
+                        any(Executor.class),
+                        mConsumerCaptor.capture());
 
         mTranslateManager.initializeTranslator(ULocale.KOREAN, ULocale.ENGLISH);
 
         verify(mMockWrapper)
                 .createOnDeviceTranslator(
-                        any(TranslationContext.class), eq(mDirectExecutor), any(Consumer.class));
+                        any(TranslationContext.class),
+                        eq(mDirectExecutor),
+                        mConsumerCaptor.capture());
         verify(mMockCallback).onTranslatorCreated(eq(true));
         assertTrue(mTranslateManager.isTranslatorReady());
     }
@@ -222,7 +235,9 @@ public class CellBroadcastTranslateManagerTest {
                         })
                 .when(mMockWrapper)
                 .createOnDeviceTranslator(
-                        any(TranslationContext.class), any(Executor.class), any(Consumer.class));
+                        any(TranslationContext.class),
+                        any(Executor.class),
+                        mConsumerCaptor.capture());
 
         mTranslateManager.initializeTranslator(ULocale.KOREAN, ULocale.ENGLISH);
         verify(mMockCallback).onTranslatorCreated(eq(false));
@@ -242,7 +257,9 @@ public class CellBroadcastTranslateManagerTest {
         doThrow(new RuntimeException("Wrapper Exception"))
                 .when(mMockWrapper)
                 .createOnDeviceTranslator(
-                        any(TranslationContext.class), any(Executor.class), any(Consumer.class));
+                        any(TranslationContext.class),
+                        any(Executor.class),
+                        mConsumerCaptor.capture());
 
         mTranslateManager.initializeTranslator(ULocale.KOREAN, ULocale.ENGLISH);
         verify(mMockCallback).onTranslatorCreated(eq(false));
@@ -342,18 +359,18 @@ public class CellBroadcastTranslateManagerTest {
     @Test
     @RequiresFlagsEnabled(Flags.FLAG_ENABLE_CELLBROADCAST_TRANSLATION)
     public void testDetectLanguageDetectionSuccess() {
-        Optional<ULocale> detectedLocale = Optional.of(ULocale.forLanguageTag("es"));
-        doReturn(detectedLocale).when(mMockTextClassifierWrapper).detectLanguage("Hola");
+        List<ULocale> detectedLocales = Collections.singletonList(ULocale.forLanguageTag("es"));
+        doReturn(detectedLocales).when(mMockTextClassifierWrapper).detectLanguage("Hola");
 
         mTranslateManager.detectLanguage("Hola");
 
-        ArgumentCaptor<Optional<ULocale>> captor = ArgumentCaptor.forClass(Optional.class);
+        ArgumentCaptor<List<ULocale>> captor = mLocaleListCaptor;
         verify(mMockCallback).onLanguageDetectionCompleted(captor.capture());
 
-        Optional<ULocale> capturedOptional = captor.getValue();
-        assertTrue("Optional should be present on success", capturedOptional.isPresent());
+        List<ULocale> capturedList = captor.getValue();
+        assertFalse("List should not be empty on success", capturedList.isEmpty());
         assertEquals(
-                "Detected language should be Spanish", "es", capturedOptional.get().getLanguage());
+                "Detected language should be Spanish", "es", capturedList.get(0).getLanguage());
     }
 
     /**
@@ -364,17 +381,76 @@ public class CellBroadcastTranslateManagerTest {
     @Test
     @RequiresFlagsEnabled(Flags.FLAG_ENABLE_CELLBROADCAST_TRANSLATION)
     public void testDetectLanguageDetectionFailed() {
-        doReturn(Optional.empty())
+        doReturn(Collections.emptyList())
                 .when(mMockTextClassifierWrapper)
                 .detectLanguage(any(String.class));
 
         mTranslateManager.detectLanguage("...?");
 
-        ArgumentCaptor<Optional<ULocale>> captor = ArgumentCaptor.forClass(Optional.class);
+        ArgumentCaptor<List<ULocale>> captor = mLocaleListCaptor;
         verify(mMockCallback).onLanguageDetectionCompleted(captor.capture());
 
-        assertFalse("Optional should be empty on failure", captor.getValue().isPresent());
+        assertTrue("List should be empty on failure", captor.getValue().isEmpty());
     }
+
+    @Test
+    @RequiresFlagsEnabled(Flags.FLAG_ENABLE_CELLBROADCAST_TRANSLATION)
+    public void testLanguageDetection_SingleLanguageHighConfidence_ReturnsSingleLanguage() {
+        TextClassifier mockClassifier = mock(TextClassifier.class);
+        ULocale es = ULocale.forLanguageTag("es");
+        ULocale fr = ULocale.forLanguageTag("fr");
+        TextLanguage textLanguage = new TextLanguage.Builder()
+                .putLocale(es, 0.90f)
+                .putLocale(fr, 0.05f)
+                .build();
+        doReturn(textLanguage).when(mockClassifier)
+                .detectLanguage(any(TextLanguage.Request.class));
+
+        DefaultTextClassifierWrapper wrapper =
+                new DefaultTextClassifierWrapper(mockClassifier);
+        List<ULocale> locales = wrapper.detectLanguage("Hola");
+        assertEquals(1, locales.size());
+        assertEquals("es", locales.get(0).getLanguage());
+    }
+
+    @Test
+    @RequiresFlagsEnabled(Flags.FLAG_ENABLE_CELLBROADCAST_TRANSLATION)
+    public void testLanguageDetection_DualLanguage_LowScore_OffersTranslation() {
+        TextClassifier mockClassifier = mock(TextClassifier.class);
+        ULocale es = ULocale.forLanguageTag("es");
+        ULocale fr = ULocale.forLanguageTag("fr");
+        TextLanguage textLanguage = new TextLanguage.Builder()
+                .putLocale(es, 0.30f)
+                .putLocale(fr, 0.20f)
+                .build();
+        doReturn(textLanguage).when(mockClassifier)
+                .detectLanguage(any(TextLanguage.Request.class));
+
+        DefaultTextClassifierWrapper wrapper =
+                new DefaultTextClassifierWrapper(mockClassifier);
+        List<ULocale> locales = wrapper.detectLanguage("Low score multi text");
+        assertEquals(2, locales.size());
+        assertEquals("es", locales.get(0).getLanguage());
+        assertEquals("fr", locales.get(1).getLanguage());
+    }
+
+    @Test
+    @RequiresFlagsEnabled(Flags.FLAG_ENABLE_CELLBROADCAST_TRANSLATION)
+    public void testLanguageDetection_SingleLanguage_FollowsStrictThreshold() {
+        TextClassifier mockClassifier = mock(TextClassifier.class);
+        ULocale es = ULocale.forLanguageTag("es");
+        TextLanguage textLanguage = new TextLanguage.Builder()
+                .putLocale(es, 0.70f)
+                .build();
+        doReturn(textLanguage).when(mockClassifier)
+                .detectLanguage(any(TextLanguage.Request.class));
+
+        DefaultTextClassifierWrapper wrapper =
+                new DefaultTextClassifierWrapper(mockClassifier);
+        List<ULocale> locales = wrapper.detectLanguage("Hola");
+        assertTrue(locales.isEmpty());
+    }
+
 
     /**
      * Tests that calling {@link CellBroadcastTranslateManager#destroy(Context)} successfully
@@ -393,7 +469,9 @@ public class CellBroadcastTranslateManagerTest {
                         })
                 .when(mMockWrapper)
                 .createOnDeviceTranslator(
-                        any(TranslationContext.class), any(Executor.class), any(Consumer.class));
+                        any(TranslationContext.class),
+                        any(Executor.class),
+                        mConsumerCaptor.capture());
 
         mTranslateManager.initializeTranslator(ULocale.KOREAN, ULocale.ENGLISH);
 
@@ -443,16 +521,18 @@ public class CellBroadcastTranslateManagerTest {
     @Test
     @RequiresFlagsEnabled(Flags.FLAG_ENABLE_CELLBROADCAST_TRANSLATION)
     public void testDetectLanguageLowConfidence() {
-        doReturn(Optional.empty()).when(mMockTextClassifierWrapper).detectLanguage(anyString());
+        doReturn(Collections.emptyList())
+                .when(mMockTextClassifierWrapper)
+                .detectLanguage(anyString());
 
         mTranslateManager.detectLanguage("Hola");
 
-        ArgumentCaptor<Optional<ULocale>> captor = ArgumentCaptor.forClass(Optional.class);
+        ArgumentCaptor<List<ULocale>> captor = mLocaleListCaptor;
         verify(mMockCallback).onLanguageDetectionCompleted(captor.capture());
 
-        assertFalse(
-                "Optional should be empty for low-confidence results",
-                captor.getValue().isPresent());
+        assertTrue(
+                "List should be empty for low-confidence results",
+                captor.getValue().isEmpty());
     }
 
     /**
@@ -468,10 +548,10 @@ public class CellBroadcastTranslateManagerTest {
 
         mTranslateManager.detectLanguage("Exception test");
 
-        ArgumentCaptor<Optional<ULocale>> captor = ArgumentCaptor.forClass(Optional.class);
+        ArgumentCaptor<List<ULocale>> captor = mLocaleListCaptor;
         verify(mMockCallback).onLanguageDetectionCompleted(captor.capture());
-        assertFalse(
-                "Optional should be empty when an exception occurs", captor.getValue().isPresent());
+        assertTrue(
+                "List should be empty when an exception occurs", captor.getValue().isEmpty());
     }
 
     /** Tests the translation flow when the service returns a null response. */
@@ -582,7 +662,7 @@ public class CellBroadcastTranslateManagerTest {
                 .when(mMockWrapper)
                 .getOnDeviceTranslationCapabilities(anyInt(), anyInt());
 
-        Consumer<ULocale> mockCallback = mock(Consumer.class);
+        Consumer<ULocale> mockCallback = mMockLocaleConsumer;
         mTranslateManager.resolveTargetLanguage(systemLocale, mockCallback);
 
         ArgumentCaptor<ULocale> captor = ArgumentCaptor.forClass(ULocale.class);
@@ -604,7 +684,7 @@ public class CellBroadcastTranslateManagerTest {
                 .when(mMockWrapper)
                 .getOnDeviceTranslationCapabilities(anyInt(), anyInt());
 
-        Consumer<ULocale> mockCallback = mock(Consumer.class);
+        Consumer<ULocale> mockCallback = mMockLocaleConsumer;
         mTranslateManager.resolveTargetLanguage(systemLocale, mockCallback);
 
         ArgumentCaptor<ULocale> captor = ArgumentCaptor.forClass(ULocale.class);
@@ -621,7 +701,7 @@ public class CellBroadcastTranslateManagerTest {
                 .when(mMockWrapper)
                 .getOnDeviceTranslationCapabilities(anyInt(), anyInt());
 
-        Consumer<ULocale> mockCallback = mock(Consumer.class);
+        Consumer<ULocale> mockCallback = mMockLocaleConsumer;
         mTranslateManager.resolveTargetLanguage(systemLocale, mockCallback);
 
         ArgumentCaptor<ULocale> captor = ArgumentCaptor.forClass(ULocale.class);
@@ -634,7 +714,7 @@ public class CellBroadcastTranslateManagerTest {
     public void testResolveTargetLanguageWithCapabilityReturnsSupportedLocale() {
         setupMockTranslationCapability("zh_Hant");
 
-        Consumer<ULocale> mockCallback = mock(Consumer.class);
+        Consumer<ULocale> mockCallback = mMockLocaleConsumer;
         mTranslateManager.resolveTargetLanguage(Locale.TAIWAN, mockCallback);
 
         ArgumentCaptor<ULocale> captor = ArgumentCaptor.forClass(ULocale.class);
@@ -648,7 +728,7 @@ public class CellBroadcastTranslateManagerTest {
     public void testResolveTargetLanguageWithCapabilityReturnsZhTw() {
         setupMockTranslationCapability("zh_TW");
 
-        Consumer<ULocale> mockCallback = mock(Consumer.class);
+        Consumer<ULocale> mockCallback = mMockLocaleConsumer;
         mTranslateManager.resolveTargetLanguage(Locale.TAIWAN, mockCallback);
 
         ArgumentCaptor<ULocale> captor = ArgumentCaptor.forClass(ULocale.class);
@@ -696,7 +776,7 @@ public class CellBroadcastTranslateManagerTest {
         doReturn(Collections.emptySet())
                 .when(mMockWrapper)
                 .getOnDeviceTranslationCapabilities(anyInt(), anyInt());
-        Consumer<Boolean> mockCallback = mock(Consumer.class);
+        Consumer<Boolean> mockCallback = mMockBooleanConsumer;
 
         mTranslateManager.checkOnDeviceTranslationCapability(mockCallback);
 
@@ -722,7 +802,7 @@ public class CellBroadcastTranslateManagerTest {
         doReturn(Collections.singleton(capability))
                 .when(mMockWrapper)
                 .getOnDeviceTranslationCapabilities(anyInt(), anyInt());
-        Consumer<Boolean> mockCallback = mock(Consumer.class);
+        Consumer<Boolean> mockCallback = mMockBooleanConsumer;
         mTranslateManager.checkOnDeviceTranslationCapability(mockCallback);
 
         verify(mockCallback).accept(true);
@@ -740,7 +820,7 @@ public class CellBroadcastTranslateManagerTest {
                         mMockTextClassifierWrapper,
                         mockExecutor);
         doReturn(true).when(mMockWrapper).isAvailable();
-        Consumer<Boolean> mockCallback = mock(Consumer.class);
+        Consumer<Boolean> mockCallback = mMockBooleanConsumer;
 
         mTranslateManager.checkOnDeviceTranslationCapability(mockCallback);
 
@@ -769,7 +849,7 @@ public class CellBroadcastTranslateManagerTest {
                         mMockTextClassifierWrapper,
                         mockExecutor);
         Locale systemLocale = Locale.KOREAN;
-        Consumer<ULocale> mockCallback = mock(Consumer.class);
+        Consumer<ULocale> mockCallback = mMockLocaleConsumer;
 
         mTranslateManager.resolveTargetLanguage(systemLocale, mockCallback);
 
@@ -794,7 +874,7 @@ public class CellBroadcastTranslateManagerTest {
                 .when(mMockWrapper)
                 .getOnDeviceTranslationCapabilities(anyInt(), anyInt());
 
-        Consumer<Boolean> mockCallback = mock(Consumer.class);
+        Consumer<Boolean> mockCallback = mMockBooleanConsumer;
         mTranslateManager.checkOnDeviceTranslationCapability(mockCallback);
 
         verify(mockCallback).accept(false);
@@ -809,7 +889,7 @@ public class CellBroadcastTranslateManagerTest {
                 .when(mMockWrapper)
                 .getOnDeviceTranslationCapabilities(anyInt(), anyInt());
 
-        Consumer<ULocale> mockCallback = mock(Consumer.class);
+        Consumer<ULocale> mockCallback = mMockLocaleConsumer;
         mTranslateManager.resolveTargetLanguage(systemLocale, mockCallback);
 
         ArgumentCaptor<ULocale> captor = ArgumentCaptor.forClass(ULocale.class);
@@ -832,7 +912,7 @@ public class CellBroadcastTranslateManagerTest {
                         mockExecutorService);
         doReturn(true).when(mMockWrapper).isAvailable();
 
-        Consumer<Boolean> mockCallback = mock(Consumer.class);
+        Consumer<Boolean> mockCallback = mMockBooleanConsumer;
         mTranslateManager.checkOnDeviceTranslationCapability(mockCallback);
 
         verify(mockExecutorService).submit(any(Runnable.class));
@@ -858,7 +938,7 @@ public class CellBroadcastTranslateManagerTest {
                         mMockTextClassifierWrapper,
                         mockExecutorService);
 
-        Consumer<ULocale> mockCallback = mock(Consumer.class);
+        Consumer<ULocale> mockCallback = mMockLocaleConsumer;
         Locale systemLocale = Locale.TAIWAN;
 
         mTranslateManager.resolveTargetLanguage(systemLocale, mockCallback);

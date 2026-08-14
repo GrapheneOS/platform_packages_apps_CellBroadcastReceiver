@@ -11,7 +11,7 @@
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
- * limitations under the License.
+ * limitations under the License
  */
 
 package com.android.cellbroadcastreceiver.unit;
@@ -50,6 +50,7 @@ import android.os.IThermalService;
 import android.os.Looper;
 import android.os.Message;
 import android.os.PowerManager;
+import android.platform.test.annotations.RequiresFlagsEnabled;
 import android.telephony.CbGeoUtils.Circle;
 import android.telephony.CbGeoUtils.Geometry;
 import android.telephony.CbGeoUtils.LatLng;
@@ -95,6 +96,7 @@ import com.android.modules.utils.build.SdkLevel;
 
 import org.junit.After;
 import org.junit.Before;
+import org.junit.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.mockito.Mock;
@@ -103,9 +105,9 @@ import org.mockito.MockitoAnnotations;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
-import java.util.Optional;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
@@ -1163,10 +1165,102 @@ public class CellBroadcastAlertDialogTest extends
         }).when(mMockCBTranslateManager).resolveTargetLanguage(any(), any());
 
         getInstrumentation().runOnMainSync(
-                () -> activity.onLanguageDetectionCompleted(Optional.of(detectedULocale)));
+                () -> activity.onLanguageDetectionCompleted(
+                        java.util.Collections.singletonList(detectedULocale)));
+        getInstrumentation().waitForIdleSync();
 
         verify(mMockCBTranslateManager, atLeastOnce()).initializeTranslator(eq(detectedULocale),
                 eq(systemULocale));
+    }
+
+    @Test
+    public void testTranslateButtonVisibility_AllLanguagesDifferent_ShowsButton() {
+        if (mIsWatch) {
+            return;
+        }
+
+        SmsCbMessage message = createMessage("Dual language message", null);
+        setPendingIntentForTranslation();
+        TranslationTestSetupResult result = setupActivityForTranslationTest(
+                message, true, true, true);
+        CellBroadcastAlertDialog activity = result.dialog;
+
+        ULocale esLocale = new ULocale("es");
+        ULocale frLocale = new ULocale("fr");
+        ULocale enLocale = new ULocale("en");
+
+        doAnswer(invocation -> {
+            Consumer<ULocale> callback = invocation.getArgument(1);
+            callback.accept(enLocale);
+            return null;
+        }).when(mMockCBTranslateManager).resolveTargetLanguage(any(), any());
+
+        getInstrumentation().runOnMainSync(
+                () -> activity.onLanguageDetectionCompleted(
+                        Arrays.asList(esLocale, frLocale)));
+        getInstrumentation().waitForIdleSync();
+
+        verify(mMockCBTranslateManager, atLeastOnce())
+                .initializeTranslator(eq(esLocale), eq(enLocale));
+    }
+
+    @Test
+    public void testTranslateButtonVisibility_DualLanguageContainsSystemLang_ShowsButton() {
+        if (mIsWatch) {
+            return;
+        }
+
+        SmsCbMessage message = createMessage("Message containing system lang", null);
+        setPendingIntentForTranslation();
+        TranslationTestSetupResult result = setupActivityForTranslationTest(
+                message, true, true, true);
+        CellBroadcastAlertDialog activity = result.dialog;
+
+        ULocale enLocale = new ULocale("en");
+        ULocale esLocale = new ULocale("es");
+
+        doAnswer(invocation -> {
+            Consumer<ULocale> callback = invocation.getArgument(1);
+            callback.accept(enLocale);
+            return null;
+        }).when(mMockCBTranslateManager).resolveTargetLanguage(any(), any());
+
+        getInstrumentation().runOnMainSync(
+                () -> activity.onLanguageDetectionCompleted(
+                        Arrays.asList(enLocale, esLocale)));
+        getInstrumentation().waitForIdleSync();
+
+        verify(mMockCBTranslateManager, atLeastOnce())
+                .initializeTranslator(eq(enLocale), eq(enLocale));
+    }
+
+    @Test
+    public void testTranslateButtonVisibility_SingleSystemLanguage_HidesButton() {
+        if (mIsWatch) {
+            return;
+        }
+
+        SmsCbMessage message = createMessage("Single system lang message", null);
+        setPendingIntentForTranslation();
+        TranslationTestSetupResult result = setupActivityForTranslationTest(
+                message, true, true, true);
+        CellBroadcastAlertDialog activity = result.dialog;
+
+        ULocale enLocale = new ULocale("en");
+
+        doAnswer(invocation -> {
+            Consumer<ULocale> callback = invocation.getArgument(1);
+            callback.accept(enLocale);
+            return null;
+        }).when(mMockCBTranslateManager).resolveTargetLanguage(any(), any());
+
+        getInstrumentation().runOnMainSync(
+                () -> activity.onLanguageDetectionCompleted(
+                        Arrays.asList(enLocale)));
+        getInstrumentation().waitForIdleSync();
+
+        verify(mMockCBTranslateManager, never())
+                .initializeTranslator(any(), any());
     }
 
     /**
@@ -1370,7 +1464,8 @@ public class CellBroadcastAlertDialogTest extends
         }).when(mMockCBTranslateManager).resolveTargetLanguage(any(), any());
 
         getInstrumentation().runOnMainSync(
-                () -> activity.onLanguageDetectionCompleted(Optional.of(detectedULocale)));
+                () -> activity.onLanguageDetectionCompleted(
+                        java.util.Collections.singletonList(detectedULocale)));
         getInstrumentation().waitForIdleSync();
 
         verify(mMockCBTranslateManager, atLeastOnce()).initializeTranslator(eq(detectedULocale),
@@ -2318,7 +2413,8 @@ public class CellBroadcastAlertDialogTest extends
         getInstrumentation()
                 .runOnMainSync(
                         () -> {
-                            activity.onLanguageDetectionCompleted(Optional.of(detectedLocale));
+                            activity.onLanguageDetectionCompleted(
+                                    java.util.Collections.singletonList(detectedLocale));
                         });
 
         Field field = CellBroadcastAlertDialog.class.getDeclaredField("mShouldOfferTranslation");
@@ -2445,14 +2541,14 @@ public class CellBroadcastAlertDialogTest extends
         });
 
         assertTrue("generateLinks should be called",
-                generateLinksStartedLatch.await(2, TimeUnit.SECONDS));
+            generateLinksStartedLatch.await(2, TimeUnit.SECONDS));
 
         runTestOnUiThread(() -> activity.onNewIntent(intentB));
         messageBProcessedLatch.countDown();
 
         waitUntilAssertPasses(() -> {
             assertEquals("Text should be bodyB because Message A's update was skipped",
-                    bodyB, textView.getText().toString());
+                bodyB, textView.getText().toString());
         }, 2000);
 
         stopActivity();
@@ -2460,16 +2556,16 @@ public class CellBroadcastAlertDialogTest extends
 
 
     private SmsCbMessage invokeGetLatestMessage(CellBroadcastAlertDialog activity)
-            throws Exception {
+        throws Exception {
         Method method = CellBroadcastAlertDialog.class.getDeclaredMethod("getLatestMessage");
         method.setAccessible(true);
         return (SmsCbMessage) method.invoke(activity);
     }
 
     private void invokeAddLinks(CellBroadcastAlertDialog activity, TextView textView,
-            String messageText, int linkMethod) throws Exception {
+        String messageText, int linkMethod) throws Exception {
         Method method = CellBroadcastAlertDialog.class.getDeclaredMethod("addLinks",
-                TextView.class, String.class, int.class);
+            TextView.class, String.class, int.class);
         method.setAccessible(true);
         method.invoke(activity, textView, messageText, linkMethod);
     }

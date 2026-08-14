@@ -95,7 +95,6 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
-import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
@@ -866,9 +865,9 @@ public class CellBroadcastAlertDialog extends Activity implements
     }
 
     @Override
-    public void onLanguageDetectionCompleted(Optional<ULocale> detectedLocaleOptional) {
-        if (detectedLocaleOptional.isPresent()) {
-            offerTranslation(detectedLocaleOptional.get());
+    public void onLanguageDetectionCompleted(List<ULocale> result) {
+        if (result != null && !result.isEmpty()) {
+            offerTranslation(result);
         } else {
             Log.e(TAG, "Language detection failed. Logging error metric.");
             if (mMessageList != null && !mMessageList.isEmpty()) {
@@ -882,22 +881,17 @@ public class CellBroadcastAlertDialog extends Activity implements
     }
 
     /**
-     * Determines whether to offer translation based on the source language and sets up the UI.
+     * Determines whether to offer translation based on the source languages and sets up the UI.
      *
-     * @param sourceLocale The ULocale of the source language to translate from.
+     * @param detectedLocales List of detected source languages.
      */
-    private void offerTranslation(ULocale sourceLocale) {
-        if (sourceLocale == null) {
-            Log.e(TAG, "offerTranslation: Source Locale is null, cannot offer translation.");
+    private void offerTranslation(List<ULocale> detectedLocales) {
+        if (detectedLocales == null || detectedLocales.isEmpty()) {
+            Log.e(TAG, "offerTranslation: Source Locales list is null or empty, "
+                    + "cannot offer translation.");
             return;
         }
 
-        final String sourceLanguage = sourceLocale.getLanguage();
-        if (sourceLanguage == null || sourceLanguage.isEmpty()) {
-            Log.e(TAG, "offerTranslation: Source language is invalid or null, cannot offer "
-                            + "translation.");
-            return;
-        }
         final Locale defaultLocale = Locale.getDefault();
         if (getTranslateManager() != null && isOnDeviceTranslateFeatureEnabled()) {
             getTranslateManager().resolveTargetLanguage(defaultLocale, targetLocale -> {
@@ -905,19 +899,47 @@ public class CellBroadcastAlertDialog extends Activity implements
                     Log.w(TAG, "Activity destroyed before resolveTargetLanguage finished.");
                     return;
                 }
-                processOfferTranslation(sourceLocale, targetLocale);
+                processOfferTranslation(detectedLocales, targetLocale);
             });
         } else {
-            processOfferTranslation(sourceLocale, new ULocale(defaultLocale.getLanguage()));
+            processOfferTranslation(detectedLocales, new ULocale(defaultLocale.getLanguage()));
         }
     }
 
     /**
      * Helper method to handle logic after target language resolution
      */
-    private void processOfferTranslation(ULocale sourceLocale, ULocale targetLocale) {
-        boolean shouldOffer = !sourceLocale.getLanguage().equalsIgnoreCase(
-                targetLocale.getLanguage());
+    private void processOfferTranslation(List<ULocale> result, ULocale targetLocale) {
+        boolean shouldOffer = false;
+        ULocale selectedSourceLocale = null;
+        List<ULocale> sourceLocales = result;
+
+        if (sourceLocales != null && targetLocale != null) {
+            // Filter our null or empty locales
+            List<ULocale> validLocales = new ArrayList<>();
+            for (ULocale locale : sourceLocales) {
+                if (locale != null && locale.getLanguage() != null &&
+                        !locale.getLanguage().isEmpty()) {
+                    validLocales.add(locale);
+                }
+            }
+
+            if (!validLocales.isEmpty()) {
+                selectedSourceLocale = validLocales.get(0);
+
+                if (validLocales.size() > 1) {
+                    // Unconditionally show button for mixed languages
+                    shouldOffer = true;
+                } else {
+                    // For single language, show only if differs from system language
+                    if (!selectedSourceLocale.getLanguage()
+                            .equalsIgnoreCase(targetLocale.getLanguage())) {
+                        shouldOffer = true;
+                    }
+                }
+            }
+
+        }
 
         // Configure the visibility of the translation button.
         if (isOnDeviceTranslateFeatureEnabled()
@@ -929,20 +951,20 @@ public class CellBroadcastAlertDialog extends Activity implements
         mTargetLocale = targetLocale;
 
         SmsCbMessage message = getLatestMessage();
-        if (shouldOffer) {
+        if (shouldOffer && selectedSourceLocale != null) {
             Log.d(
                     TAG,
                     "Offering translation from '"
-                            + sourceLocale.toLanguageTag()
+                            + selectedSourceLocale.toLanguageTag()
                             + "' to '"
                             + targetLocale.toLanguageTag()
                             + "'");
             if (isOnDeviceTranslateFeatureEnabled()) {
                 Log.d(TAG, "initTranslate: Initializing On-Device Translator");
-                getTranslateManager().initializeTranslator(sourceLocale, targetLocale);
+                getTranslateManager().initializeTranslator(selectedSourceLocale, targetLocale);
             }
         } else {
-            Log.d(TAG, "No translation offered: source language is the same as target.");
+            Log.d(TAG, "No translation offered: source language is the same as target or invalid.");
         }
 
         updateButtons(message);
@@ -980,8 +1002,7 @@ public class CellBroadcastAlertDialog extends Activity implements
                 getButtonManager().onTranslationCompleted();
             }
         } else {
-            Log.w(TAG, "onTranslationCompleted: Translation failed or result is empty. "
-                    + "errorType=" + errorType);
+            Log.w(TAG, "onTranslationCompleted: Translation failed or result is empty.");
             showTranslateFailedToast();
             mTranslateDone = false;
         }
@@ -1588,7 +1609,8 @@ public class CellBroadcastAlertDialog extends Activity implements
         }
 
         if (isSourceLanguageValid) {
-            offerTranslation(new ULocale(sourceLanguageCode));
+            offerTranslation(
+                    java.util.Collections.singletonList(new ULocale(sourceLanguageCode)));
         } else {
             Log.d(TAG, "Source language is invalid. Attempting language detection.");
             getTranslateManager().detectLanguage(message.getMessageBody());
