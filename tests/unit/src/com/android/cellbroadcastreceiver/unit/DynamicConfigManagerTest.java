@@ -52,7 +52,6 @@ import org.mockito.MockitoAnnotations;
 
 import java.io.File;
 import java.io.FileOutputStream;
-import java.lang.reflect.Field;
 import java.util.Collections;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.zip.CRC32;
@@ -261,10 +260,8 @@ public class DynamicConfigManagerTest extends CellBroadcastTest {
     }
 
     private void resetState() throws Exception {
-        Field isUpdating = DynamicConfigManager.class.getDeclaredField("sIsUpdating");
-        isUpdating.setAccessible(true);
-        ((AtomicBoolean) isUpdating.get(null)).set(false);
-
+        DynamicConfigManager.sIsUpdating.set(false);
+        DynamicConfigManager.sCachedApexVersionPrefix = null;
 
         mFakeSharedPreferences.edit().clear().commit();
         mFakeSharedPreferences.edit().clear().commit();
