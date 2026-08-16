@@ -16,20 +16,13 @@
 
 <resources xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <!-- no translation found for cmas_presidential_level_alert (326684486033408226) -->
-    <skip />
-    <!-- no translation found for cmas_extreme_alert (559921863634474908) -->
-    <skip />
-    <!-- no translation found for cmas_severe_alert (4575559262132805192) -->
-    <skip />
-    <!-- no translation found for public_safety_message (196200382646484025) -->
-    <skip />
-    <!-- no translation found for cmas_amber_alert (8351844157847318134) -->
-    <skip />
-    <!-- no translation found for cmas_required_monthly_test (2116622859390415589) -->
-    <skip />
-    <!-- no translation found for cmas_exercise_alert (4288782178445533081) -->
-    <skip />
+    <string name="cmas_presidential_level_alert" msgid="326684486033408226">"Alertă maximă de cutremur"</string>
+    <string name="cmas_extreme_alert" msgid="559921863634474908">"Alertă maximă"</string>
+    <string name="cmas_severe_alert" msgid="4575559262132805192">"Notificare privind protecția civilă"</string>
+    <string name="public_safety_message" msgid="196200382646484025">"Altă alertă"</string>
+    <string name="cmas_amber_alert" msgid="8351844157847318134">"Alertă AMBER"</string>
+    <string name="cmas_required_monthly_test" msgid="2116622859390415589">"Alertă de testare lunară"</string>
+    <string name="cmas_exercise_alert" msgid="4288782178445533081">"Simulare de alertă"</string>
     <string name="emergency_alert" msgid="5684653149590755418">"Rezervate pentru implementări viitoare"</string>
     <string name="enable_cmas_presidential_alerts_title" msgid="7559643411464133112">"Mesaje de alertă de nivelul 1"</string>
     <string name="enable_cmas_presidential_alerts_summary" msgid="755047677150111577"></string>

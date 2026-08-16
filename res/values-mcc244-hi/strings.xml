@@ -24,7 +24,7 @@
     <string name="enable_cmas_severe_threat_alerts_summary" msgid="3177579313062003066">"साइलेंट गंभीर चेतावनी"</string>
     <string name="public_safety_message" msgid="25432921476743943">"FI-Alert: सरकारी संस्था की ओर से सूचना"</string>
     <string name="enable_public_safety_messages_title" msgid="8175057324231736042">"FI-Alert: सरकारी संस्था की ओर से सूचना"</string>
-    <string name="enable_public_safety_messages_summary" msgid="5593628219744853744">"जान-माल को खतरा की संभावना"</string>
+    <string name="enable_public_safety_messages_summary" msgid="5593628219744853744">"जान-माल के खतरे की आशंका"</string>
     <string name="cmas_required_monthly_test" msgid="5127051721774704070">"FI-Alert: हर महीने होने वाली जांच की चेतावनी"</string>
     <string name="enable_cmas_test_alerts_title" msgid="6880292907887415124">"FI-Alert: हर महीने होने वाली जांच की चेतावनी"</string>
     <string name="enable_cmas_test_alerts_summary" msgid="7709034965199476520">"हर महीने होने वाली जांच की चेतावनी"</string>
