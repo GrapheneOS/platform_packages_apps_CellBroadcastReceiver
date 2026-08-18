@@ -67,7 +67,7 @@ public class CellBroadcastResourcesWrapperTest {
 
         Configuration mockConfig = new Configuration();
         mockConfig.mcc = 310;
-        mockConfig.mnc = 260;
+        mockConfig.mnc = 999;
         mockConfig.locale = java.util.Locale.US;
         doReturn(mockConfig).when(mMockResources).getConfiguration();
 
@@ -83,6 +83,7 @@ public class CellBroadcastResourcesWrapperTest {
             any(TypedValue.class), anyBoolean());
 
         mWrapper = spy(new CellBroadcastResourcesWrapper(mContext, mMockResources));
+        mWrapper.setDefaultResources(mMockResources);
     }
 
     @After
@@ -103,6 +104,7 @@ public class CellBroadcastResourcesWrapperTest {
             doReturn((Boolean) val).when(mMockResources).getBoolean(resId);
         } else if (val instanceof String) {
             doReturn((String) val).when(mMockResources).getString(resId);
+            doReturn((CharSequence) val).when(mMockResources).getText(resId);
         } else if (val instanceof Integer) {
             doReturn((Integer) val).when(mMockResources).getInteger(resId);
         }
@@ -174,7 +176,7 @@ public class CellBroadcastResourcesWrapperTest {
 
         RegionalConfig config =
             RegionalConfig.newBuilder()
-                .setMcc("310-260-en")
+                .setMcc("310-999-en")
                 .putStringConfigs("button_dismiss", "Cloud Title")
                 .build();
         updateCacheWithSnapshot(config);
@@ -189,18 +191,18 @@ public class CellBroadcastResourcesWrapperTest {
 
         Configuration mockConfig = new Configuration();
         mockConfig.mcc = 310;
-        mockConfig.mnc = 260;
+        mockConfig.mnc = 999;
         mockConfig.locale = java.util.Locale.ENGLISH;
         doReturn(mockConfig).when(mMockResources).getConfiguration();
 
         RegionalConfig mccConfig = RegionalConfig.newBuilder()
                 .setMcc("310").putStringOverrides("button_dismiss", "MCC Level").build();
         RegionalConfig mccMncConfig = RegionalConfig.newBuilder()
-                .setMcc("310-260").putStringOverrides("button_dismiss", "MCC-MNC Level").build();
+                .setMcc("310-999").putStringOverrides("button_dismiss", "MCC-MNC Level").build();
         RegionalConfig mccLangConfig = RegionalConfig.newBuilder()
                 .setMcc("310-en").putStringOverrides("button_dismiss", "MCC-Lang Level").build();
         RegionalConfig fullConfig = RegionalConfig.newBuilder()
-                .setMcc("310-260-en").putStringOverrides("button_dismiss", "Full Level").build();
+                .setMcc("310-999-en").putStringOverrides("button_dismiss", "Full Level").build();
 
         // 1. Only MCC is present -> Should return MCC value
         mCache.updateFromSnapshot(mContext, DynamicConfigSnapshot.newBuilder()
@@ -278,7 +280,7 @@ public class CellBroadcastResourcesWrapperTest {
         // Put both an override AND a normal string in cache
         RegionalConfig config =
             RegionalConfig.newBuilder()
-                .setMcc("310-260")
+                .setMcc("310-999")
                 .putStringConfigs("button_dismiss", "Normal Cloud String")
                 .putStringOverrides("button_dismiss", "Urgent Cloud Override")
                 .build();
@@ -395,4 +397,53 @@ public class CellBroadcastResourcesWrapperTest {
         assertEquals("Generic Override (EN)", mWrapper.getString(resId));
     }
 
+    @Test
+    public void testGetBoolean_EvaluatesDynamicConfigAlias_MccMnc() {
+        // mcc310-mnc150 is aliased to mcc310-mnc410 natively in config.xml
+        Configuration mockConfig = new Configuration();
+        mockConfig.mcc = 310;
+        mockConfig.mnc = 150;
+        doReturn(mockConfig).when(mMockResources).getConfiguration();
+
+        mockResourceValue(R.bool.show_cmas_messages_in_priority_order, BASE_COOKIE, false);
+        doReturn("show_cmas_messages_in_priority_order").when(mMockResources).getResourceEntryName(
+                R.bool.show_cmas_messages_in_priority_order);
+
+        RegionalConfig config = RegionalConfig.newBuilder()
+                .setMcc("310-410")
+                .putBoolConfigs("show_cmas_messages_in_priority_order", true)
+                .build();
+        mCache.updateFromSnapshot(mContext, DynamicConfigSnapshot.newBuilder()
+                .addRegionalConfigs(config).build());
+
+        CellBroadcastResourcesWrapper freshWrapper = new CellBroadcastResourcesWrapper(
+                mContext, mMockResources);
+        freshWrapper.setDefaultResources(mMockResources);
+        assertTrue(freshWrapper.getBoolean(R.bool.show_cmas_messages_in_priority_order));
+    }
+
+    @Test
+    public void testGetString_EvaluatesDynamicConfigAlias_Mcc() {
+        // mcc308 is aliased to mcc208 natively in config.xml
+        Configuration mockConfig = new Configuration();
+        mockConfig.mcc = 308;
+        mockConfig.mnc = Configuration.MNC_ZERO;
+        doReturn(mockConfig).when(mMockResources).getConfiguration();
+
+        mockResourceValue(R.string.cmas_amber_alert, BASE_COOKIE, "Base String");
+        doReturn("cmas_amber_alert").when(mMockResources)
+                .getResourceEntryName(R.string.cmas_amber_alert);
+
+        RegionalConfig config = RegionalConfig.newBuilder()
+                .setMcc("208")
+                .putStringConfigs("cmas_amber_alert", "Overridden Alias String")
+                .build();
+        mCache.updateFromSnapshot(mContext, DynamicConfigSnapshot.newBuilder()
+                .addRegionalConfigs(config).build());
+
+        CellBroadcastResourcesWrapper freshWrapper = new CellBroadcastResourcesWrapper(
+                mContext, mMockResources);
+        freshWrapper.setDefaultResources(mMockResources);
+        assertEquals("Overridden Alias String", freshWrapper.getString(R.string.cmas_amber_alert));
+    }
 }

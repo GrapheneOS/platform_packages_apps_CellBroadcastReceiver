@@ -34,6 +34,7 @@ import java.util.Map;
  */
 public class DynamicConfigCache {
     private static final String TAG = "DynamicConfigCache";
+    private static final boolean VDBG = Log.isLoggable(TAG, Log.VERBOSE);
 
     private static DynamicConfigCache sInstance;
 
@@ -84,90 +85,15 @@ public class DynamicConfigCache {
             Log.d(TAG, "Merged config for region: " + region);
         }
 
-        expandConfigAliases(context);
+        if (VDBG) {
+            Log.v(TAG, "mRegionalBoolConfigs: " + mRegionalBoolConfigs);
+            Log.v(TAG, "mRegionalStringConfigs: " + mRegionalStringConfigs);
+            Log.v(TAG, "mRegionalIntConfigs: " + mRegionalIntConfigs);
+            Log.v(TAG, "mRegionalStringOverrides: " + mRegionalStringOverrides);
+            Log.v(TAG, "mRegionalStringArrayConfigs: " + mRegionalStringArrayConfigs);
+        }
 
         Log.d(TAG, "Cache updated with " + snapshot.getRegionalConfigsCount() + " regions");
-    }
-
-    private void expandConfigAliases(Context context) {
-        if (context == null) return;
-        Resources res = context.getResources();
-        if (res == null) return;
-
-        String[] aliases = null;
-        try {
-            aliases = res.getStringArray(R.array.dynamic_config_aliases);
-        } catch (Exception e) {
-            // Fallback for mocked contexts in unit tests missing resource configurations
-            Log.d(TAG, "Skipping alias expansion, resources unavailable: " + e);
-            return;
-        }
-        if (aliases == null) return;
-
-        for (String alias : aliases) {
-            if (alias == null || alias.trim().isEmpty()) continue;
-            try {
-                String[] parts = alias.split(":");
-                if (parts.length == 2) {
-                    String aliasRegion = parts[0].replace("mcc", "").replace("-mnc", "-");
-                    String targetRegion = parts[1].replace("mcc", "").replace("-mnc", "-");
-                    boolean applied = false;
-
-                    if (mRegionalBoolConfigs.containsKey(targetRegion)) {
-                        applied = true;
-                        Map<String, Boolean> aliasMap = mRegionalBoolConfigs
-                                .computeIfAbsent(aliasRegion, k -> new HashMap<>());
-                        for (Map.Entry<String, Boolean> e : mRegionalBoolConfigs
-                                .get(targetRegion).entrySet()) {
-                            aliasMap.putIfAbsent(e.getKey(), e.getValue());
-                        }
-                    }
-                    if (mRegionalStringConfigs.containsKey(targetRegion)) {
-                        applied = true;
-                        Map<String, String> aliasMap = mRegionalStringConfigs
-                                .computeIfAbsent(aliasRegion, k -> new HashMap<>());
-                        for (Map.Entry<String, String> e : mRegionalStringConfigs
-                                .get(targetRegion).entrySet()) {
-                            aliasMap.putIfAbsent(e.getKey(), e.getValue());
-                        }
-                    }
-                    if (mRegionalIntConfigs.containsKey(targetRegion)) {
-                        applied = true;
-                        Map<String, Integer> aliasMap = mRegionalIntConfigs
-                                .computeIfAbsent(aliasRegion, k -> new HashMap<>());
-                        for (Map.Entry<String, Integer> e : mRegionalIntConfigs
-                                .get(targetRegion).entrySet()) {
-                            aliasMap.putIfAbsent(e.getKey(), e.getValue());
-                        }
-                    }
-                    if (mRegionalStringOverrides.containsKey(targetRegion)) {
-                        applied = true;
-                        Map<String, String> aliasMap = mRegionalStringOverrides
-                                .computeIfAbsent(aliasRegion, k -> new HashMap<>());
-                        for (Map.Entry<String, String> e : mRegionalStringOverrides
-                                .get(targetRegion).entrySet()) {
-                            aliasMap.putIfAbsent(e.getKey(), e.getValue());
-                        }
-                    }
-                    if (mRegionalStringArrayConfigs.containsKey(targetRegion)) {
-                        applied = true;
-                        Map<String, List<String>> aliasMap = mRegionalStringArrayConfigs
-                                .computeIfAbsent(aliasRegion, k -> new HashMap<>());
-                        for (Map.Entry<String, List<String>> e : mRegionalStringArrayConfigs
-                                .get(targetRegion).entrySet()) {
-                            aliasMap.putIfAbsent(e.getKey(), e.getValue());
-                        }
-                    }
-                    if (applied) {
-                        Log.d(TAG, "Copied dynamic config from " + targetRegion
-                                + " to alias " + aliasRegion);
-                    }
-                }
-            } catch (Exception e) {
-                Log.e(TAG, "Error applying dynamic config alias: " + alias, e);
-            }
-        }
-        Log.d(TAG, "Expanded configurations for " + aliases.length + " symlinked aliases.");
     }
 
     @VisibleForTesting
