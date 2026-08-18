@@ -134,51 +134,69 @@ public class DynamicConfigManager {
     }
 
     public static File getLocalConfigFile(Context context) {
+        if (context == null) return null;
         File filesDir = context.getFilesDir();
         if (filesDir == null) return null;
         return new File(filesDir, CONFIG_FILE_NAME);
     }
 
     public static void loadOrRequestConfig(Context context) {
+        if (context == null) {
+            Log.e(TAG, "loadOrRequestConfig: context is null");
+            return;
+        }
         initializeWorkerThread();
         sWorkerHandler.post(() -> {
-
-            File file = getLocalConfigFile(context);
-            if (file.exists()) {
-                Log.d(TAG, "Config file exists. Loading from disk.");
-                try (FileInputStream fis = new FileInputStream(file)) {
-                    ByteArrayOutputStream baos = new ByteArrayOutputStream();
-                    byte[] buffer = new byte[16384];
-                    int len;
-                    while ((len = fis.read(buffer)) != -1) {
-                        baos.write(buffer, 0, len);
+            try {
+                if (!isConfigProviderPresent(context)) {
+                    Log.w(TAG, "Dynamic config provider package not found. Deleting cache.");
+                    File file = getLocalConfigFile(context);
+                    if (file != null && file.exists()) {
+                        file.delete();
                     }
-                    DynamicConfigSnapshot snapshot =
-                            DynamicConfigSnapshot.parseFrom(baos.toByteArray());
-                    if (validateApexVersion(context, snapshot)) {
-                        DynamicConfigCache.getInstance().updateFromSnapshot(context, snapshot);
-                        Log.d(TAG, "Successfully loaded config from disk cache.");
-                        new Handler(Looper.getMainLooper()).post(() ->
-                                new DynamicConfigManager(context, false).refreshAppState());
-                    } else {
-                        Log.e(TAG, "Cached config version mismatch. Deleting cache.");
+                    DynamicConfigCache.getInstance().clear();
+                    setConfigState(context, STATE_UNKNOWN);
+                    return;
+                }
+
+                File file = getLocalConfigFile(context);
+                if (file != null && file.exists()) {
+                    Log.d(TAG, "Config file exists. Loading from disk.");
+                    try (FileInputStream fis = new FileInputStream(file)) {
+                        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                        byte[] buffer = new byte[16384];
+                        int len;
+                        while ((len = fis.read(buffer)) != -1) {
+                            baos.write(buffer, 0, len);
+                        }
+                        DynamicConfigSnapshot snapshot =
+                                DynamicConfigSnapshot.parseFrom(baos.toByteArray());
+                        if (validateApexVersion(context, snapshot)) {
+                            DynamicConfigCache.getInstance().updateFromSnapshot(context, snapshot);
+                            Log.d(TAG, "Successfully loaded config from disk cache.");
+                            new Handler(Looper.getMainLooper()).post(() ->
+                                    new DynamicConfigManager(context, false).refreshAppState());
+                        } else {
+                            Log.e(TAG, "Cached config version mismatch. Deleting cache.");
+                            file.delete();
+                            setConfigState(context, STATE_UNKNOWN);
+                            triggerRequestIfUnlocked(context);
+                        }
+                    } catch (Exception e) {
+                        Log.e(TAG, "Error loading cached config", e);
                         file.delete();
                         setConfigState(context, STATE_UNKNOWN);
                         triggerRequestIfUnlocked(context);
                     }
-                } catch (Exception e) {
-                    Log.e(TAG, "Error loading cached config", e);
-                    file.delete();
-                    setConfigState(context, STATE_UNKNOWN);
-                    triggerRequestIfUnlocked(context);
-                }
-            } else {
-                int state = getConfigState(context);
-                Log.d(TAG, "Config file does not exist. Current state: " + state);
-                if (state == STATE_UNKNOWN) {
-                    triggerRequestIfUnlocked(context);
                 } else {
+                    int state = getConfigState(context);
+                    Log.d(TAG, "Config file does not exist. Current state: " + state);
+                    if (state == STATE_UNKNOWN) {
+                        triggerRequestIfUnlocked(context);
+                    }
                 }
+            } catch (Exception e) {
+                Log.e(TAG, "Error in loadOrRequestConfig worker thread", e);
             }
         });
     }
@@ -314,7 +332,12 @@ public class DynamicConfigManager {
     }
 
     private boolean copyAndVerifyConfig(Uri uri, long expectedCrc, long expectedSize) {
-        File tempFile = new File(mContext.getFilesDir(), "temp_config.pb");
+        File filesDir = mContext.getFilesDir();
+        if (filesDir == null) {
+            Log.e(TAG, "getFilesDir() is null. Cannot copy config.");
+            return false;
+        }
+        File tempFile = new File(filesDir, "temp_config.pb");
         if (tempFile.exists()) {
             tempFile.delete();
         }
@@ -417,6 +440,13 @@ public class DynamicConfigManager {
         Trace.beginSection("DynamicConfig:WriteDiskCache");
         try {
             File finalFile = getLocalConfigFile(mContext);
+            if (finalFile == null) {
+                Log.e(TAG, "Failed to get local config file path");
+                if (tempFile.exists()) {
+                    tempFile.delete();
+                }
+                return false;
+            }
             if (finalFile.exists()) {
                 finalFile.delete();
             }
@@ -450,7 +480,7 @@ public class DynamicConfigManager {
 
     private void applyRollback() {
         File file = getLocalConfigFile(mContext);
-        if (file.exists()) {
+        if (file != null && file.exists()) {
             file.delete();
         }
         DynamicConfigCache.getInstance().clear();
@@ -548,6 +578,23 @@ public class DynamicConfigManager {
             }
         }
         return null;
+    }
+
+    /**
+     * Checks if the dynamic config provider package is present and enabled.
+     *
+     * @param context the context to use for package manager queries
+     * @return true if the provider package is present, false otherwise
+     */
+    public static boolean isConfigProviderPresent(Context context) {
+        if (context == null) return false;
+        try {
+            Intent intent = new Intent(ACTION_CB_DYNAMIC_CONFIG_REQUEST);
+            return new DynamicConfigManager(context).getConfigProviderPackage(intent) != null;
+        } catch (Exception e) {
+            Log.e(TAG, "isConfigProviderPresent: failed", e);
+            return false;
+        }
     }
 
     private void refreshAppState() {

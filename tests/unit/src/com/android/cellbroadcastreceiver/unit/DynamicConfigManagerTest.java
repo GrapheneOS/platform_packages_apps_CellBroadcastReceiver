@@ -53,7 +53,6 @@ import org.mockito.MockitoAnnotations;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.util.Collections;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.zip.CRC32;
 
 public class DynamicConfigManagerTest extends CellBroadcastTest {
@@ -247,6 +246,8 @@ public class DynamicConfigManagerTest extends CellBroadcastTest {
         doReturn(Collections.singletonList(mockModule)).when(mPackageManager).getInstalledModules(
                 anyInt());
 
+        setupMockProviderResolution("com.android.providers.config");
+
         resetState();
     }
 
@@ -371,6 +372,35 @@ public class DynamicConfigManagerTest extends CellBroadcastTest {
         DynamicConfigManager.loadOrRequestConfig(mContextForManager);
 
         verify(mContext, org.mockito.Mockito.after(200).never()).sendBroadcast(any(Intent.class));
+    }
+
+    @Test
+    public void testLoadOrRequestConfig_ProviderMissing_DeletesCache() throws Exception {
+        // Mock queryBroadcastReceivers to return empty list (no provider)
+        doReturn(Collections.emptyList()).when(mPackageManager)
+                .queryBroadcastReceivers(any(Intent.class), anyInt());
+
+        // Create a fake cache file
+        byte[] payload = createTestConfigPayload("3720");
+        File file = new File(mTestFilesDir, "cellbroadcast_dynamic_config.pb");
+        try (FileOutputStream fos = new FileOutputStream(file)) {
+            fos.write(payload);
+        }
+        assertTrue(file.exists());
+
+        mFakeSharedPreferences.edit().putInt("config_state", 2).commit(); // STATE_APPLIED
+
+        DynamicConfigManager.loadOrRequestConfig(mContextForManager);
+
+        // Poll for file deletion
+        int retries = 50;
+        while (file.exists() && retries > 0) {
+            Thread.sleep(100);
+            retries--;
+        }
+
+        assertFalse(file.exists());
+        assertEquals(0, mFakeSharedPreferences.getInt("config_state", -1)); // STATE_UNKNOWN
     }
 
     @Test
