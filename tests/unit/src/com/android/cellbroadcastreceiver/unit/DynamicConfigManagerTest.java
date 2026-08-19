@@ -25,6 +25,18 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.verify;
 
+import static com.android.cellbroadcastservice.CellBroadcastMetrics.CONFIG_UPDATE_FAILURE_REASON_CRC32_MISMATCH;
+import static com.android.cellbroadcastservice.CellBroadcastMetrics.CONFIG_UPDATE_FAILURE_REASON_NONE;
+import static com.android.cellbroadcastservice.CellBroadcastMetrics.CONFIG_UPDATE_FAILURE_REASON_SIZE_DISCREPANCY;
+import static com.android.cellbroadcastservice.CellBroadcastMetrics.CONFIG_UPDATE_FAILURE_REASON_UNKNOWN;
+import static com.android.cellbroadcastservice.CellBroadcastMetrics.CONFIG_UPDATE_FAILURE_REASON_VERSION_MISMATCH;
+import static com.android.cellbroadcastservice.CellBroadcastMetrics.CONFIG_UPDATE_PROCESS_OUTCOME_FAILURE;
+import static com.android.cellbroadcastservice.CellBroadcastMetrics.CONFIG_UPDATE_PROCESS_OUTCOME_SUCCESS;
+import static com.android.cellbroadcastservice.CellBroadcastMetrics.PAYLOAD_PRESENCE_STATE_HAS_CONTENT;
+import static com.android.cellbroadcastservice.CellBroadcastMetrics.PAYLOAD_PRESENCE_STATE_NO_CONTENT_DEFAULT;
+import static com.android.cellbroadcastservice.CellBroadcastMetrics.PAYLOAD_PRESENCE_STATE_UNKNOWN;
+
+import com.android.cellbroadcastreceiver.CellBroadcastReceiverMetrics;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
@@ -51,13 +63,17 @@ import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.util.Collections;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.zip.CRC32;
+import java.lang.reflect.Field;
+import static org.mockito.ArgumentMatchers.anyString;
 
 public class DynamicConfigManagerTest extends CellBroadcastTest {
     private android.test.mock.MockContentResolver mMockContentResolver;
+    @Mock
+    private CellBroadcastReceiverMetrics mMockMetrics;
     private TestContentProvider mTestContentProvider;
 
     private Context mContextForManager;
@@ -247,14 +263,21 @@ public class DynamicConfigManagerTest extends CellBroadcastTest {
         doReturn(Collections.singletonList(mockModule)).when(mPackageManager).getInstalledModules(
                 anyInt());
 
+        setupMockProviderResolution("com.android.providers.config");
+        Field metricsField = CellBroadcastReceiverMetrics.class.getDeclaredField("sCbrMetrics");
+        metricsField.setAccessible(true);
+        metricsField.set(null, mMockMetrics);
+
         resetState();
     }
 
     @After
     public void tearDown() throws Exception {
         deleteDir(mTestFilesDir);
-        deleteDir(mTestFilesDir);
         resetState();
+        Field metricsField = CellBroadcastReceiverMetrics.class.getDeclaredField("sCbrMetrics");
+        metricsField.setAccessible(true);
+        metricsField.set(null, null);
         androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().waitForIdleSync();
         super.tearDown();
     }
@@ -329,7 +352,7 @@ public class DynamicConfigManagerTest extends CellBroadcastTest {
 
     @Test
     public void testLoadOrRequestConfig_WithValidFile_LoadsCache() throws Exception {
-        byte[] payload = createTestConfigPayload("3720");
+        byte[] payload = createTestConfigPayload("3720_1234567890");
         File file = new File(mTestFilesDir, "cellbroadcast_dynamic_config.pb");
         try (FileOutputStream fos = new FileOutputStream(file)) {
             fos.write(payload);
@@ -347,7 +370,7 @@ public class DynamicConfigManagerTest extends CellBroadcastTest {
     public void testLoadOrRequestConfig_WithInvalidVersionFile_DeletesAndRequests()
             throws Exception {
         setupMockProviderResolution("com.android.providers.config");
-        byte[] payload = createTestConfigPayload("3710"); // Old version
+        byte[] payload = createTestConfigPayload("3710_1234567890"); // Old version
         File file = new File(mTestFilesDir, "cellbroadcast_dynamic_config.pb");
         try (FileOutputStream fos = new FileOutputStream(file)) {
             fos.write(payload);
@@ -374,9 +397,38 @@ public class DynamicConfigManagerTest extends CellBroadcastTest {
     }
 
     @Test
+    public void testLoadOrRequestConfig_ProviderMissing_DeletesCache() throws Exception {
+        // Mock queryBroadcastReceivers to return empty list (no provider)
+        doReturn(Collections.emptyList()).when(mPackageManager)
+                .queryBroadcastReceivers(any(Intent.class), anyInt());
+
+        // Create a fake cache file
+        byte[] payload = createTestConfigPayload("3720");
+        File file = new File(mTestFilesDir, "cellbroadcast_dynamic_config.pb");
+        try (FileOutputStream fos = new FileOutputStream(file)) {
+            fos.write(payload);
+        }
+        assertTrue(file.exists());
+
+        mFakeSharedPreferences.edit().putInt("config_state", 2).commit(); // STATE_APPLIED
+
+        DynamicConfigManager.loadOrRequestConfig(mContextForManager);
+
+        // Poll for file deletion
+        int retries = 50;
+        while (file.exists() && retries > 0) {
+            Thread.sleep(100);
+            retries--;
+        }
+
+        assertFalse(file.exists());
+        assertEquals(0, mFakeSharedPreferences.getInt("config_state", -1)); // STATE_UNKNOWN
+    }
+
+    @Test
     public void testStartUpdateWithUri_ValidConfig_AppliesSuccessfully() throws Exception {
         setupMockProviderResolution("com.android.providers.config");
-        byte[] payload = createTestConfigPayload("3720");
+        byte[] payload = createTestConfigPayload("3720_1234567890");
         Uri mockUri = Uri.parse("content://mock/config.pb");
 
         mTestContentProvider.setPayload(payload);
@@ -399,12 +451,17 @@ public class DynamicConfigManagerTest extends CellBroadcastTest {
         File finalFile = new File(mTestFilesDir, "cellbroadcast_dynamic_config.pb");
         assertTrue(finalFile.exists());
         assertEquals(2, mFakeSharedPreferences.getInt("config_state", -1)); // STATE_APPLIED
+        verify(mMockMetrics).logDynamicConfigUpdated(
+                eq(CONFIG_UPDATE_PROCESS_OUTCOME_SUCCESS),
+                eq(PAYLOAD_PRESENCE_STATE_HAS_CONTENT),
+                eq(CONFIG_UPDATE_FAILURE_REASON_NONE),
+                eq(3720), eq(1234567890));
     }
 
     @Test
     public void testStartUpdateWithUri_SizeMismatch_Fails() throws Exception {
         setupMockProviderResolution("com.android.providers.config");
-        byte[] payload = createTestConfigPayload("3720");
+        byte[] payload = createTestConfigPayload("3720_1234567890");
         Uri mockUri = Uri.parse("content://mock/config.pb");
 
         mTestContentProvider.setPayload(payload);
@@ -425,6 +482,11 @@ public class DynamicConfigManagerTest extends CellBroadcastTest {
 
         File finalFile = new File(mTestFilesDir, "cellbroadcast_dynamic_config.pb");
         assertFalse(finalFile.exists());
+        verify(mMockMetrics).logDynamicConfigUpdated(
+                eq(CONFIG_UPDATE_PROCESS_OUTCOME_FAILURE),
+                eq(PAYLOAD_PRESENCE_STATE_UNKNOWN),
+                eq(CONFIG_UPDATE_FAILURE_REASON_SIZE_DISCREPANCY),
+                eq(0), eq(0));
     }
 
     @Test
@@ -450,6 +512,11 @@ public class DynamicConfigManagerTest extends CellBroadcastTest {
 
         assertFalse(finalFile.exists());
         assertEquals(1, mFakeSharedPreferences.getInt("config_state", -1)); // STATE_EMPTY
+        verify(mMockMetrics).logDynamicConfigUpdated(
+                eq(CONFIG_UPDATE_PROCESS_OUTCOME_SUCCESS),
+                eq(PAYLOAD_PRESENCE_STATE_NO_CONTENT_DEFAULT),
+                eq(CONFIG_UPDATE_FAILURE_REASON_NONE),
+                eq(0), eq(0));
     }
 
     @Test
@@ -457,7 +524,7 @@ public class DynamicConfigManagerTest extends CellBroadcastTest {
         setupMockProviderResolution("com.android.providers.config");
         // A perfectly formatted string
         byte[] payload = createTestConfigPayloadWithChannels(
-                "3720", "4370:type=area, emergency=true");
+                "3720_1234567890", "4370:type=area, emergency=true");
         Uri mockUri = Uri.parse("content://mock/config.pb");
 
         mTestContentProvider.setPayload(payload);
@@ -479,6 +546,39 @@ public class DynamicConfigManagerTest extends CellBroadcastTest {
 
         File finalFile = new File(mTestFilesDir, "cellbroadcast_dynamic_config.pb");
         assertTrue(finalFile.exists());
+        verify(mMockMetrics).logDynamicConfigUpdated(
+                eq(CONFIG_UPDATE_PROCESS_OUTCOME_SUCCESS),
+                eq(PAYLOAD_PRESENCE_STATE_HAS_CONTENT),
+                eq(CONFIG_UPDATE_FAILURE_REASON_NONE),
+                eq(3720), eq(1234567890));
+    }
+
+    @Test
+    public void testStartUpdateWithUri_InvalidVersion_Fails() throws Exception {
+        setupMockProviderResolution("com.android.providers.config");
+        byte[] payload = createTestConfigPayload("5000_1234567890");
+        Uri mockUri = Uri.parse("content://mock/config.pb");
+
+        mTestContentProvider.setPayload(payload);
+
+        CRC32 crc = new CRC32();
+        crc.update(payload);
+        long expectedCrc = crc.getValue();
+        long expectedSize = payload.length;
+
+        PackageInfo pkgInfo = new PackageInfo();
+        pkgInfo.setLongVersionCode(3710_00000L);
+        doReturn(pkgInfo).when(mPackageManager)
+                .getPackageInfo(anyString(), anyInt());
+
+        new DynamicConfigManager(mContextForManager, true)
+                .startUpdateWithUri(mockUri, expectedCrc, expectedSize);
+
+        verify(mMockMetrics, org.mockito.Mockito.timeout(2000)).logDynamicConfigUpdated(
+                eq(CONFIG_UPDATE_PROCESS_OUTCOME_FAILURE),
+                eq(PAYLOAD_PRESENCE_STATE_HAS_CONTENT),
+                eq(CONFIG_UPDATE_FAILURE_REASON_VERSION_MISMATCH),
+                eq(5000), eq(1234567890));
     }
 
     @Test
@@ -486,7 +586,7 @@ public class DynamicConfigManagerTest extends CellBroadcastTest {
         setupMockProviderResolution("com.android.providers.config");
         // Malformed string (invalid alert type 'abcd')
         byte[] payload = createTestConfigPayloadWithChannels(
-                "3720", "4370:type=abcd, emergency=true");
+                "3720_1234567890", "4370:type=abcd, emergency=true");
         Uri mockUri = Uri.parse("content://mock/config.pb");
 
         mTestContentProvider.setPayload(payload);
@@ -508,6 +608,11 @@ public class DynamicConfigManagerTest extends CellBroadcastTest {
 
         File finalFile = new File(mTestFilesDir, "cellbroadcast_dynamic_config.pb");
         assertFalse(finalFile.exists());
+        verify(mMockMetrics).logDynamicConfigUpdated(
+                eq(CONFIG_UPDATE_PROCESS_OUTCOME_FAILURE),
+                eq(PAYLOAD_PRESENCE_STATE_HAS_CONTENT),
+                eq(CONFIG_UPDATE_FAILURE_REASON_UNKNOWN),
+                eq(3720), eq(1234567890));
     }
 
     @Test

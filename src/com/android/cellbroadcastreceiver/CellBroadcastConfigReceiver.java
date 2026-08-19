@@ -55,12 +55,17 @@ public class CellBroadcastConfigReceiver extends BroadcastReceiver {
         Log.d(TAG, "Initiating dynamic config update via ConfigReceiver. URI: "
                 + uri + ", CRC: " + expectedCrc + ", Size: " + expectedSize);
 
+        DynamicConfigManager manager = new DynamicConfigManager(context, true);
+        if (!DynamicConfigManager.isConfigProviderPresent(context)) {
+            Log.w(TAG, "Config provider package not found. Ignoring update.");
+            return;
+        }
+
         if (uri == null) {
             Log.d(TAG, "URI is null. Treating as rollback.");
-            new DynamicConfigManager(context, true).startRollback();
+            manager.startRollback();
         } else {
-            new DynamicConfigManager(context, true).startUpdateWithUri(uri, expectedCrc,
-                    expectedSize);
+            manager.startUpdateWithUri(uri, expectedCrc, expectedSize);
         }
     }
 }

@@ -605,4 +605,24 @@ public class CellBroadcastReceiverMetrics {
                 messageId, isTranslationButtonShown, isTranslationTriggered, translationErrorType,
                 isMapButtonShown, isMapTriggered, mapGeoDataType, mapErrorType);
     }
+
+    /**
+     * Create a new logDynamicConfigUpdated
+     *
+     * @param outcome : outcome of the dynamic config process
+     * @param payloadPresence : payload presence state
+     * @param failureReason : failure reason of the dynamic config update
+     * @param targetApexVersion : the apex version specified in the update
+     * @param configVersion : the config version
+     */
+    public void logDynamicConfigUpdated(int outcome, int payloadPresence, int failureReason,
+            int targetApexVersion, int configVersion) {
+        if (VDBG) {
+            Log.d(TAG, "logDynamicConfigUpdated : " + outcome + " " + payloadPresence + " "
+                    + failureReason + " " + targetApexVersion + " " + configVersion);
+        }
+        CellBroadcastModuleStatsLog.write(
+                CellBroadcastModuleStatsLog.CELLBROADCAST_DYNAMIC_CONFIG_UPDATED,
+                outcome, payloadPresence, failureReason, targetApexVersion, configVersion);
+    }
 }

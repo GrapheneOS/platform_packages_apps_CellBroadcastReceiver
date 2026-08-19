@@ -16,6 +16,18 @@
 
 package com.android.cellbroadcastreceiver;
 
+import static com.android.cellbroadcastservice.CellBroadcastMetrics.CONFIG_UPDATE_FAILURE_REASON_CRC32_MISMATCH;
+import static com.android.cellbroadcastservice.CellBroadcastMetrics.CONFIG_UPDATE_FAILURE_REASON_NONE;
+import static com.android.cellbroadcastservice.CellBroadcastMetrics.CONFIG_UPDATE_FAILURE_REASON_SIZE_DISCREPANCY;
+import static com.android.cellbroadcastservice.CellBroadcastMetrics.CONFIG_UPDATE_FAILURE_REASON_UNKNOWN;
+import static com.android.cellbroadcastservice.CellBroadcastMetrics.CONFIG_UPDATE_FAILURE_REASON_VERSION_MISMATCH;
+import static com.android.cellbroadcastservice.CellBroadcastMetrics.CONFIG_UPDATE_PROCESS_OUTCOME_FAILURE;
+import static com.android.cellbroadcastservice.CellBroadcastMetrics.CONFIG_UPDATE_PROCESS_OUTCOME_SUCCESS;
+import static com.android.cellbroadcastservice.CellBroadcastMetrics.CONFIG_UPDATE_PROCESS_OUTCOME_UNKNOWN;
+import static com.android.cellbroadcastservice.CellBroadcastMetrics.PAYLOAD_PRESENCE_STATE_HAS_CONTENT;
+import static com.android.cellbroadcastservice.CellBroadcastMetrics.PAYLOAD_PRESENCE_STATE_NO_CONTENT_DEFAULT;
+import static com.android.cellbroadcastservice.CellBroadcastMetrics.PAYLOAD_PRESENCE_STATE_UNKNOWN;
+
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -134,51 +146,69 @@ public class DynamicConfigManager {
     }
 
     public static File getLocalConfigFile(Context context) {
+        if (context == null) return null;
         File filesDir = context.getFilesDir();
         if (filesDir == null) return null;
         return new File(filesDir, CONFIG_FILE_NAME);
     }
 
     public static void loadOrRequestConfig(Context context) {
+        if (context == null) {
+            Log.e(TAG, "loadOrRequestConfig: context is null");
+            return;
+        }
         initializeWorkerThread();
         sWorkerHandler.post(() -> {
-
-            File file = getLocalConfigFile(context);
-            if (file.exists()) {
-                Log.d(TAG, "Config file exists. Loading from disk.");
-                try (FileInputStream fis = new FileInputStream(file)) {
-                    ByteArrayOutputStream baos = new ByteArrayOutputStream();
-                    byte[] buffer = new byte[16384];
-                    int len;
-                    while ((len = fis.read(buffer)) != -1) {
-                        baos.write(buffer, 0, len);
+            try {
+                if (!isConfigProviderPresent(context)) {
+                    Log.w(TAG, "Dynamic config provider package not found. Deleting cache.");
+                    File file = getLocalConfigFile(context);
+                    if (file != null && file.exists()) {
+                        file.delete();
                     }
-                    DynamicConfigSnapshot snapshot =
-                            DynamicConfigSnapshot.parseFrom(baos.toByteArray());
-                    if (validateApexVersion(context, snapshot)) {
-                        DynamicConfigCache.getInstance().updateFromSnapshot(context, snapshot);
-                        Log.d(TAG, "Successfully loaded config from disk cache.");
-                        new Handler(Looper.getMainLooper()).post(() ->
-                                new DynamicConfigManager(context, false).refreshAppState());
-                    } else {
-                        Log.e(TAG, "Cached config version mismatch. Deleting cache.");
+                    DynamicConfigCache.getInstance().clear();
+                    setConfigState(context, STATE_UNKNOWN);
+                    return;
+                }
+
+                File file = getLocalConfigFile(context);
+                if (file != null && file.exists()) {
+                    Log.d(TAG, "Config file exists. Loading from disk.");
+                    try (FileInputStream fis = new FileInputStream(file)) {
+                        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                        byte[] buffer = new byte[16384];
+                        int len;
+                        while ((len = fis.read(buffer)) != -1) {
+                            baos.write(buffer, 0, len);
+                        }
+                        DynamicConfigSnapshot snapshot =
+                                DynamicConfigSnapshot.parseFrom(baos.toByteArray());
+                        if (validateApexVersion(context, snapshot)) {
+                            DynamicConfigCache.getInstance().updateFromSnapshot(context, snapshot);
+                            Log.d(TAG, "Successfully loaded config from disk cache.");
+                            new Handler(Looper.getMainLooper()).post(() ->
+                                    new DynamicConfigManager(context, false).refreshAppState());
+                        } else {
+                            Log.e(TAG, "Cached config version mismatch. Deleting cache.");
+                            file.delete();
+                            setConfigState(context, STATE_UNKNOWN);
+                            triggerRequestIfUnlocked(context);
+                        }
+                    } catch (Exception e) {
+                        Log.e(TAG, "Error loading cached config", e);
                         file.delete();
                         setConfigState(context, STATE_UNKNOWN);
                         triggerRequestIfUnlocked(context);
                     }
-                } catch (Exception e) {
-                    Log.e(TAG, "Error loading cached config", e);
-                    file.delete();
-                    setConfigState(context, STATE_UNKNOWN);
-                    triggerRequestIfUnlocked(context);
-                }
-            } else {
-                int state = getConfigState(context);
-                Log.d(TAG, "Config file does not exist. Current state: " + state);
-                if (state == STATE_UNKNOWN) {
-                    triggerRequestIfUnlocked(context);
                 } else {
+                    int state = getConfigState(context);
+                    Log.d(TAG, "Config file does not exist. Current state: " + state);
+                    if (state == STATE_UNKNOWN) {
+                        triggerRequestIfUnlocked(context);
+                    }
                 }
+            } catch (Exception e) {
+                Log.e(TAG, "Error in loadOrRequestConfig worker thread", e);
             }
         });
     }
@@ -305,6 +335,10 @@ public class DynamicConfigManager {
             } catch (Exception e) {
                 Log.e(TAG, "Exception during copy and verify", e);
                 failureReason = "exception: " + e.getMessage();
+                CellBroadcastReceiverMetrics.getInstance().logDynamicConfigUpdated(
+                        CONFIG_UPDATE_PROCESS_OUTCOME_FAILURE,
+                        PAYLOAD_PRESENCE_STATE_UNKNOWN,
+                        CONFIG_UPDATE_FAILURE_REASON_UNKNOWN, 0, 0);
             } finally {
                 sIsUpdating.set(false);
                 notifyProviderOfResult(success, failureReason);
@@ -314,13 +348,21 @@ public class DynamicConfigManager {
     }
 
     private boolean copyAndVerifyConfig(Uri uri, long expectedCrc, long expectedSize) {
-        File tempFile = new File(mContext.getFilesDir(), "temp_config.pb");
+        File filesDir = mContext.getFilesDir();
+        if (filesDir == null) {
+            Log.e(TAG, "getFilesDir() is null. Cannot copy config.");
+            return false;
+        }
+        File tempFile = new File(filesDir, "temp_config.pb");
         if (tempFile.exists()) {
             tempFile.delete();
         }
 
         long calculatedSize = 0;
         long calculatedCrc = 0;
+        int payloadPresence = PAYLOAD_PRESENCE_STATE_UNKNOWN;
+        int targetApexVersion = 0;
+        int configVersion = 0;
         DynamicConfigSnapshot snapshot = null;
 
         Trace.beginSection("DynamicConfig:CopyAndVerify");
@@ -330,6 +372,10 @@ public class DynamicConfigManager {
 
                 if (is == null) {
                     Log.e(TAG, "Failed to open input stream for URI: " + uri);
+                    CellBroadcastReceiverMetrics.getInstance().logDynamicConfigUpdated(
+                            CONFIG_UPDATE_PROCESS_OUTCOME_FAILURE,
+                            PAYLOAD_PRESENCE_STATE_UNKNOWN,
+                            CONFIG_UPDATE_FAILURE_REASON_UNKNOWN, 0, 0);
                     return false;
                 }
 
@@ -350,6 +396,12 @@ public class DynamicConfigManager {
                 if (tempFile.exists()) {
                     tempFile.delete();
                 }
+                int failRsn = e.getMessage() != null && e.getMessage().contains("limit exceeded")
+                        ? CONFIG_UPDATE_FAILURE_REASON_SIZE_DISCREPANCY
+                        : CONFIG_UPDATE_FAILURE_REASON_UNKNOWN;
+                CellBroadcastReceiverMetrics.getInstance().logDynamicConfigUpdated(
+                        CONFIG_UPDATE_PROCESS_OUTCOME_FAILURE, payloadPresence,
+                        failRsn, 0, 0);
                 return false;
             }
         } finally {
@@ -365,6 +417,11 @@ public class DynamicConfigManager {
             if (tempFile.exists()) {
                 tempFile.delete();
             }
+            int failRsn = calculatedSize != expectedSize
+                    ? CONFIG_UPDATE_FAILURE_REASON_SIZE_DISCREPANCY
+                    : CONFIG_UPDATE_FAILURE_REASON_CRC32_MISMATCH;
+            CellBroadcastReceiverMetrics.getInstance().logDynamicConfigUpdated(
+                    CONFIG_UPDATE_PROCESS_OUTCOME_FAILURE, payloadPresence, failRsn, 0, 0);
             return false;
         }
 
@@ -374,6 +431,10 @@ public class DynamicConfigManager {
                 tempFile.delete();
             }
             applyRollback();
+            CellBroadcastReceiverMetrics.getInstance().logDynamicConfigUpdated(
+                    CONFIG_UPDATE_PROCESS_OUTCOME_SUCCESS,
+                    PAYLOAD_PRESENCE_STATE_NO_CONTENT_DEFAULT,
+                    CONFIG_UPDATE_FAILURE_REASON_NONE, 0, 0);
             return true;
         }
 
@@ -392,10 +453,34 @@ public class DynamicConfigManager {
                 if (tempFile.exists()) {
                     tempFile.delete();
                 }
+                CellBroadcastReceiverMetrics.getInstance().logDynamicConfigUpdated(
+                        CONFIG_UPDATE_PROCESS_OUTCOME_FAILURE,
+                        PAYLOAD_PRESENCE_STATE_HAS_CONTENT,
+                        CONFIG_UPDATE_FAILURE_REASON_UNKNOWN, 0, 0);
                 return false;
             }
         } finally {
             Trace.endSection();
+        }
+
+        payloadPresence = PAYLOAD_PRESENCE_STATE_HAS_CONTENT;
+        String versionStr = snapshot.getVersion();
+        if (!versionStr.isEmpty()) {
+            String[] parts = versionStr.split("_");
+            if (parts.length >= 1) {
+                try {
+                    targetApexVersion = Integer.parseInt(parts[0]);
+                } catch (NumberFormatException e) {
+                    targetApexVersion = 0;
+                }
+            }
+            if (parts.length >= 2) {
+                try {
+                    configVersion = Integer.parseInt(parts[1]);
+                } catch (NumberFormatException e) {
+                    configVersion = 0;
+                }
+            }
         }
 
         if (!validateApexVersion(mContext, snapshot)) {
@@ -403,6 +488,10 @@ public class DynamicConfigManager {
             if (tempFile.exists()) {
                 tempFile.delete();
             }
+            CellBroadcastReceiverMetrics.getInstance().logDynamicConfigUpdated(
+                    CONFIG_UPDATE_PROCESS_OUTCOME_FAILURE, payloadPresence,
+                    CONFIG_UPDATE_FAILURE_REASON_VERSION_MISMATCH,
+                    targetApexVersion, configVersion);
             return false;
         }
 
@@ -411,12 +500,23 @@ public class DynamicConfigManager {
             if (tempFile.exists()) {
                 tempFile.delete();
             }
+            CellBroadcastReceiverMetrics.getInstance().logDynamicConfigUpdated(
+                    CONFIG_UPDATE_PROCESS_OUTCOME_FAILURE, payloadPresence,
+                    CONFIG_UPDATE_FAILURE_REASON_UNKNOWN,
+                    targetApexVersion, configVersion);
             return false;
         }
 
         Trace.beginSection("DynamicConfig:WriteDiskCache");
         try {
             File finalFile = getLocalConfigFile(mContext);
+            if (finalFile == null) {
+                Log.e(TAG, "Failed to get local config file path");
+                if (tempFile.exists()) {
+                    tempFile.delete();
+                }
+                return false;
+            }
             if (finalFile.exists()) {
                 finalFile.delete();
             }
@@ -425,6 +525,10 @@ public class DynamicConfigManager {
                 if (tempFile.exists()) {
                     tempFile.delete();
                 }
+                CellBroadcastReceiverMetrics.getInstance().logDynamicConfigUpdated(
+                        CONFIG_UPDATE_PROCESS_OUTCOME_FAILURE, payloadPresence,
+                        CONFIG_UPDATE_FAILURE_REASON_UNKNOWN,
+                        targetApexVersion, configVersion);
                 return false;
             }
         } finally {
@@ -434,6 +538,11 @@ public class DynamicConfigManager {
         Log.d(TAG, "Successfully applied new config. Version: " + snapshot.getVersion());
         DynamicConfigCache.getInstance().updateFromSnapshot(mContext, snapshot);
         setConfigState(mContext, STATE_APPLIED);
+
+        CellBroadcastReceiverMetrics.getInstance().logDynamicConfigUpdated(
+                CONFIG_UPDATE_PROCESS_OUTCOME_SUCCESS, payloadPresence,
+                CONFIG_UPDATE_FAILURE_REASON_NONE,
+                targetApexVersion, configVersion);
 
         new Handler(Looper.getMainLooper()).post(this::refreshAppState);
         return true;
@@ -450,7 +559,7 @@ public class DynamicConfigManager {
 
     private void applyRollback() {
         File file = getLocalConfigFile(mContext);
-        if (file.exists()) {
+        if (file != null && file.exists()) {
             file.delete();
         }
         DynamicConfigCache.getInstance().clear();
@@ -548,6 +657,23 @@ public class DynamicConfigManager {
             }
         }
         return null;
+    }
+
+    /**
+     * Checks if the dynamic config provider package is present and enabled.
+     *
+     * @param context the context to use for package manager queries
+     * @return true if the provider package is present, false otherwise
+     */
+    public static boolean isConfigProviderPresent(Context context) {
+        if (context == null) return false;
+        try {
+            Intent intent = new Intent(ACTION_CB_DYNAMIC_CONFIG_REQUEST);
+            return new DynamicConfigManager(context).getConfigProviderPackage(intent) != null;
+        } catch (Exception e) {
+            Log.e(TAG, "isConfigProviderPresent: failed", e);
+            return false;
+        }
     }
 
     private void refreshAppState() {

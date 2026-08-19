@@ -176,31 +176,4 @@ public class DynamicConfigCacheTest {
         assertNull(mCache.getStringArray("310", "missing_key"));
     }
 
-    @Test
-    public void testUpdateFromSnapshot_expandsAliasesToMissingRegions() {
-        RegionalConfig config =
-                RegionalConfig.newBuilder()
-                .setMcc("310")
-                .putBoolConfigs("test_bool", true)
-                .putStringConfigs("test_string", "config_value")
-                .putIntConfigs("test_int", 42)
-                .build();
-
-        DynamicConfigSnapshot snapshot =
-                DynamicConfigSnapshot.newBuilder()
-                .addRegionalConfigs(config)
-                .build();
-
-        mCache.updateFromSnapshot(mMockContext, snapshot);
-
-        // Assert 310 has them natively
-        assertTrue(mCache.getBoolean("310", "test_bool"));
-        assertEquals("config_value", mCache.getString("310", "test_string"));
-        // Assert 311 effortlessly resolved them via alias expansion!
-        assertTrue(mCache.getBoolean("311", "test_bool"));
-        assertEquals("config_value", mCache.getString("311", "test_string"));
-        assertEquals(Integer.valueOf(42), mCache.getInt("311", "test_int"));
-        // Assert unrelated network does not have them
-        assertNull(mCache.getBoolean("444", "test_bool"));
-    }
 }

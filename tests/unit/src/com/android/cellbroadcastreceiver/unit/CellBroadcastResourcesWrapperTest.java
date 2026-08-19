@@ -32,6 +32,7 @@ import android.content.Context;
 import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.util.TypedValue;
+
 import androidx.test.platform.app.InstrumentationRegistry;
 
 import com.android.cellbroadcastreceiver.CellBroadcastDynamicConfigProto.DynamicConfigSnapshot;
@@ -66,7 +67,7 @@ public class CellBroadcastResourcesWrapperTest {
 
         Configuration mockConfig = new Configuration();
         mockConfig.mcc = 310;
-        mockConfig.mnc = 260;
+        mockConfig.mnc = 999;
         mockConfig.locale = java.util.Locale.US;
         doReturn(mockConfig).when(mMockResources).getConfiguration();
 
@@ -81,7 +82,8 @@ public class CellBroadcastResourcesWrapperTest {
         }).when(mMockResources).getValue(eq(R.bool.master_toggle_enabled_default),
             any(TypedValue.class), anyBoolean());
 
-        mWrapper = spy(new CellBroadcastResourcesWrapper(mMockResources));
+        mWrapper = spy(new CellBroadcastResourcesWrapper(mContext, mMockResources));
+        mWrapper.setDefaultResources(mMockResources);
     }
 
     @After
@@ -102,6 +104,7 @@ public class CellBroadcastResourcesWrapperTest {
             doReturn((Boolean) val).when(mMockResources).getBoolean(resId);
         } else if (val instanceof String) {
             doReturn((String) val).when(mMockResources).getString(resId);
+            doReturn((CharSequence) val).when(mMockResources).getText(resId);
         } else if (val instanceof Integer) {
             doReturn((Integer) val).when(mMockResources).getInteger(resId);
         }
@@ -173,7 +176,7 @@ public class CellBroadcastResourcesWrapperTest {
 
         RegionalConfig config =
             RegionalConfig.newBuilder()
-                .setMcc("310-260-en")
+                .setMcc("310-999-en")
                 .putStringConfigs("button_dismiss", "Cloud Title")
                 .build();
         updateCacheWithSnapshot(config);
@@ -188,18 +191,18 @@ public class CellBroadcastResourcesWrapperTest {
 
         Configuration mockConfig = new Configuration();
         mockConfig.mcc = 310;
-        mockConfig.mnc = 260;
+        mockConfig.mnc = 999;
         mockConfig.locale = java.util.Locale.ENGLISH;
         doReturn(mockConfig).when(mMockResources).getConfiguration();
 
         RegionalConfig mccConfig = RegionalConfig.newBuilder()
                 .setMcc("310").putStringOverrides("button_dismiss", "MCC Level").build();
         RegionalConfig mccMncConfig = RegionalConfig.newBuilder()
-                .setMcc("310-260").putStringOverrides("button_dismiss", "MCC-MNC Level").build();
+                .setMcc("310-999").putStringOverrides("button_dismiss", "MCC-MNC Level").build();
         RegionalConfig mccLangConfig = RegionalConfig.newBuilder()
                 .setMcc("310-en").putStringOverrides("button_dismiss", "MCC-Lang Level").build();
         RegionalConfig fullConfig = RegionalConfig.newBuilder()
-                .setMcc("310-260-en").putStringOverrides("button_dismiss", "Full Level").build();
+                .setMcc("310-999-en").putStringOverrides("button_dismiss", "Full Level").build();
 
         // 1. Only MCC is present -> Should return MCC value
         mCache.updateFromSnapshot(mContext, DynamicConfigSnapshot.newBuilder()
@@ -277,7 +280,7 @@ public class CellBroadcastResourcesWrapperTest {
         // Put both an override AND a normal string in cache
         RegionalConfig config =
             RegionalConfig.newBuilder()
-                .setMcc("310-260")
+                .setMcc("310-999")
                 .putStringConfigs("button_dismiss", "Normal Cloud String")
                 .putStringOverrides("button_dismiss", "Urgent Cloud Override")
                 .build();
@@ -323,4 +326,124 @@ public class CellBroadcastResourcesWrapperTest {
         assertTrue(mWrapper.getBoolean(resId));
     }
 
+    @Test
+    public void testGetString_FallbackToApkTranslationWhenAvailable() {
+        int resId = R.string.button_dismiss;
+        mockResourceValue(resId, BASE_COOKIE, "Default Dismiss (EN)");
+
+        // Mock current locale to Japanese
+        Configuration mockConfig = new Configuration();
+        mockConfig.mcc = 450;
+        mockConfig.locale = java.util.Locale.JAPANESE;
+        doReturn(mockConfig).when(mMockResources).getConfiguration();
+        doReturn("Japanese Dismiss").when(mMockResources).getString(resId);
+        doReturn("Japanese Dismiss").when(mMockResources).getText(resId);
+
+        // Mock default resources (representing Locale.ROOT / English fallback in APK)
+        Resources mockDefaultResources = mock(Resources.class);
+        Configuration mockDefaultConfig = new Configuration(mockConfig);
+        mockDefaultConfig.setLocale(java.util.Locale.ROOT);
+        doReturn(mockDefaultConfig).when(mockDefaultResources).getConfiguration();
+        doReturn("Default Dismiss (EN)").when(mockDefaultResources).getText(resId);
+        mWrapper.setDefaultResources(mockDefaultResources);
+
+        // Mock PB overrides: only generic "450" has override, no "450-ja"
+        doReturn("button_dismiss").when(mMockResources).getResourceEntryName(resId);
+        RegionalConfig config = RegionalConfig.newBuilder()
+                .setMcc("450")
+                .putStringOverrides("button_dismiss", "Generic Override (EN)")
+                .build();
+        updateCacheWithSnapshot(config);
+
+        // Since APK has translation ("Japanese Dismiss" != "Default Dismiss (EN)"),
+        // it should skip generic "450" override and return APK's Japanese translation.
+        assertEquals("Japanese Dismiss", mWrapper.getString(resId));
+    }
+
+    @Test
+    public void testGetString_FallbackToGenericOverrideWhenApkTranslationNotAvailable() {
+        int resId = R.string.button_dismiss;
+        mockResourceValue(resId, BASE_COOKIE, "Default Dismiss (EN)");
+
+        // Mock current locale to Japanese
+        Configuration mockConfig = new Configuration();
+        mockConfig.mcc = 450;
+        mockConfig.locale = java.util.Locale.JAPANESE;
+        doReturn(mockConfig).when(mMockResources).getConfiguration();
+
+        // Mock APK behavior when translation is NOT available:
+        // mBaseResources.getString() falls back to default English string in APK.
+        doReturn("Default Dismiss (EN)").when(mMockResources).getString(resId);
+        doReturn("Default Dismiss (EN)").when(mMockResources).getText(resId);
+
+        // Mock default resources (also returns default English string)
+        Resources mockDefaultResources = mock(Resources.class);
+        Configuration mockDefaultConfig = new Configuration(mockConfig);
+        mockDefaultConfig.setLocale(java.util.Locale.ROOT);
+        doReturn(mockDefaultConfig).when(mockDefaultResources).getConfiguration();
+        doReturn("Default Dismiss (EN)").when(mockDefaultResources).getText(resId);
+        mWrapper.setDefaultResources(mockDefaultResources);
+
+        // Mock PB overrides: generic "450" has override
+        doReturn("button_dismiss").when(mMockResources).getResourceEntryName(resId);
+        RegionalConfig config = RegionalConfig.newBuilder()
+                .setMcc("450")
+                .putStringOverrides("button_dismiss", "Generic Override (EN)")
+                .build();
+        updateCacheWithSnapshot(config);
+
+        // Since APK does NOT have translation ("Default Dismiss (EN)" == "Default Dismiss (EN)"),
+        // it should fallback to generic "450" override and return "Generic Override (EN)".
+        assertEquals("Generic Override (EN)", mWrapper.getString(resId));
+    }
+
+    @Test
+    public void testGetBoolean_EvaluatesDynamicConfigAlias_MccMnc() {
+        // mcc310-mnc150 is aliased to mcc310-mnc410 natively in config.xml
+        Configuration mockConfig = new Configuration();
+        mockConfig.mcc = 310;
+        mockConfig.mnc = 150;
+        doReturn(mockConfig).when(mMockResources).getConfiguration();
+
+        mockResourceValue(R.bool.show_cmas_messages_in_priority_order, BASE_COOKIE, false);
+        doReturn("show_cmas_messages_in_priority_order").when(mMockResources).getResourceEntryName(
+                R.bool.show_cmas_messages_in_priority_order);
+
+        RegionalConfig config = RegionalConfig.newBuilder()
+                .setMcc("310-410")
+                .putBoolConfigs("show_cmas_messages_in_priority_order", true)
+                .build();
+        mCache.updateFromSnapshot(mContext, DynamicConfigSnapshot.newBuilder()
+                .addRegionalConfigs(config).build());
+
+        CellBroadcastResourcesWrapper freshWrapper = new CellBroadcastResourcesWrapper(
+                mContext, mMockResources);
+        freshWrapper.setDefaultResources(mMockResources);
+        assertTrue(freshWrapper.getBoolean(R.bool.show_cmas_messages_in_priority_order));
+    }
+
+    @Test
+    public void testGetString_EvaluatesDynamicConfigAlias_Mcc() {
+        // mcc308 is aliased to mcc208 natively in config.xml
+        Configuration mockConfig = new Configuration();
+        mockConfig.mcc = 308;
+        mockConfig.mnc = Configuration.MNC_ZERO;
+        doReturn(mockConfig).when(mMockResources).getConfiguration();
+
+        mockResourceValue(R.string.cmas_amber_alert, BASE_COOKIE, "Base String");
+        doReturn("cmas_amber_alert").when(mMockResources)
+                .getResourceEntryName(R.string.cmas_amber_alert);
+
+        RegionalConfig config = RegionalConfig.newBuilder()
+                .setMcc("208")
+                .putStringConfigs("cmas_amber_alert", "Overridden Alias String")
+                .build();
+        mCache.updateFromSnapshot(mContext, DynamicConfigSnapshot.newBuilder()
+                .addRegionalConfigs(config).build());
+
+        CellBroadcastResourcesWrapper freshWrapper = new CellBroadcastResourcesWrapper(
+                mContext, mMockResources);
+        freshWrapper.setDefaultResources(mMockResources);
+        assertEquals("Overridden Alias String", freshWrapper.getString(R.string.cmas_amber_alert));
+    }
 }
