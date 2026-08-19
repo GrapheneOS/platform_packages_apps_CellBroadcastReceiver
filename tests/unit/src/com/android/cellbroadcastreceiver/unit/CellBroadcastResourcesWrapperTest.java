@@ -32,6 +32,7 @@ import android.content.Context;
 import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.util.TypedValue;
+
 import androidx.test.platform.app.InstrumentationRegistry;
 
 import com.android.cellbroadcastreceiver.CellBroadcastDynamicConfigProto.DynamicConfigSnapshot;
@@ -81,7 +82,7 @@ public class CellBroadcastResourcesWrapperTest {
         }).when(mMockResources).getValue(eq(R.bool.master_toggle_enabled_default),
             any(TypedValue.class), anyBoolean());
 
-        mWrapper = spy(new CellBroadcastResourcesWrapper(mMockResources));
+        mWrapper = spy(new CellBroadcastResourcesWrapper(mContext, mMockResources));
     }
 
     @After
@@ -321,6 +322,77 @@ public class CellBroadcastResourcesWrapperTest {
             .getValue(eq(resId), any(TypedValue.class), anyBoolean());
         // Verify it falls back to cache since OEM check failed gracefully
         assertTrue(mWrapper.getBoolean(resId));
+    }
+
+    @Test
+    public void testGetString_FallbackToApkTranslationWhenAvailable() {
+        int resId = R.string.button_dismiss;
+        mockResourceValue(resId, BASE_COOKIE, "Default Dismiss (EN)");
+
+        // Mock current locale to Japanese
+        Configuration mockConfig = new Configuration();
+        mockConfig.mcc = 450;
+        mockConfig.locale = java.util.Locale.JAPANESE;
+        doReturn(mockConfig).when(mMockResources).getConfiguration();
+        doReturn("Japanese Dismiss").when(mMockResources).getString(resId);
+        doReturn("Japanese Dismiss").when(mMockResources).getText(resId);
+
+        // Mock default resources (representing Locale.ROOT / English fallback in APK)
+        Resources mockDefaultResources = mock(Resources.class);
+        Configuration mockDefaultConfig = new Configuration(mockConfig);
+        mockDefaultConfig.setLocale(java.util.Locale.ROOT);
+        doReturn(mockDefaultConfig).when(mockDefaultResources).getConfiguration();
+        doReturn("Default Dismiss (EN)").when(mockDefaultResources).getText(resId);
+        mWrapper.setDefaultResources(mockDefaultResources);
+
+        // Mock PB overrides: only generic "450" has override, no "450-ja"
+        doReturn("button_dismiss").when(mMockResources).getResourceEntryName(resId);
+        RegionalConfig config = RegionalConfig.newBuilder()
+                .setMcc("450")
+                .putStringOverrides("button_dismiss", "Generic Override (EN)")
+                .build();
+        updateCacheWithSnapshot(config);
+
+        // Since APK has translation ("Japanese Dismiss" != "Default Dismiss (EN)"),
+        // it should skip generic "450" override and return APK's Japanese translation.
+        assertEquals("Japanese Dismiss", mWrapper.getString(resId));
+    }
+
+    @Test
+    public void testGetString_FallbackToGenericOverrideWhenApkTranslationNotAvailable() {
+        int resId = R.string.button_dismiss;
+        mockResourceValue(resId, BASE_COOKIE, "Default Dismiss (EN)");
+
+        // Mock current locale to Japanese
+        Configuration mockConfig = new Configuration();
+        mockConfig.mcc = 450;
+        mockConfig.locale = java.util.Locale.JAPANESE;
+        doReturn(mockConfig).when(mMockResources).getConfiguration();
+
+        // Mock APK behavior when translation is NOT available:
+        // mBaseResources.getString() falls back to default English string in APK.
+        doReturn("Default Dismiss (EN)").when(mMockResources).getString(resId);
+        doReturn("Default Dismiss (EN)").when(mMockResources).getText(resId);
+
+        // Mock default resources (also returns default English string)
+        Resources mockDefaultResources = mock(Resources.class);
+        Configuration mockDefaultConfig = new Configuration(mockConfig);
+        mockDefaultConfig.setLocale(java.util.Locale.ROOT);
+        doReturn(mockDefaultConfig).when(mockDefaultResources).getConfiguration();
+        doReturn("Default Dismiss (EN)").when(mockDefaultResources).getText(resId);
+        mWrapper.setDefaultResources(mockDefaultResources);
+
+        // Mock PB overrides: generic "450" has override
+        doReturn("button_dismiss").when(mMockResources).getResourceEntryName(resId);
+        RegionalConfig config = RegionalConfig.newBuilder()
+                .setMcc("450")
+                .putStringOverrides("button_dismiss", "Generic Override (EN)")
+                .build();
+        updateCacheWithSnapshot(config);
+
+        // Since APK does NOT have translation ("Default Dismiss (EN)" == "Default Dismiss (EN)"),
+        // it should fallback to generic "450" override and return "Generic Override (EN)".
+        assertEquals("Generic Override (EN)", mWrapper.getString(resId));
     }
 
 }

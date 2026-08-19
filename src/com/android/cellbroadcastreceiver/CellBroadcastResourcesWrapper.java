@@ -16,21 +16,24 @@
 
 package com.android.cellbroadcastreceiver;
 
-import java.util.Locale;
 import android.annotation.NonNull;
+import android.annotation.Nullable;
 import android.content.Context;
+import android.content.res.AssetFileDescriptor;
+import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.content.res.TypedArray;
+import android.content.res.XmlResourceParser;
+import android.text.TextUtils;
 import android.util.Log;
 import android.util.TypedValue;
-import com.android.cellbroadcastreceiver.flags.Flags;
-import java.util.List;
+
+import com.android.internal.annotations.VisibleForTesting;
+
 import java.io.InputStream;
-import android.content.res.ColorStateList;
-import android.annotation.Nullable;
-import android.content.res.AssetFileDescriptor;
-import android.content.res.XmlResourceParser;
+import java.util.List;
+import java.util.Locale;
 
 /**
  * A wrapper for {@link Resources} that intercepts resource calls to provide
@@ -39,15 +42,86 @@ import android.content.res.XmlResourceParser;
 public class CellBroadcastResourcesWrapper extends Resources {
     private static final String TAG = "CBResourcesWrapper";
     private static final boolean VDBG = Log.isLoggable(TAG, Log.VERBOSE);
+    private final Context mContext;
     private final Resources mBaseResources;
     private final DynamicConfigCache mCache;
     private final int mBaseApexCookie;
+    private Resources mDefaultResources;
+    private Configuration mLastDefaultConfig;
 
-    public CellBroadcastResourcesWrapper(Resources base) {
+    public CellBroadcastResourcesWrapper(Context context, Resources base) {
         super(getAssetsSafe(base), getDisplayMetricsSafe(base), getConfigurationSafe(base));
+        Context appContext = null;
+        try {
+            appContext = context.getApplicationContext();
+        } catch (Exception e) {
+            if (VDBG) {
+                Log.d(TAG, "Failed to get application context, using base context", e);
+            }
+        }
+        mContext = appContext != null ? appContext : context;
         mBaseResources = base;
         mCache = DynamicConfigCache.getInstance();
         mBaseApexCookie = findBaseApexCookie();
+    }
+
+    private synchronized void initializeDefaultResources() {
+        Configuration currentConfig = mBaseResources != null
+                ? mBaseResources.getConfiguration() : null;
+        if (mDefaultResources == null || needsNewDefaultResources(currentConfig)) {
+            Configuration defaultConfig = new Configuration(currentConfig != null
+                    ? currentConfig : new Configuration());
+            defaultConfig.setLocale(Locale.ROOT);
+            mDefaultResources = mContext.createConfigurationContext(defaultConfig).getResources();
+            mLastDefaultConfig = defaultConfig;
+        }
+    }
+
+    private boolean needsNewDefaultResources(Configuration currentConfig) {
+        if (mLastDefaultConfig == null || currentConfig == null) {
+            return true;
+        }
+        return mLastDefaultConfig.mcc != currentConfig.mcc
+                || mLastDefaultConfig.mnc != currentConfig.mnc;
+    }
+
+    /**
+     * Sets the default resources. Used for testing to mock default resources.
+     *
+     * @param res the default resources to set
+     */
+    @VisibleForTesting
+    public void setDefaultResources(Resources res) {
+        mDefaultResources = res;
+        if (res != null) {
+            try {
+                Configuration config = res.getConfiguration();
+                if (config != null) {
+                    mLastDefaultConfig = new Configuration(config);
+                } else {
+                    mLastDefaultConfig = null;
+                }
+            } catch (Exception e) {
+                mLastDefaultConfig = null;
+            }
+        } else {
+            mLastDefaultConfig = null;
+        }
+    }
+
+    private boolean apkHasTranslation(int id) {
+        try {
+            initializeDefaultResources();
+            if (mDefaultResources == null) {
+                return false;
+            }
+            CharSequence currentVal = mBaseResources.getText(id);
+            CharSequence defaultVal = mDefaultResources.getText(id);
+            return !TextUtils.equals(currentVal, defaultVal);
+        } catch (Exception e) {
+            Log.w(TAG, "Failed to check translation for " + id, e);
+            return false;
+        }
     }
 
     private static android.content.res.AssetManager getAssetsSafe(Resources base) {
@@ -193,14 +267,18 @@ public class CellBroadcastResourcesWrapper extends Resources {
             override = mCache.getAnyStringOverride(mcc + "-" + language, entryName);
         }
 
-        // 3. Fallback to MCC-MNC
+        // Fallback to generic overrides (MCC-MNC or MCC)
         if (override == null) {
-            override = mCache.getAnyStringOverride(mccMnc, entryName);
-        }
-
-        // 4. Fallback to MCC
-        if (override == null) {
-            override = mCache.getAnyStringOverride(mcc, entryName);
+            String genericOverride = mCache.getAnyStringOverride(mccMnc, entryName);
+            if (genericOverride == null) {
+                genericOverride = mCache.getAnyStringOverride(mcc, entryName);
+            }
+            if (genericOverride != null) {
+                if (apkHasTranslation(id)) {
+                    return mBaseResources.getString(id);
+                }
+                override = genericOverride;
+            }
         }
 
         if (override != null) {
@@ -284,11 +362,19 @@ public class CellBroadcastResourcesWrapper extends Resources {
         if (override == null) {
             override = mCache.getAnyStringOverride(mcc + "-" + language, entryName);
         }
+
+        // Fallback to generic overrides (MCC-MNC or MCC)
         if (override == null) {
-            override = mCache.getAnyStringOverride(mccMnc, entryName);
-        }
-        if (override == null) {
-            override = mCache.getAnyStringOverride(mcc, entryName);
+            String genericOverride = mCache.getAnyStringOverride(mccMnc, entryName);
+            if (genericOverride == null) {
+                genericOverride = mCache.getAnyStringOverride(mcc, entryName);
+            }
+            if (genericOverride != null) {
+                if (apkHasTranslation(id)) {
+                    return mBaseResources.getText(id);
+                }
+                override = genericOverride;
+            }
         }
 
         if (override != null) {

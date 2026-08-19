@@ -2046,7 +2046,7 @@ public class CellBroadcastSettings extends CollapsingToolbarBaseActivity {
                 CellBroadcastResourcesWrapper wrapper = weakWrapper != null
                         ? weakWrapper.get() : null;
                 if (wrapper == null) {
-                    wrapper = new CellBroadcastResourcesWrapper(res);
+                    wrapper = new CellBroadcastResourcesWrapper(context, res);
                     sWrapperCache.put(res, new WeakReference<>(wrapper));
                 }
                 return wrapper;
@@ -2100,7 +2100,7 @@ public class CellBroadcastSettings extends CollapsingToolbarBaseActivity {
             Context newContext = context.createConfigurationContext(overrideConfig);
             res = newContext.getResources();
             if (Flags.enableDynamicConfigUpdate()) {
-                res = new CellBroadcastResourcesWrapper(res);
+                res = new CellBroadcastResourcesWrapper(newContext, res);
             }
 
             sResourcesCacheByOperator.put(operator, res);
