@@ -48,6 +48,10 @@ public class CellBroadcastResourcesWrapper extends Resources {
     private final int mBaseApexCookie;
     private Resources mDefaultResources;
     private Configuration mLastDefaultConfig;
+    private String mCachedRawMccMnc = "";
+    private String mCachedResolvedMccMnc = "";
+    private String mCachedRawMcc = "";
+    private String mCachedResolvedMcc = "";
 
     public CellBroadcastResourcesWrapper(Context context, Resources base) {
         super(getAssetsSafe(base), getDisplayMetricsSafe(base), getConfigurationSafe(base));
@@ -201,17 +205,68 @@ public class CellBroadcastResourcesWrapper extends Resources {
         return isActive;
     }
 
-    private String getCurrentMccMnc() {
+    private synchronized String getCurrentMccMnc() {
         Configuration config = getConfiguration();
         String mcc = String.format(Locale.US, "%03d", config.mcc);
         String mnc = (config.mnc == Configuration.MNC_ZERO)
                 ? "00"
                 : String.format(Locale.US, "%02d", config.mnc);
-        return mcc + "-" + mnc;
+        String currentRaw = mcc + "-" + mnc;
+        if (!currentRaw.equals(mCachedRawMccMnc)) {
+            mCachedRawMccMnc = currentRaw;
+            mCachedResolvedMccMnc = resolveAlias(currentRaw);
+            if (VDBG) {
+                Log.d(TAG, "getCurrentMccMnc updated: raw=" + mCachedRawMccMnc
+                        + " resolved=" + mCachedResolvedMccMnc);
+            }
+        }
+        return mCachedResolvedMccMnc;
     }
 
-    private String getCurrentMcc() {
-        return String.format(Locale.US, "%03d", getConfiguration().mcc);
+    private synchronized String getCurrentMcc() {
+        String currentRaw = String.format(Locale.US, "%03d", getConfiguration().mcc);
+        if (!currentRaw.equals(mCachedRawMcc)) {
+            mCachedRawMcc = currentRaw;
+            mCachedResolvedMcc = resolveAlias(currentRaw);
+            if (VDBG) {
+                Log.d(TAG, "getCurrentMcc updated: raw=" + mCachedRawMcc
+                        + " resolved=" + mCachedResolvedMcc);
+            }
+        }
+        return mCachedResolvedMcc;
+    }
+
+    private String resolveAlias(String rawRegion) {
+        if (mBaseResources == null) return rawRegion;
+        String[] aliases;
+        try {
+            aliases = mBaseResources.getStringArray(R.array.dynamic_config_aliases);
+        } catch (Exception e) {
+            Log.e(TAG, "resolveAlias: failed to load dynamic_config_aliases array", e);
+            return rawRegion;
+        }
+        if (aliases == null) return rawRegion;
+
+        for (String alias : aliases) {
+            if (alias == null || alias.trim().isEmpty()) continue;
+            try {
+                String[] parts = alias.split(":");
+                if (parts.length == 2) {
+                    String sourceRegion = parts[0].replace("mcc", "").replace("-mnc", "-");
+                    String targetRegion = parts[1].replace("mcc", "").replace("-mnc", "-");
+                    if (rawRegion.equals(sourceRegion)) {
+                        if (VDBG) {
+                            Log.d(TAG, "resolveAlias: mapped " + sourceRegion
+                                    + " to target alias " + targetRegion);
+                        }
+                        return targetRegion;
+                    }
+                }
+            } catch (Exception e) {
+                Log.e(TAG, "Error resolving dynamic config alias: " + alias, e);
+            }
+        }
+        return rawRegion;
     }
 
     @Override
@@ -257,7 +312,8 @@ public class CellBroadcastResourcesWrapper extends Resources {
 
         // 1. Check MCC-MNC-Language (e.g., "450-05-ko")
         if (VDBG) {
-            Log.v(TAG, "getString: Resolving " + entryName + " | mccMnc: " + mccMnc + " | language: " + language);
+            Log.v(TAG, "getString: Resolving " + entryName
+                    + " | mccMnc: " + mccMnc + " | language: " + language);
         }
 
         String override = mCache.getAnyStringOverride(mccMnc + "-" + language, entryName);
@@ -354,7 +410,8 @@ public class CellBroadcastResourcesWrapper extends Resources {
                 ? config.locale.getLanguage() : "";
 
         if (VDBG) {
-            Log.v(TAG, "getText: Resolving " + entryName + " | mccMnc: " + mccMnc + " | language: " + language);
+            Log.v(TAG, "getText: Resolving " + entryName
+                    + " | mccMnc: " + mccMnc + " | language: " + language);
         }
 
         // Same fallback logic as getString
