@@ -955,7 +955,6 @@ public class CellBroadcastTranslateManagerTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_ENABLE_CELLBROADCAST_LANGUAGE_TRANSLATION)
     public void testStartIntentTranslationSendsCorrectIntent() {
         String sourceText = "Help me!";
 
@@ -989,7 +988,6 @@ public class CellBroadcastTranslateManagerTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_ENABLE_CELLBROADCAST_LANGUAGE_TRANSLATION)
     public void testOnReceiveTranslationResult() throws Exception {
         assumeTrue(Build.VERSION.SDK_INT > Build.VERSION_CODES.BAKLAVA);
         String translatedText = "도와주세요!";
@@ -1033,7 +1031,6 @@ public class CellBroadcastTranslateManagerTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_ENABLE_CELLBROADCAST_LANGUAGE_TRANSLATION)
     public void testOnReceiveTranslationResultMismatchId() throws Exception {
         assumeTrue(Build.VERSION.SDK_INT > Build.VERSION_CODES.BAKLAVA);
         PackageManager mockPm = mock(PackageManager.class);
@@ -1069,7 +1066,6 @@ public class CellBroadcastTranslateManagerTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_ENABLE_CELLBROADCAST_LANGUAGE_TRANSLATION)
     public void testStartIntentTranslationNoReceivers() {
         PackageManager mockPm = mock(PackageManager.class);
         doReturn(mockPm).when(mContext).getPackageManager();
@@ -1104,7 +1100,6 @@ public class CellBroadcastTranslateManagerTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_ENABLE_CELLBROADCAST_LANGUAGE_TRANSLATION)
     public void testStartIntentTranslationAndroidCWithPermissionSuccess() {
         assumeTrue(Build.VERSION.SDK_INT > Build.VERSION_CODES.BAKLAVA);
 
@@ -1127,7 +1122,6 @@ public class CellBroadcastTranslateManagerTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_ENABLE_CELLBROADCAST_LANGUAGE_TRANSLATION)
     public void testStartIntentTranslationAndroidCNoPermissionButPreloadUnrequestedFallbackSuccess()
             throws Exception {
         assumeTrue(Build.VERSION.SDK_INT > Build.VERSION_CODES.BAKLAVA);
@@ -1154,7 +1148,6 @@ public class CellBroadcastTranslateManagerTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_ENABLE_CELLBROADCAST_LANGUAGE_TRANSLATION)
     public void testStartIntentTranslationPreAndroidCUniqueSystemAppSuccess() {
         assumeTrue(Build.VERSION.SDK_INT <= Build.VERSION_CODES.BAKLAVA);
 
@@ -1172,7 +1165,6 @@ public class CellBroadcastTranslateManagerTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_ENABLE_CELLBROADCAST_LANGUAGE_TRANSLATION)
     public void testStartIntentTranslation_AmbiguousReceivers_Failure() {
         PackageManager mockPm = mock(PackageManager.class);
         doReturn(mockPm).when(mContext).getPackageManager();
@@ -1213,7 +1205,6 @@ public class CellBroadcastTranslateManagerTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_ENABLE_CELLBROADCAST_LANGUAGE_TRANSLATION)
     public void testNewIntentUnregistersExistingReceiver() throws Exception {
         PackageManager mockPm = mock(PackageManager.class);
         doReturn(mockPm).when(mContext).getPackageManager();
@@ -1237,7 +1228,6 @@ public class CellBroadcastTranslateManagerTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_ENABLE_CELLBROADCAST_LANGUAGE_TRANSLATION)
     public void testStartIntentTranslationSendsCorrectIntentWithToken() {
         String sourceText = "Help me!";
         List<ResolveInfo> mockReceivers =
@@ -1262,7 +1252,6 @@ public class CellBroadcastTranslateManagerTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_ENABLE_CELLBROADCAST_LANGUAGE_TRANSLATION)
     public void testOnReceiveTranslationResultSuccess() throws Exception {
         String translatedText = "도와주세요!";
 
@@ -1304,7 +1293,6 @@ public class CellBroadcastTranslateManagerTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_ENABLE_CELLBROADCAST_LANGUAGE_TRANSLATION)
     public void testOnReceiveTranslationResultNoTokenFailure() throws Exception {
         assumeTrue(Build.VERSION.SDK_INT <= Build.VERSION_CODES.BAKLAVA);
 
@@ -1333,7 +1321,6 @@ public class CellBroadcastTranslateManagerTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_ENABLE_CELLBROADCAST_LANGUAGE_TRANSLATION)
     public void testOnReceiveTranslationResultNonSystemAppFailure() throws Exception {
         assumeTrue(Build.VERSION.SDK_INT <= Build.VERSION_CODES.BAKLAVA);
 
@@ -1369,7 +1356,6 @@ public class CellBroadcastTranslateManagerTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_ENABLE_CELLBROADCAST_LANGUAGE_TRANSLATION)
     public void testStartIntentTranslationAndroidCWithPermissionEnforced() throws Exception {
         assumeTrue(Build.VERSION.SDK_INT > Build.VERSION_CODES.BAKLAVA);
 
@@ -1394,7 +1380,6 @@ public class CellBroadcastTranslateManagerTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_ENABLE_CELLBROADCAST_LANGUAGE_TRANSLATION)
     public void testStartIntentTranslationAndroidCWithoutPermissionPreloadFallback()
             throws Exception {
         assumeTrue(Build.VERSION.SDK_INT > Build.VERSION_CODES.BAKLAVA);
@@ -1426,7 +1411,6 @@ public class CellBroadcastTranslateManagerTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_ENABLE_CELLBROADCAST_LANGUAGE_TRANSLATION)
     public void testStartIntentTranslationPermissionCheckException() throws Exception {
         assumeTrue(Build.VERSION.SDK_INT > Build.VERSION_CODES.BAKLAVA);
 
@@ -1471,7 +1455,6 @@ public class CellBroadcastTranslateManagerTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_ENABLE_CELLBROADCAST_LANGUAGE_TRANSLATION)
     public void testStartIntentTranslationAddsForegroundFlag() {
         ResolveInfo ri = createResolveInfo(TEST_PKG, true);
         doReturn(Collections.singletonList(ri))
@@ -1489,7 +1472,6 @@ public class CellBroadcastTranslateManagerTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_ENABLE_CELLBROADCAST_LANGUAGE_TRANSLATION)
     public void testStartIntentTranslationTargetNotFoundFailure() {
         doReturn(new ArrayList<>())
                 .when(mMockPackageManager)
