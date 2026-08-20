@@ -18,6 +18,11 @@
     <!-- whether to display a separate exercise test settings. -->
     <bool name="show_separate_exercise_settings">true</bool>
 
+    <!-- Specify primary language code for filter out secondary channel -->
+    <string-array name="language_filter_primary_code" translatable="false">
+        <item>hu</item>
+    </string-array>
+
     <!-- 4370, 4383 Presidential Alert / EU Level-1 -->
     <string-array name="cmas_presidential_alerts_channels_range_strings" translatable="false">
         <item>0x1112:rat=gsm, emergency=true, alert_duration=300000, always_on=true, override_dnd=true, vibration=0|1000|500|1000|500|1000|500|2000|500|2000|500|2000|500|1000|500|1000|500|1000|500</item>
@@ -50,14 +55,14 @@
 
     <!-- 4396, 4397 Minor Alert / EU Level-4 (Public safety warning) -->
     <string-array name="public_safety_messages_channels_range_strings" translatable="false">
-        <item>0x112C:rat=gsm, emergency=true, vibration=0|500|500|500|500|500|500|1000|500|1000|500|1000|500|500|500|500|500|500|500</item>
-        <item>0x112D:rat=gsm, emergency=true, filter_language=true, vibration=0|500|500|500|500|500|500|1000|500|1000|500|1000|500|500|500|500|500|500|500</item>
+        <item>0x112C:rat=gsm, emergency=true, type=info</item>
+        <item>0x112D:rat=gsm, emergency=true, type=info, filter_language=true</item>
     </string-array>
 
     <!-- 4398, 4399 EU Test -->
     <string-array name="required_monthly_test_range_strings" translatable="false">
-        <item>0x112E:rat=gsm, emergency=true, vibration=0|500|500|500|500|500|500|1000|500|1000|500|1000|500|500|500|500|500|500|500</item>
-        <item>0x112F:rat=gsm, emergency=true, filter_language=true, vibration=0|500|500|500|500|500|500|1000|500|1000|500|1000|500|500|500|500|500|500|500</item>
+        <item>0x112E:rat=gsm, emergency=true, type=info</item>
+        <item>0x112F:rat=gsm, emergency=true, type=info, filter_language=true</item>
     </string-array>
 
     <!-- 4381, 4394 EU Exercise -->

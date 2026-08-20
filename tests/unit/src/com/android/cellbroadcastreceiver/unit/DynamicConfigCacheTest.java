@@ -176,4 +176,57 @@ public class DynamicConfigCacheTest {
         assertNull(mCache.getStringArray("310", "missing_key"));
     }
 
+    @Test
+    public void testGetAnyStringOverride_returnsOverrideFirst() {
+        RegionalConfig config = RegionalConfig.newBuilder()
+                .setMcc("310")
+                .putStringOverrides("test_res", "OverrideValue")
+                .putStringConfigs("test_res", "StringConfigValue")
+                .build();
+        DynamicConfigSnapshot snapshot = DynamicConfigSnapshot.newBuilder()
+                .addRegionalConfigs(config)
+                .build();
+        mCache.updateFromSnapshot(mMockContext, snapshot);
+
+        // Should return override because it takes precedence
+        assertEquals("OverrideValue", mCache.getAnyStringOverride("310", "test_res"));
+    }
+
+    @Test
+    public void testGetAnyStringOverride_fallsBackToStringConfig() {
+        RegionalConfig config = RegionalConfig.newBuilder()
+                .setMcc("310")
+                // No string override defined
+                .putStringConfigs("test_res", "StringConfigValue")
+                .build();
+        DynamicConfigSnapshot snapshot = DynamicConfigSnapshot.newBuilder()
+                .addRegionalConfigs(config)
+                .build();
+        mCache.updateFromSnapshot(mMockContext, snapshot);
+
+        // Should fall back to string config
+        assertEquals("StringConfigValue", mCache.getAnyStringOverride("310", "test_res"));
+    }
+
+    @Test
+    public void testGetVersion_returnsCorrectVersion() {
+        DynamicConfigSnapshot snapshot = DynamicConfigSnapshot.newBuilder()
+                .setVersion("3740_12345")
+                .build();
+        mCache.updateFromSnapshot(mMockContext, snapshot);
+
+        assertEquals("3740_12345", mCache.getVersion());
+    }
+
+    @Test
+    public void testClear_removesVersion() {
+        DynamicConfigSnapshot snapshot = DynamicConfigSnapshot.newBuilder()
+                .setVersion("3740_12345")
+                .build();
+        mCache.updateFromSnapshot(mMockContext, snapshot);
+        assertEquals("3740_12345", mCache.getVersion());
+
+        mCache.clear();
+        assertEquals("", mCache.getVersion());
+    }
 }

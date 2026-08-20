@@ -1162,9 +1162,7 @@ public class CellBroadcastAlertDialog extends Activity implements
         if (sIsLanguageTranslateFeatureEnabledForTest != null) {
             return sIsLanguageTranslateFeatureEnabledForTest;
         }
-        Log.d(TAG, "isLanguageTranslateFlagEnabled:"
-                + Flags.enableCellbroadcastLanguageTranslation());
-        return Flags.enableCellbroadcastLanguageTranslation();
+        return true;
     }
 
     private boolean isLanguageTranslateConfigurationEnabled() {
@@ -1233,8 +1231,7 @@ public class CellBroadcastAlertDialog extends Activity implements
         if (sIsMapFeatureEnabledForTest != null) {
             return sIsMapFeatureEnabledForTest;
         }
-        Log.d(TAG, "isMapFlagEnabled:" + Flags.enableCellbroadcastMapViewer());
-        return Flags.enableCellbroadcastMapViewer();
+        return true;
     }
 
     /**

@@ -649,5 +649,126 @@ public class DynamicConfigManagerTest extends CellBroadcastTest {
         assertEquals("Extracted prefix should match the first 4 digits of version code",
                 versionStr.substring(0, 4), prefix);
     }
-}
 
+    @Test
+    public void testStartUpdateWithUri_CrcMismatch_Fails() throws Exception {
+        setupMockProviderResolution("com.android.providers.config");
+        byte[] payload = createTestConfigPayload("3720_1234567890");
+        Uri mockUri = Uri.parse("content://mock/config.pb");
+
+        mTestContentProvider.setPayload(payload);
+
+        CRC32 crc32 = new CRC32();
+        crc32.update(payload);
+        long expectedCrc = crc32.getValue() + 1; // Mismatch CRC
+        long expectedSize = payload.length;
+
+        new DynamicConfigManager(mContextForManager, true).startUpdateWithUri(mockUri, expectedCrc,
+                expectedSize);
+
+        ArgumentCaptor<Intent> intentCaptor = ArgumentCaptor.forClass(Intent.class);
+        verify(mContext, org.mockito.Mockito.timeout(2000)).sendBroadcast(intentCaptor.capture());
+        Intent resultIntent = intentCaptor.getValue();
+        assertEquals(2, resultIntent.getIntExtra(
+                DynamicConfigManager.EXTRA_CLIENT_EVENT_TYPE, -1)); // EVENT_TYPE_FAILED
+
+        File finalFile = new File(mTestFilesDir, "cellbroadcast_dynamic_config.pb");
+        assertFalse(finalFile.exists());
+        verify(mMockMetrics).logDynamicConfigUpdated(
+                eq(CONFIG_UPDATE_PROCESS_OUTCOME_FAILURE),
+                eq(PAYLOAD_PRESENCE_STATE_UNKNOWN),
+                eq(CONFIG_UPDATE_FAILURE_REASON_CRC32_MISMATCH),
+                eq(0), eq(0));
+    }
+
+    @Test
+    public void testStartUpdateWithUri_MalformedProtobuf_Fails() throws Exception {
+        setupMockProviderResolution("com.android.providers.config");
+        byte[] payload = "invalid protobuf binary stream".getBytes();
+        Uri mockUri = Uri.parse("content://mock/config.pb");
+
+        mTestContentProvider.setPayload(payload);
+
+        CRC32 crc32 = new CRC32();
+        crc32.update(payload);
+        long expectedCrc = crc32.getValue();
+        long expectedSize = payload.length;
+
+        new DynamicConfigManager(mContextForManager, true).startUpdateWithUri(mockUri, expectedCrc,
+                expectedSize);
+
+        ArgumentCaptor<Intent> intentCaptor = ArgumentCaptor.forClass(Intent.class);
+        verify(mContext, org.mockito.Mockito.timeout(2000)).sendBroadcast(intentCaptor.capture());
+        Intent resultIntent = intentCaptor.getValue();
+        assertEquals(2, resultIntent.getIntExtra(
+                DynamicConfigManager.EXTRA_CLIENT_EVENT_TYPE, -1)); // EVENT_TYPE_FAILED
+
+        File finalFile = new File(mTestFilesDir, "cellbroadcast_dynamic_config.pb");
+        assertFalse(finalFile.exists());
+        verify(mMockMetrics).logDynamicConfigUpdated(
+                eq(CONFIG_UPDATE_PROCESS_OUTCOME_FAILURE),
+                eq(PAYLOAD_PRESENCE_STATE_HAS_CONTENT),
+                eq(CONFIG_UPDATE_FAILURE_REASON_UNKNOWN), // Used for ParseException
+                eq(0), eq(0));
+    }
+
+    @Test
+    public void testStartUpdateWithUri_SizeExceeds5MB_Fails() throws Exception {
+        setupMockProviderResolution("com.android.providers.config");
+
+        // Generate a payload larger than 5MB to trigger the exact exception branch
+        byte[] payload = new byte[5 * 1024 * 1024 + 10]; // 5MB + 10 bytes
+        mTestContentProvider.setPayload(payload);
+
+        Uri mockUri = Uri.parse("content://mock/config.pb");
+
+        CRC32 crc32 = new CRC32();
+        crc32.update(payload);
+        long expectedCrc = crc32.getValue();
+        long expectedSize = payload.length;
+
+        new DynamicConfigManager(mContextForManager, true).startUpdateWithUri(mockUri, expectedCrc,
+                expectedSize);
+
+        ArgumentCaptor<Intent> intentCaptor = ArgumentCaptor.forClass(Intent.class);
+        verify(mContext, org.mockito.Mockito.timeout(2000)).sendBroadcast(intentCaptor.capture());
+        assertEquals(2, intentCaptor.getValue().getIntExtra(
+                DynamicConfigManager.EXTRA_CLIENT_EVENT_TYPE, -1)); // EVENT_TYPE_FAILED
+
+        File finalFile = new File(mTestFilesDir, "cellbroadcast_dynamic_config.pb");
+        assertFalse(finalFile.exists());
+
+        verify(mMockMetrics).logDynamicConfigUpdated(
+                eq(CONFIG_UPDATE_PROCESS_OUTCOME_FAILURE),
+                eq(PAYLOAD_PRESENCE_STATE_UNKNOWN),
+                eq(CONFIG_UPDATE_FAILURE_REASON_SIZE_DISCREPANCY),
+                eq(0), eq(0));
+    }
+
+    @Test
+    public void testStartUpdateWithUri_InputStreamNull_Fails() throws Exception {
+        setupMockProviderResolution("com.android.providers.config");
+
+        // Simulating ContentResolver failing to open file (returns null)
+        mTestContentProvider.setPayload(null);
+
+        Uri mockUri = Uri.parse("content://mock/config.pb");
+
+        new DynamicConfigManager(mContextForManager, true).startUpdateWithUri(mockUri, 1234,
+                5678);
+
+        ArgumentCaptor<Intent> intentCaptor = ArgumentCaptor.forClass(Intent.class);
+        verify(mContext, org.mockito.Mockito.timeout(2000)).sendBroadcast(intentCaptor.capture());
+        assertEquals(2, intentCaptor.getValue().getIntExtra(
+                DynamicConfigManager.EXTRA_CLIENT_EVENT_TYPE, -1)); // EVENT_TYPE_FAILED
+
+        File finalFile = new File(mTestFilesDir, "cellbroadcast_dynamic_config.pb");
+        assertFalse(finalFile.exists());
+
+        verify(mMockMetrics).logDynamicConfigUpdated(
+                eq(CONFIG_UPDATE_PROCESS_OUTCOME_FAILURE),
+                eq(PAYLOAD_PRESENCE_STATE_UNKNOWN),
+                eq(CONFIG_UPDATE_FAILURE_REASON_UNKNOWN),
+                eq(0), eq(0));
+    }
+}
