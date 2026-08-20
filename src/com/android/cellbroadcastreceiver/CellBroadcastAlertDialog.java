@@ -1375,11 +1375,11 @@ public class CellBroadcastAlertDialog extends Activity implements
                 }
                 // UI can be only updated in the main thread.
                 runOnUiThread(() -> {
-                        // Validate that the currently displayed alert matches the one this thread
+                        // Validate that the currently displayed text matches the one this thread
                         // processed
-                        SmsCbMessage currentMsg = getLatestMessage();
-                        if (currentMsg == null || !TextUtils.equals(currentMsg.getMessageBody(),
-                                messageText)) {
+                        if (textView == null || textView.getText() == null
+                                || !TextUtils.equals(textView.getText().toString(),
+                                        messageText)) {
                             Log.w(TAG, "smart linkify: text has changed (likely due to a new "
                                     + "message), skipping update");
                             return;
