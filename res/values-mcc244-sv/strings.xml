@@ -20,7 +20,7 @@
     <string name="enable_cmas_presidential_alerts_title" msgid="6593373407485007754">"FI-Alert varningsmeddelande"</string>
     <string name="enable_cmas_presidential_alerts_summary" msgid="7072715997400664996">"Fara för människors liv eller hälsa eller omfattande skada av egendom"</string>
     <string name="cmas_severe_alert" msgid="3971251043300106638">"FI-Alert varningsmeddelande (ljudlös)"</string>
-    <string name="enable_cmas_severe_threat_alerts_title" msgid="6731619650707787039">"FI-Alert varningsmeddelande (ljudlös)"</string>
+    <string name="enable_cmas_severe_threat_alerts_title" msgid="6731619650707787039">"FI-Alert varningsmeddelande (Ljudlös)"</string>
     <string name="enable_cmas_severe_threat_alerts_summary" msgid="3177579313062003066">"Ljudlöst varningsmeddelande"</string>
     <string name="public_safety_message" msgid="25432921476743943">"FI-Alert myndighetsmeddelande"</string>
     <string name="enable_public_safety_messages_title" msgid="8175057324231736042">"FI-Alert myndighetsmeddelande"</string>
