@@ -17,7 +17,7 @@
 <resources xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="cmas_presidential_level_alert" msgid="326684486033408226">"Alerta Máxima por Sismo"</string>
-    <string name="cmas_extreme_alert" msgid="559921863634474908">"Alerta máxima"</string>
+    <string name="cmas_extreme_alert" msgid="559921863634474908">"Alerta Máxima"</string>
     <string name="cmas_severe_alert" msgid="4575559262132805192">"Aviso de Protección Civil"</string>
     <string name="public_safety_message" msgid="196200382646484025">"Mensajes de información"</string>
     <string name="cmas_amber_alert" msgid="8351844157847318134">"Alerta Amber"</string>
